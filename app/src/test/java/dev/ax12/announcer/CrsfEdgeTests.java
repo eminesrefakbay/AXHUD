@@ -164,6 +164,49 @@ public class CrsfEdgeTests {
         byte[] extra = java.util.Arrays.copyOf(max, 70);
         check(new CrsfParser().feed(extra, new HashMap<String, Double>(), new HashMap<String, String>()), "bytes after a complete frame do not matter");
 
+        // 11. frames one after the other in the same buffer (a serial read does not stop at the end of a frame)
+        byte[] fb = battery(252, 105, 300, 87), fg = gps(36.8, 34.6, 14), fl = link(97, 99), fm = mode("ANGL");
+        byte[] glued = new byte[fb.length + fg.length + fl.length + fm.length];
+        System.arraycopy(fb, 0, glued, 0, fb.length);
+        System.arraycopy(fg, 0, glued, fb.length, fg.length);
+        System.arraycopy(fl, 0, glued, fb.length + fg.length, fl.length);
+        System.arraycopy(fm, 0, glued, fb.length + fg.length + fl.length, fm.length);
+        CrsfState bb = new CrsfState();
+        check(bb.feed(glued, 5000), "four frames in one buffer: understood");
+        check(bb.numbers().get("vbat") == 25.2 && bb.numbers().containsKey("gps_lat") && bb.numbers().get("up_lq") == 97.0 && "ANGL".equals(bb.texts().get("fm")), "all four frames are used, not only the first");
+        Map<String, Double> bag = bb.ages(5000);
+        check(bag.get("bat_age") == 0.0 && bag.get("gps_age") == 0.0 && bag.get("link_age") == 0.0 && bag.get("fm_age") == 0.0, "and each of their groups is fresh");
+        // the same frames one at a time give the same state
+        CrsfState one = new CrsfState();
+        one.feed(fb, 5000); one.feed(fg, 5000); one.feed(fl, 5000); one.feed(fm, 5000);
+        check(one.numbers().equals(bb.numbers()) && one.texts().equals(bb.texts()), "the state is the same as with the frames one at a time");
+        // a good frame, an impossible one, a good one: the middle one does not spoil its neighbours
+        byte[] bad = battery(0xF000, 105, 300, 87);
+        byte[] three = new byte[fg.length + bad.length + fl.length];
+        System.arraycopy(fg, 0, three, 0, fg.length);
+        System.arraycopy(bad, 0, three, fg.length, bad.length);
+        System.arraycopy(fl, 0, three, fg.length + bad.length, fl.length);
+        CrsfState tt = new CrsfState();
+        tt.feed(three, 1000);
+        check(tt.numbers().containsKey("gps_lat") && tt.numbers().get("up_lq") == 97.0 && !tt.numbers().containsKey("vbat"), "a frame with an impossible value between two good ones: the good ones are used, the bad one is not");
+        // a frame that is cut off at the end of the buffer is left alone and not counted as a broken frame
+        byte[] cutEnd = new byte[fb.length + 5];
+        System.arraycopy(fb, 0, cutEnd, 0, fb.length);
+        System.arraycopy(fg, 0, cutEnd, fb.length, 5);
+        CrsfState ce = new CrsfState();
+        check(ce.feed(cutEnd, 1000) && ce.numbers().get("vbat") == 25.2 && ce.framesIgnored() == 0, "a cut-off frame after a whole one: the whole one is used, nothing is counted");
+        byte[] padded = java.util.Arrays.copyOf(fb, fb.length + 10);
+        CrsfState pd = new CrsfState();
+        check(pd.feed(padded, 1000) && pd.framesIgnored() == 0, "zero padding after a frame is not counted as a broken frame");
+        // a bad first frame: its length cannot be trusted, so nothing after it is read
+        byte[] badFirst = fb.clone();
+        badFirst[badFirst.length - 1] ^= 0x55;
+        byte[] bf = new byte[badFirst.length + fg.length];
+        System.arraycopy(badFirst, 0, bf, 0, badFirst.length);
+        System.arraycopy(fg, 0, bf, badFirst.length, fg.length);
+        CrsfState bfs = new CrsfState();
+        check(!bfs.feed(bf, 1000) && bfs.numbers().isEmpty() && bfs.framesBadCrc() == 1, "a first frame with a bad CRC: nothing in that buffer is used");
+
         System.out.println(checks + " checks, " + failures + " failures");
         if (failures > 0) System.exit(1);
     }

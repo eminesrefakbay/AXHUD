@@ -28,8 +28,27 @@ public final class CrsfState {
     private final Map<Integer, Long> lastEver = new HashMap<Integer, Long>();
     private final Map<Integer, Set<String>> keysByType = new HashMap<Integer, Set<String>>();
 
-    /** @return true if the frame was understood */
+    /**
+     * Takes one CRSF frame, or several frames one after the other in the same buffer (a serial read can end in the middle of the next
+     * frame's neighbour). Anything after the last whole frame that is not a frame (padding, a cut-off frame) is left alone.
+     * @return true if at least one frame was understood
+     */
     public boolean feed(byte[] frame, long nowMs) {
+        boolean any = feedOne(frame, nowMs);
+        if (frame == null || frame.length < 4) return any;
+        int len = frame[1] & 0xFF;
+        if (len < 2 || len > CrsfParser.MAX_LEN || !any) return any;     // only after a good first frame is its length trusted
+        int off = len + 2;
+        while (frame.length - off >= 4) {
+            int l = frame[off + 1] & 0xFF;
+            if (l < 2 || l > CrsfParser.MAX_LEN || off + l + 2 > frame.length) break;
+            any |= feedOne(java.util.Arrays.copyOfRange(frame, off, off + l + 2), nowMs);
+            off += l + 2;
+        }
+        return any;
+    }
+
+    private boolean feedOne(byte[] frame, long nowMs) {
         Map<String, Double> n = new HashMap<String, Double>();
         Map<String, String> t = new HashMap<String, String>();
         if (!parser.feed(frame, n, t)) return false;

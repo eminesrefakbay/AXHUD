@@ -118,6 +118,39 @@ public class LogReliabilityTests {
         blocker.delete();
         rm(new File(d0, "logs")); rm(d0);
 
+        // ---- a storage so slow that the writer is still busy when the flight ends, and then fails: the problem must still reach the screen
+        File ds = tmp();
+        FlightLogger slow = new FlightLogger(ds, REAL, META);
+        slow.setOpenerForTest(new FlightLogger.Opener() {
+            public FileOutputStream open(File f) throws java.io.IOException {
+                return new FileOutputStream(f) {
+                    @Override public void write(byte[] b, int off, int len) throws java.io.IOException {
+                        try { Thread.sleep(1200); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+                        throw new java.io.IOException("no space left on device");
+                    }
+                };
+            }
+        });
+        slow.configure(true, 3, null, 3);
+        Map<String, String> st = new HashMap<String, String>();
+        for (int i = 0; i < 30; i++) slow.update(i * 50L, true, nums(i), st);
+        long c0 = System.nanoTime();
+        slow.update(2000, false, nums(0), st);                // disarm: the log is closed; the writer is stuck in the slow write
+        long closeMs = (System.nanoTime() - c0) / 1_000_000L;
+        check(closeMs < 1100, "closing waits for the writer a moment only: " + closeMs + " ms");
+        check(slow.problem().isEmpty(), "right after closing nothing has failed yet");
+        long w1 = System.currentTimeMillis();
+        long worstTick = 0;
+        while (slow.problem().isEmpty() && System.currentTimeMillis() - w1 < 8000) {
+            long q0 = System.nanoTime();
+            slow.update(3000, false, nums(0), st);            // the screen keeps ticking meanwhile
+            worstTick = Math.max(worstTick, (System.nanoTime() - q0) / 1_000_000L);
+            Thread.sleep(20);
+        }
+        check(!slow.problem().isEmpty(), "the late failure reaches the problem text: " + slow.problem());
+        check(worstTick < 100, "and no tick of the screen waited for it (worst " + worstTick + " ms)");
+        rm(ds);
+
         // ---- a process killed in the middle of a flight
         File d = tmp();
         String cp = System.getProperty("java.class.path");

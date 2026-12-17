@@ -91,7 +91,26 @@ public final class FlightLogger {
     public int dropped() { return dropped; }
 
     /** A short problem text (storage almost full, the file could not be written), or an empty text. */
-    public String problem() { return error; }
+    public String problem() { pollLate(); return error; }
+
+    /** How a log file is opened (a seam for tests: a storage that is slow and then fails). */
+    interface Opener { FileOutputStream open(File f) throws IOException; }
+    private Opener opener;
+    void setOpenerForTest(Opener o) { opener = o; }
+
+    /**
+     * The sink that was closed while its writer was still busy (the storage was slow). Its writer finishes on its own; if it fails then (the last
+     * flush, the sync to the disk), the problem is picked up here, on the next tick or the next question, without anything waiting for it.
+     */
+    private Sink closedBusy;
+
+    private void pollLate() {
+        Sink c = closedBusy;
+        if (c != null && c.finished()) {
+            closedBusy = null;
+            if (c.failed() && error.isEmpty()) error = c.failure();
+        }
+    }
 
     private static double nz(Double d) { return d == null ? Double.NaN : d; }
     private static double mx(double a, double b) { return Double.isNaN(b) ? a : Double.isNaN(a) ? b : Math.max(a, b); }
@@ -102,6 +121,7 @@ public final class FlightLogger {
      * is armed, and closes the log when it disarms or logging is switched off. Never throws.
      */
     public void update(long nowMs, boolean armed, Map<String, Double> numbers, Map<String, String> texts) {
+        pollLate();
         try {
             if (sink != null && (!armed || !enabled)) { close(); return; }
             if (sink == null) {
@@ -173,7 +193,7 @@ public final class FlightLogger {
             if (isText[i]) { if (text.length() > 0) text.append(','); text.append(cols[i]); }
         }
         try {
-            sink = new Sink(f, queueCapacity, startWriter);
+            sink = new Sink(opener != null ? opener.open(f) : new FileOutputStream(f), queueCapacity, startWriter);
         } catch (IOException e) {
             error = I18n.t("The log file cannot be written");
             sink = null;
@@ -226,6 +246,7 @@ public final class FlightLogger {
         sink = null;
         s.close(LogFormat.endLine(end));
         if (s.failed() && error.isEmpty()) error = s.failure();
+        else if (!s.finished()) closedBusy = s;           // still writing after the wait: its result is picked up later, see pollLate
         LogStore.prune(dir, keep);
     }
 
@@ -247,9 +268,12 @@ public final class FlightLogger {
         private volatile String failure;
         private volatile String footer;
         private volatile boolean closing;
+        private volatile boolean finished;       // the file is closed and nothing more will be written or reported
 
-        Sink(File f, int capacity, boolean start) throws IOException {
-            stream = new FileOutputStream(f);
+        Sink(File f, int capacity, boolean start) throws IOException { this(new FileOutputStream(f), capacity, start); }
+
+        Sink(FileOutputStream fos, int capacity, boolean start) throws IOException {
+            stream = fos;
             out = new BufferedWriter(new OutputStreamWriter(stream, "UTF-8"), 32768);
             queue = new ArrayBlockingQueue<String>(capacity);
             thread = new Thread(this, "ax-log-writer");
@@ -260,6 +284,7 @@ public final class FlightLogger {
 
         boolean offer(String line) { return queue.offer(line); }
         boolean failed() { return failure != null; }
+        boolean finished() { return finished; }
         String failure() { return failure == null ? "" : failure; }
 
         /**
@@ -269,7 +294,7 @@ public final class FlightLogger {
         void close(String footerLine) {
             footer = footerLine;
             closing = true;
-            if (!started) { drainHere(); closeOut(); return; }
+            if (!started) { drainHere(); closeOut(); finished = true; return; }
             long deadline = System.nanoTime() + 600_000_000L;
             try {
                 // The writer sleeps in poll() for up to 300 ms; an end marker at the back of the queue wakes it at once, so a disarm
@@ -325,6 +350,7 @@ public final class FlightLogger {
                 Thread.currentThread().interrupt();
             } finally {
                 closeOut();
+                finished = true;
             }
         }
     }
