@@ -147,6 +147,23 @@ public class CrsfEdgeTests {
         check(!m.feed(mode(""), 2000), "an empty mode text is refused as a whole frame");
         check("ANGL".equals(m.texts().get("fm")) && m.ages(2000).get("fm_age") == 1.0, "the old mode stays and its age keeps counting");
 
+        // 10. the largest frame CRSF allows: 64 bytes in all, the length byte (type + payload + crc) is 62
+        int[] big = new int[60];
+        big[0] = 100; big[1] = 0; big[2] = 200; big[3] = 0; big[4] = 50; big[5] = 0;      // an attitude payload followed by padding
+        byte[] max = frame(0xC8, 0x1E, big);
+        check(max.length == 64 && (max[1] & 0xFF) == 62, "the test frame is the largest one: 64 bytes, length byte 62");
+        CrsfState mx = new CrsfState();
+        check(mx.feed(max, 1000) && mx.numbers().containsKey("pitch"), "a complete frame with length byte 62 is accepted");
+        int[] over = new int[61];
+        byte[] tooBig = frame(0xC8, 0x1E, over);
+        check(tooBig.length == 65 && (tooBig[1] & 0xFF) == 63, "the test frame one byte too long: 65 bytes, length byte 63");
+        CrsfParser cp = new CrsfParser();
+        check(!cp.feed(tooBig, new HashMap<String, Double>(), new HashMap<String, String>()) && cp.framesIgnored == 1, "length byte 63 is refused and counted");
+        byte[] cut = java.util.Arrays.copyOf(max, 63);
+        check(!new CrsfParser().feed(cut, new HashMap<String, Double>(), new HashMap<String, String>()), "a frame cut one byte short of its length byte is refused");
+        byte[] extra = java.util.Arrays.copyOf(max, 70);
+        check(new CrsfParser().feed(extra, new HashMap<String, Double>(), new HashMap<String, String>()), "bytes after a complete frame do not matter");
+
         System.out.println(checks + " checks, " + failures + " failures");
         if (failures > 0) System.exit(1);
     }

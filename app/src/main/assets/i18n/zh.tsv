@@ -1157,3 +1157,4 @@ GPS data older than 3 s in {0} rows	{0} 行的 GPS 数据超过 3 秒
 Battery data older than 3 s in {0} rows	{0} 行的电池数据超过 3 秒
 Link data older than 3 s in {0} rows	{0} 行的链路数据超过 3 秒
 Telemetry reported lost for {0} s	遥测被报告丢失 {0} 秒
+The log may not have reached the storage	日志可能未写入存储

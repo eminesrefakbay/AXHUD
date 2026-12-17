@@ -76,6 +76,17 @@ public class LogReliabilityTests {
             System.out.println("note: /dev/full not available, the write-failure check is skipped");
         }
 
+        // ---- a sync that fails after a flush that worked is not lost: fsync on /dev/null is refused by the system
+        File nul = new File("/dev/null");
+        if (nul.exists()) {
+            FlightLogger.Sink s2 = new FlightLogger.Sink(nul, 16, true);
+            s2.offer("a row");
+            s2.close("# end");
+            long w0 = System.currentTimeMillis();
+            while (!s2.failed() && System.currentTimeMillis() - w0 < 2000) Thread.sleep(10);
+            check(s2.failed() && s2.failure().length() > 0, "a failed sync is recorded as a problem: " + s2.failure());
+        }
+
         // ---- the same through FlightLogger: it stops logging, says so, and the screen thread is never blocked
         // (an unwritable directory is the closest thing a test can make of a file that cannot be created)
         File d0 = tmp();

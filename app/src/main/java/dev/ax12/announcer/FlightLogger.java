@@ -284,7 +284,9 @@ public final class FlightLogger {
         }
 
         private void closeOut() {
-            try { out.flush(); stream.getFD().sync(); } catch (IOException e) { /* the close below reports a real failure */ }   // the finished log survives a power cut
+            // The finished log is pushed to the disk so that it survives a power cut. A failure here is recorded: a close() that works afterwards
+            // does not mean the data reached the storage.
+            try { out.flush(); stream.getFD().sync(); } catch (IOException e) { if (failure == null) failure = I18n.t("The log may not have reached the storage"); }
             try { out.close(); } catch (IOException e) { if (failure == null) failure = I18n.t("The log file cannot be written"); }
         }
 

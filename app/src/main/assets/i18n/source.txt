@@ -185,6 +185,7 @@ Logging stopped: {0}
 The log folder cannot be made
 Storage is almost full
 The log file cannot be written
+The log may not have reached the storage
 North
 North east
 East

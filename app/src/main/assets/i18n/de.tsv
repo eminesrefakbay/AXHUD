@@ -1157,3 +1157,4 @@ GPS data older than 3 s in {0} rows	GPS-Daten älter als 3 s in {0} Zeilen
 Battery data older than 3 s in {0} rows	Batteriedaten älter als 3 s in {0} Zeilen
 Link data older than 3 s in {0} rows	Verbindungsdaten älter als 3 s in {0} Zeilen
 Telemetry reported lost for {0} s	Telemetrie {0} s lang als verloren gemeldet
+The log may not have reached the storage	Die Protokolldatei hat den Speicher möglicherweise nicht erreicht
