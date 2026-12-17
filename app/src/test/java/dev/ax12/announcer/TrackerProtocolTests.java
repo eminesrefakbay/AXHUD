@@ -17,6 +17,14 @@ public class TrackerProtocolTests {
     static int failures = 0, checks = 0;
     static void check(boolean ok, String what) { checks++; if (!ok) { failures++; System.out.println("FAIL: " + what); } }
     static String read(String f) throws Exception { return new String(Files.readAllBytes(new File(f).toPath()), "UTF-8"); }
+    /** The README and the pages under docs/ together: the user guide was split from one long README into several files. */
+    static String readme() throws Exception {
+        StringBuilder b = new StringBuilder(read("README.md"));
+        File[] pages = new File("docs").listFiles((d, n) -> n.endsWith(".md"));
+        java.util.Arrays.sort(pages);
+        for (File page : pages) b.append('\n').append(read("docs/" + page.getName()));
+        return b.toString();
+    }
     static final String KT = "app/src/main/java/dev/ax12/announcer/";
 
     static byte[] unhex(String h) {
@@ -145,7 +153,7 @@ public class TrackerProtocolTests {
             check(src.contains(t), "the text is in the code: " + t);
             for (String lang : new String[]{"tr", "de", "zh"}) check(read("app/src/main/assets/i18n/" + lang + ".tsv").contains(t + "\t"), t + " is translated (" + lang + ")");
         }
-        String r = read("README.md");
+        String r = readme();
         check(r.contains("## Antenna tracker") && r.contains("tracker/README.md") && r.contains("Bluetooth LE"), "the README describes the antenna tracker");
 
         System.out.println(checks + " checks, " + failures + " failures");

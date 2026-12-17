@@ -70,7 +70,7 @@
   更正了列说明。
 * 社区文件: Issue 模板和 `SECURITY.md`。
 
-完整列表见 [CHANGELOG.md](CHANGELOG.md)。3D 回放的详细说明见 [英文 README](README.md#3d-replay)。
+完整列表见 [CHANGELOG.md](CHANGELOG.md)。3D 回放的详细说明见 [英文文档](docs/flight-logs-and-replay.md#3d-replay)。
 
 ## 要求与安装
 

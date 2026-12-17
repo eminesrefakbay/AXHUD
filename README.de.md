@@ -72,7 +72,7 @@
   `win_left` ist in Minuten und nach Ende des Fensters negativ; die Spaltenbeschreibungen wurden korrigiert.
 * Community-Dateien: Issue-Vorlagen und `SECURITY.md`.
 
-Die vollständige Liste: [CHANGELOG.md](CHANGELOG.md). Details zum 3D-Replay stehen im [englischen README](README.md#3d-replay).
+Die vollständige Liste: [CHANGELOG.md](CHANGELOG.md). Details zum 3D-Replay stehen in den [englischen Unterlagen](docs/flight-logs-and-replay.md#3d-replay).
 
 ## Voraussetzungen und Installation
 

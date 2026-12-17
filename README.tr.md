@@ -71,7 +71,7 @@
   cinsindendir ve pencere bittikten sonra negatiftir; sütun açıklamaları düzeltildi.
 * Topluluk dosyaları: sorun şablonları ve `SECURITY.md`.
 
-Tam liste: [CHANGELOG.md](CHANGELOG.md). 3D tekrarın ayrıntıları için [İngilizce README](README.md#3d-replay) dosyasına bakın.
+Tam liste: [CHANGELOG.md](CHANGELOG.md). 3D tekrarın ayrıntıları için [İngilizce belge](docs/flight-logs-and-replay.md#3d-replay) sayfasına bakın.
 
 ## Gereksinimler ve kurulum
 

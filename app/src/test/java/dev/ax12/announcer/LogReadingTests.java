@@ -19,6 +19,14 @@ public class LogReadingTests {
     static int failures = 0, checks = 0;
     static void check(boolean ok, String what) { checks++; if (!ok) { failures++; System.out.println("FAIL: " + what); } }
     static String read(String f) throws Exception { return new String(Files.readAllBytes(new File(f).toPath()), "UTF-8"); }
+    /** The README and the pages under docs/ together: the user guide was split from one long README into several files. */
+    static String readme() throws Exception {
+        StringBuilder b = new StringBuilder(read("README.md"));
+        File[] pages = new File("docs").listFiles((d, n) -> n.endsWith(".md"));
+        java.util.Arrays.sort(pages);
+        for (File page : pages) b.append('\n').append(read("docs/" + page.getName()));
+        return b.toString();
+    }
     static final String KT = "app/src/main/java/dev/ax12/announcer/";
 
     public static void main(String[] args) throws Exception {
@@ -82,7 +90,7 @@ public class LogReadingTests {
         check(read(KT + "SettingsPanel.kt").contains("Rows are written up to 20 times a second."), "Settings > Flight logs has the note about how fresh the values are");
 
         // ---------- the README ----------
-        String r = read("README.md");
+        String r = readme();
         check(r.contains("### Reading a flight log") && r.contains("actual_rate_hz") && r.contains("`!ERR` means") && r.contains("minus 256") && r.contains("about once a second"), "the README explains how to read a log");
 
         System.out.println(checks + " checks, " + failures + " failures");

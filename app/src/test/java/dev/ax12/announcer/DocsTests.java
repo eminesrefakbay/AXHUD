@@ -15,17 +15,25 @@ public class DocsTests {
     static int failures = 0, checks = 0;
     static void check(boolean ok, String what) { checks++; if (!ok) { failures++; System.out.println("FAIL: " + what); } }
     static String read(String f) throws Exception { return new String(Files.readAllBytes(new File(f).toPath()), "UTF-8"); }
+    /** The README and the pages under docs/ together: the user guide was split from one long README into several files. */
+    static String readme() throws Exception {
+        StringBuilder b = new StringBuilder(read("README.md"));
+        File[] pages = new File("docs").listFiles((d, n) -> n.endsWith(".md"));
+        java.util.Arrays.sort(pages);
+        for (File page : pages) b.append('\n').append(read("docs/" + page.getName()));
+        return b.toString();
+    }
 
     public static void main(String[] args) throws Exception {
         String ci = read(".github/workflows/build.yml");
         check(ci.contains("dist/ax-hud.apk") && ci.contains("dist/ax-hud-plain.apk"), "the CI publishes ax-hud.apk and ax-hud-plain.apk");
         String[] readmes = {"README.md", "README.tr.md", "README.de.md", "README.zh.md"};
         for (String name : readmes) {
-            String t = read(name);
+            String t = name.equals("README.md") ? readme() : read(name);
             check(!t.contains("debug-lockpatch"), name + ": no APK name that the CI does not publish");
             check(t.contains("ax-hud.apk") && t.contains("ax-hud-plain.apk") && t.contains("-PaxLockPatch=true"), name + ": the serial-lock part names the real files");
         }
-        String r = read("README.md");
+        String r = readme();
         check(!r.contains("Nothing in the app has rounded corners") && r.contains("*Settings > Display > Shape*"), "the README does not deny the shape styles");
         check(!r.contains("## Start-up splash screen") && !r.contains("for **2 seconds**") && r.contains("## Splash screen"), "the README has one splash section, the animated one");
         check(!r.contains("If a device has no Chinese font") && r.contains("font that comes with the app"), "the README says Chinese works without a system font");
