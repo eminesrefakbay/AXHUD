@@ -34,13 +34,19 @@ public final class CrsfState {
         Map<String, String> t = new HashMap<String, String>();
         if (!parser.feed(frame, n, t)) return false;
         int type = frame[2] & 0xFF;
-        nums.putAll(n);
-        texts.putAll(t);
         Set<String> keys = keysByType.get(type);
         if (keys == null) {
             keys = new HashSet<String>();
             keysByType.put(type, keys);
         }
+        // A frame replaces everything its kind said before: a field the parser dropped as impossible must not
+        // leave the previous frame's value standing next to a fresh timestamp.
+        for (String k : keys) {
+            nums.remove(k);
+            texts.remove(k);
+        }
+        nums.putAll(n);
+        texts.putAll(t);
         keys.addAll(n.keySet());
         keys.addAll(t.keySet());
         lastSeen.put(type, nowMs);

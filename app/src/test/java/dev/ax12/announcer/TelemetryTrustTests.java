@@ -154,6 +154,21 @@ public class TelemetryTrustTests {
         eng.update(v, 300);
         check(events.size() == 3 && !events.get(2), "disarmed: the warning goes off");
 
+        // a later frame with one impossible field must not leave the earlier frame's value standing next to a fresh timestamp
+        CrsfState st = new CrsfState();
+        st.feed(GPS_OK, 1000);
+        check(st.numbers().containsKey("gps_lat") && st.numbers().get("sats") == 14.0, "state: a good GPS frame gives the position and 14 satellites");
+        st.feed(GPS_LAT200, 2000);
+        check(!st.numbers().containsKey("gps_lat") && !st.numbers().containsKey("gps_lon"), "state: a GPS frame with an impossible latitude removes the old position");
+        check(st.numbers().get("sats") == 9.0, "state: the valid satellite count of that frame is kept");
+        st.feed(LINK_OK, 2000);
+        st.feed(LINK_LQ180, 3000);
+        check(!st.numbers().containsKey("up_lq") && st.numbers().get("dn_lq") == 99.0, "state: a link frame with an impossible uplink quality removes the old one and keeps the valid downlink quality");
+        st.feed(BAT_OK, 3000);
+        st.feed(BAT_NEG, 4000);
+        check(!st.numbers().containsKey("vbat") || st.numbers().get("vbat") >= 0, "state: no negative volts reach the state");
+        check(st.ages(4500).get("bat_age") == 1.5, "state: a battery frame rejected whole does not refresh the age");
+
         System.out.println(checks + " checks, " + failures + " failures");
         if (failures > 0) System.exit(1);
     }
