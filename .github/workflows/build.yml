@@ -14,6 +14,8 @@ on:
 
 permissions:
   contents: write        # to publish the nightly build and releases
+  id-token: write        # for the build provenance attestation of the APKs
+  attestations: write
 
 concurrency:
   group: build-${{ github.ref }}
@@ -42,7 +44,7 @@ jobs:
         run: |
           mkdir -p out
           javac -d out app/src/main/java/dev/ax12/announcer/*.java app/src/test/java/dev/ax12/announcer/*.java
-          for t in RuleEngineTest ExtraTests RuleTextTests RulesFileTests TimingStatsTests OverlayTests AuxBarsTests FlightTests UpdateTests BatteryTests SettingsFileTests AircraftTests ChartTests LayoutTests AboutTests StartupTests SdkThreadTests AppVisibilityTests LookTests PolishTests LicenseTests FirstRunTests LanguageFitTests CheckCardTests LogFormatTests FlightLoggerTests LogStoreTests ReplayTests RecordingTests MapPageTests MapDownloadTests WizardTests LogTextTests DashboardTests PositionTests WindowTests PackTests SunlightTests DiagTests FontTests ShapeTests SplashTests ScreenshotTests DocsTests SettingsTabsTests LogReadingTests TrackerProtocolTests I18nTests Flight3DTests; do
+          for t in RuleEngineTest ExtraTests RuleTextTests RulesFileTests TimingStatsTests OverlayTests AuxBarsTests FlightTests UpdateTests BatteryTests SettingsFileTests AircraftTests ChartTests LayoutTests AboutTests StartupTests SdkThreadTests AppVisibilityTests LookTests PolishTests LicenseTests FirstRunTests LanguageFitTests CheckCardTests LogFormatTests FlightLoggerTests LogStoreTests ReplayTests RecordingTests MapPageTests MapDownloadTests WizardTests LogTextTests DashboardTests PositionTests WindowTests PackTests SunlightTests DiagTests FontTests ShapeTests SplashTests ScreenshotTests DocsTests SettingsTabsTests LogReadingTests TrackerProtocolTests I18nTests Flight3DTests TelemetryTrustTests LinkStateTests LogQualityTests; do
             java -cp out dev.ax12.announcer.$t
           done
       - name: Translations are complete (every text in the code has a Turkish, German and Chinese version)
@@ -59,6 +61,15 @@ jobs:
           g++ -std=c++20 -Wall -pthread -Iapp/src/main/cpp -Isdk-src/include/rmAxSdk1 \
             app/src/test/cpp/bridge_core_test.cpp app/src/main/cpp/bridge_core.cpp -o bridge_test
           ./bridge_test
+      - name: Native bridge core again under the address and undefined-behaviour sanitizers
+        run: |
+          g++ -std=c++20 -pthread -fsanitize=address,undefined -g -Iapp/src/main/cpp -Isdk-src/include/rmAxSdk1 \
+            app/src/test/cpp/bridge_core_test.cpp app/src/main/cpp/bridge_core.cpp -o bridge_test_san
+          ./bridge_test_san
+      - name: The SDK files are the ones that were checked (SHA-256) and the serial lock patch fits the Qt serial library
+        run: |
+          (cd sdk-src/lib/arm64-v8a && grep -v '^#' "$GITHUB_WORKSPACE/tools/sdk-files.sha256" | sha256sum -c -)
+          python3 tools/check_serial_patch.py "sdk-src/lib/arm64-v8a/libQt6SerialPort_arm64-v8a.so"
 
   apk:
     runs-on: ubuntu-latest
@@ -89,6 +100,7 @@ jobs:
           git clone "$SDK_REPO" sdk-src
           git -C sdk-src checkout --quiet --detach "$SDK_COMMIT"
           test "$(git -C sdk-src rev-parse HEAD)" = "$SDK_COMMIT"
+          (cd sdk-src/lib/arm64-v8a && grep -v '^#' "$GITHUB_WORKSPACE/tools/sdk-files.sha256" | sha256sum -c -)
           mkdir -p app/src/main/jniLibs/arm64-v8a app/src/main/cpp/sdk-include
           cp "sdk-src/lib/arm64-v8a/$SDK_LIB_FILE" app/src/main/jniLibs/arm64-v8a/librmAxSdk1.so
           nm -D --defined-only app/src/main/jniLibs/arm64-v8a/librmAxSdk1.so | c++filt | grep -q "rmaxSdk::initialize(.*, int)" || { echo "the SDK library has no initialize(path, port, baudRate)"; exit 1; }
@@ -125,6 +137,37 @@ jobs:
           RUN_NUMBER: ${{ github.run_number }}
           NOTES: ${{ github.event.head_commit.message }}
         run: bash tools/package-update.sh dist/ax-hud.apk
+      - name: Software bill of materials, signing certificate and build information
+        run: |
+          python3 tools/make_sbom.py --version "$VERSION_NAME" --sdk-repo "$SDK_REPO" --sdk-commit "$SDK_COMMIT" \
+            --libs app/src/main/jniLibs/arm64-v8a --out dist/ax-hud.sbom.cdx.json
+          APKSIGNER="$(ls "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1 || true)"
+          CERT="not available (apksigner was not found on the build machine)"
+          if [ -n "$APKSIGNER" ]; then
+            FOUND="$("$APKSIGNER" verify --print-certs dist/ax-hud.apk 2>/dev/null | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1 || true)"
+            if [ -n "$FOUND" ]; then CERT="$FOUND"; fi
+          fi
+          {
+            echo "### Build information"
+            echo
+            echo "- Source commit: \`$GITHUB_SHA\`"
+            echo "- Build run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "- RadioMaster SDK: $SDK_REPO at commit \`$SDK_COMMIT\` (library \`$SDK_LIB_FILE\`)"
+            echo "- APK signing certificate, SHA-256: \`$CERT\`"
+            echo "- SDK file checksums (SHA-256):"
+            grep -v '^#' tools/sdk-files.sha256 | sed 's/^/  - /'
+            echo "- Also attached: \`ax-hud.sbom.cdx.json\` (software bill of materials). How to check a download: docs/build-and-tests.md, section *Verify a download*."
+          } > dist/BUILD-INFO.md
+          cat dist/BUILD-INFO.md
+      - name: Build provenance of the APKs and the bill of materials (GitHub attestation)
+        if: github.event_name != 'pull_request'
+        continue-on-error: true         # the build must not fail because an attestation could not be stored
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            dist/ax-hud.apk
+            dist/ax-hud-plain.apk
+            dist/ax-hud.sbom.cdx.json
       - uses: actions/upload-artifact@v4
         with:
           name: ax-hud-build
@@ -136,9 +179,10 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           gh release delete nightly --cleanup-tag --yes || true
-          gh release create nightly dist/ax-hud.apk dist/ax-hud-plain.apk dist/update.json dist/SHA256SUMS \
+          { echo "Automatic build of the latest commit on main. The app's Nightly channel follows this release."; echo; cat dist/BUILD-INFO.md; } > dist/nightly-notes.md
+          gh release create nightly dist/ax-hud.apk dist/ax-hud-plain.apk dist/update.json dist/SHA256SUMS dist/ax-hud.sbom.cdx.json dist/BUILD-INFO.md \
             --prerelease --target "$GITHUB_SHA" --title "Nightly build ${{ github.run_number }} ($VERSION_NAME)" \
-            --notes "Automatic build of the latest commit on main. The app's Nightly channel follows this release."
+            --notes-file dist/nightly-notes.md
       - name: Publish the stable release (the app's Stable channel)
         if: env.IS_STABLE == 'true'
         env:
@@ -147,9 +191,14 @@ jobs:
         run: |
           if gh release view "$STABLE_TAG" >/dev/null 2>&1; then
             # a release made by hand on GitHub: attach the build to it
-            gh release upload "$STABLE_TAG" dist/ax-hud.apk dist/ax-hud-plain.apk dist/update.json dist/SHA256SUMS --clobber
+            gh release upload "$STABLE_TAG" dist/ax-hud.apk dist/ax-hud-plain.apk dist/update.json dist/SHA256SUMS dist/ax-hud.sbom.cdx.json dist/BUILD-INFO.md --clobber
           else
-            if [ -f "docs/release-notes/$STABLE_TAG.md" ]; then NOTES_ARG="--notes-file docs/release-notes/$STABLE_TAG.md"; else NOTES_ARG="--generate-notes"; fi
-            gh release create "$STABLE_TAG" dist/ax-hud.apk dist/ax-hud-plain.apk dist/update.json dist/SHA256SUMS \
+            if [ -f "docs/release-notes/$STABLE_TAG.md" ]; then
+              { cat "docs/release-notes/$STABLE_TAG.md"; echo; cat dist/BUILD-INFO.md; } > dist/stable-notes.md
+              NOTES_ARG="--notes-file dist/stable-notes.md"
+            else
+              NOTES_ARG="--generate-notes"
+            fi
+            gh release create "$STABLE_TAG" dist/ax-hud.apk dist/ax-hud-plain.apk dist/update.json dist/SHA256SUMS dist/ax-hud.sbom.cdx.json dist/BUILD-INFO.md \
               --target "$GITHUB_SHA" --title "AX-HUD $STABLE_TAG" $NOTES_ARG
           fi
