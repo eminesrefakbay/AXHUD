@@ -52,7 +52,7 @@ public final class Credits {
     static {
         List<Entry> e = new ArrayList<Entry>();
         e.add(new Entry("AX-HUD", "eminesrefakbay", "GNU GPL v3 or later, with an exception for the RadioMaster AX SDK",
-            "https://github.com/eminesrefakbay/RM-AX12-Video-Monitor-And-Announcer-APK",
+            "https://github.com/eminesrefakbay/AXHUD",
             I18n.n("This app: the HUD, the voice announcer, the rules and the settings."),
             new Text("AX-HUD license (GNU GPL v3 or later, with the SDK exception)", "licenses/AX-HUD-license.txt")));
         e.add(new Entry("RadioMaster AX SDK", "RadioMaster", "Published by RadioMaster for app developers (RadioMaster SDK License: use, copy, distribute and redistribute the binaries and headers, commercial or not)",

@@ -355,7 +355,7 @@ class MainActivity : Activity() {
         buildRecordingUi(frame)
         replayVideo = ReplayVideo(this)
         replayVideo.attach(frame)
-        val mapAgent = "AX-HUD/" + (try { packageManager.getPackageInfo(packageName, 0).versionName ?: "?" } catch (e: Exception) { "?" }) + " (+https://github.com/eminesrefakbay/RM-AX12-Video-Monitor-And-Announcer-APK)"
+        val mapAgent = "AX-HUD/" + (try { packageManager.getPackageInfo(packageName, 0).versionName ?: "?" } catch (e: Exception) { "?" }) + " (+https://github.com/eminesrefakbay/AXHUD)"
         try {
             val page = MapPage(this, frame, texture, mapAgent, { }, { e -> mapPageFailed(e) })
             page.attach()
@@ -1873,7 +1873,7 @@ class MainActivity : Activity() {
         flight3d.mapOn = on
         if (!on || p == null || p.n < 2 || p.originLat.isNaN()) { flight3d.setMap(null); return }
         val version = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "?" } catch (e: Exception) { "?" }
-        val agent = "AX-HUD/" + version + " (+https://github.com/eminesrefakbay/RM-AX12-Video-Monitor-And-Announcer-APK)"
+        val agent = "AX-HUD/" + version + " (+https://github.com/eminesrefakbay/AXHUD)"
         flight3d.setMap(MapLayer(this, p, Prefs.int(this, "mapType", 0), Prefs.string(this, "mapUrl", ""), Prefs.string(this, "mapCredit", ""), agent, Prefs.int(this, "mapRelief", 1), Prefs.bool(this, "mapFit", true)))
     }
 
@@ -2109,7 +2109,7 @@ class MainActivity : Activity() {
         cm.setPrimaryClip(android.content.ClipData.newPlainText("AX-HUD", text))
     }
 
-    private fun issueUrl(): String = "https://github.com/eminesrefakbay/RM-AX12-Video-Monitor-And-Announcer-APK/issues/new"
+    private fun issueUrl(): String = "https://github.com/eminesrefakbay/AXHUD/issues/new"
 
     @Suppress("DEPRECATION")        // versionCode: the old field is what API levels below 28 offer
     private fun buildDiagnostics(p: InfoPanel) {

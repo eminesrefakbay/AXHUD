@@ -29,7 +29,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /** Where the updates come from. Forks change [REPO]. */
 object UpdateConfig {
-    const val REPO = "eminesrefakbay/RM-AX12-Video-Monitor-And-Announcer-APK"
+    const val REPO = "eminesrefakbay/AXHUD"
 
     /** "stable" = the latest release; anything else = Nightly (the build of the latest commit on main). */
     fun baseUrl(channel: String): String =
