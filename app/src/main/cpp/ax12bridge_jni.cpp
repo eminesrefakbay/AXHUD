@@ -111,6 +111,11 @@ Java_dev_ax12_announcer_AxSdkJni_nativeDroppedCrsf(JNIEnv*, jclass) {
     return static_cast<jlong>(ax12::droppedCrsf());
 }
 
+extern "C" JNIEXPORT jstring JNICALL
+Java_dev_ax12_announcer_AxSdkJni_nativeStopReport(JNIEnv* env, jclass) {
+    return env->NewStringUTF(ax12::takeStopReport().c_str());
+}
+
 extern "C" JNIEXPORT jint JNICALL
 Java_dev_ax12_announcer_AxSdkJni_nativePatchState(JNIEnv*, jclass) {
     return g_patchState;

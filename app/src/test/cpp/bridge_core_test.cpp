@@ -466,6 +466,18 @@ int main() {
         CHECK(true, "readers and a message writer ran together for 0.3 s without a crash");
     }
 
+    // ============================================================ what a stop reports
+    {
+        ax12::takeStopReport();
+        CHECK(ax12::start("/tmp") == 0, "start before the stop report");
+        ax12::stop();
+        const std::string r = ax12::takeStopReport();
+        CHECK(r.find("SDK shutdown took") != std::string::npos && r.find("serial devices still open afterwards: none") != std::string::npos, ("a stop reports its timing and that no serial device is left open: " + r).c_str());
+        CHECK(ax12::takeStopReport().empty(), "the report is given once");
+        ax12::stop();
+        CHECK(ax12::takeStopReport().empty(), "a stop that had nothing to stop reports nothing");
+    }
+
     std::printf("%d checks, %d failures\n", checks, failures);
     return failures == 0 ? 0 : 1;
 }

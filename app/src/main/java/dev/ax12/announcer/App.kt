@@ -22,7 +22,11 @@ class App : Application() {
 
         fun stopRadioLink() {
             StartupState.connected = false                  // the next start has to connect again
-            if (AxSdkJni.loaded) AxSdkJni.nativeStop()
+            if (AxSdkJni.loaded) {
+                AxSdkJni.nativeStop()
+                val report = AxSdkJni.nativeStopReport()
+                if (report.isNotEmpty()) Diagnostics.event("link", report, "info")     // in the bug report: did the shutdown run, how long, is a serial device still open
+            }
         }
     }
 

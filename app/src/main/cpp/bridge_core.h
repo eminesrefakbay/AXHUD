@@ -78,6 +78,9 @@ int start(const std::string& appDataPath, const StartOptions& options);
 using LogHook = void (*)(const char* line);
 void setLogHook(LogHook hook);
 Timeline timeline();
+
+/** What the last stop() found (how long the shutdown took, which serial devices the process still has open), once; empty if nothing new. */
+std::string takeStopReport();
 void stop();
 
 Snapshot snapshot();

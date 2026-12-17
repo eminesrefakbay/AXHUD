@@ -5,8 +5,13 @@
 
 #include "bridge_core.h"
 
+#include <dirent.h>
+#include <unistd.h>
+
 #include <atomic>
 #include <chrono>
+#include <cstring>
+#include <string>
 #include <condition_variable>
 #include <deque>
 #include <memory>
@@ -27,6 +32,7 @@ struct State {
     std::mutex m;
     std::condition_variable cv;
     bool running = false;
+    std::string stopReport;              // what the last stop() found, taken once by takeStopReport()
     bool stopping = false;               // a stop() is joining the worker and shutting the SDK down: a start waits for it to end
     bool stopRequested = false;          // a stop() came while a start was still inside initialize(): the start undoes itself when it returns
     bool starting = false;               // a start() is inside initialize() or setting up: a second start must not begin
@@ -75,6 +81,31 @@ std::atomic<LogHook> g_logHook{nullptr};
 
 double msSince(std::chrono::steady_clock::time_point t0) {
     return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+}
+
+// The serial devices (/dev/tty...) this process has open, by file descriptor: after shutdown() there should be none. If the SDK leaves one open,
+// another app cannot use the port until this process ends.
+std::string openSerialDevices() {
+    std::string out;
+    DIR* d = opendir("/proc/self/fd");
+    if (d == nullptr) return "unknown";
+    while (const dirent* e = readdir(d)) {
+        if (e->d_name[0] == '.') continue;
+        char link[256];
+        const std::string path = std::string("/proc/self/fd/") + e->d_name;
+        const ssize_t n = readlink(path.c_str(), link, sizeof(link) - 1);
+        if (n <= 0) continue;
+        link[n] = 0;
+        if (std::strncmp(link, "/dev/tty", 8) == 0) {
+            if (!out.empty()) out += ", ";
+            out += link;
+            out += " (fd ";
+            out += e->d_name;
+            out += ")";
+        }
+    }
+    closedir(d);
+    return out.empty() ? "none" : out;
 }
 
 void logLine(double ms, const char* what) {
@@ -318,19 +349,14 @@ int startWith(const std::string& appDataPath, bool requestDeviceInfo, const std:
         return static_cast<int>(result);
     }
     {
-        bool undo;
-        {
-            std::lock_guard<std::mutex> lock(s.m);
-            undo = s.stopRequested;
-        }
-        if (undo) {
+        std::unique_lock<std::mutex> lock(s.m);
+        if (s.stopRequested) {
             // stop() was called while initialize() was working (the screen was left during the start): do not leave the SDK running unattended.
+            // The check and "running = true" below are one step under this lock, so a stop() cannot fall in between and be lost.
+            lock.unlock();
             rmaxSdk::shutdown();
             return kStoppedWhileStarting;
         }
-    }
-    {
-        std::lock_guard<std::mutex> lock(s.m);
         s.t0 = t0;
         resetTimeline(s);
         s.tl.t[kTlInitReturned] = initMs;
@@ -398,13 +424,27 @@ void stop() {
         s.stopping = true;
         s.cv.notify_all();
     }
+    const auto t0 = std::chrono::steady_clock::now();
     rmaxSdk::setMessageCallback(nullptr, nullptr);
     if (s.worker.joinable()) s.worker.join();
+    const double joinMs = msSince(t0);
     rmaxSdk::shutdown();
+    const double totalMs = msSince(t0);
+    const std::string report = "link stopped: worker joined after " + std::to_string(static_cast<int>(joinMs)) + " ms, SDK shutdown took "
+        + std::to_string(static_cast<int>(totalMs - joinMs)) + " ms, serial devices still open afterwards: " + openSerialDevices();
     std::lock_guard<std::mutex> lock(s.m);
+    s.stopReport = report;
     s.snap.v[kSnapState] = 0;
     s.stopping = false;
     s.cv.notify_all();
+}
+
+std::string takeStopReport() {
+    State& s = st();
+    std::lock_guard<std::mutex> lock(s.m);
+    std::string r;
+    r.swap(s.stopReport);
+    return r;
 }
 
 Snapshot snapshot() {
