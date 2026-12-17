@@ -14,4 +14,6 @@ up_lq < 40 and ch5 >= 1950 -> !LINK CRITICAL {up_lq}%
 tlm == 0 and ch5 >= 1950 -> !TELEMETRY LOST
 sats < 8 and sats > 0 -> GPS {sats} SATELLITES
 fm ~ "RTH" -> !RETURN TO HOME
+bat_age > 5 and ch5 >= 1950 -> !NO BATTERY DATA
+gps_age > 5 and ch5 >= 1950 -> NO GPS DATA
 ch5 >= 1950 -> *ARMED @5

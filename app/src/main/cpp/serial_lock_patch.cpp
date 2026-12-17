@@ -14,6 +14,11 @@
 // library shipped in the SDK. Before changing anything it checks that BOTH instructions are exactly
 // what is expected and does nothing at all otherwise. Ask RadioMaster for an official way to open
 // the port, and drop this file when they provide one.
+//
+// Credit: the idea and the two offsets come from RadioMaster's demo app, file rmAxSdkJni.cpp in
+// https://github.com/Radiomaster-RC/RadiomasterAX_SDK (demo/rmAxSdk_Demo). That repository has no licence
+// file, so this is an independent implementation with extra checks, not a copy; this is no statement by
+// RadioMaster about it. tools/check_serial_patch.py checks the offsets against the SDK's library in the CI.
 #include <android/log.h>
 
 #include <cerrno>
@@ -29,10 +34,11 @@
 
 namespace ax12 {
 
-void patchSerialLock() {
+// 1 applied, 2 the library is not the one the offsets are for (nothing was changed), 3 the patch could not be made (nothing or all changed, see logcat).
+int patchSerialLock() {
     if (dlopen("libQt6SerialPort_arm64-v8a.so", RTLD_NOW | RTLD_GLOBAL) == nullptr) {
         LOGE("serial patch: cannot load the Qt serial library: %s", dlerror());
-        return;
+        return 3;
     }
     std::uintptr_t base = 0;
     dl_iterate_phdr(
@@ -46,7 +52,7 @@ void patchSerialLock() {
         &base);
     if (base == 0) {
         LOGE("serial patch: library base address not found");
-        return;
+        return 3;
     }
 
     struct Site { std::size_t offset; std::uint32_t expect; };
@@ -62,7 +68,7 @@ void patchSerialLock() {
         if (actual != s.expect) {
             LOGE("serial patch: unexpected instruction at +0x%zx (got 0x%08x, want 0x%08x); nothing changed",
                  s.offset, actual, s.expect);
-            return;
+            return 2;
         }
     }
     for (const Site& s : kSites) {
@@ -70,7 +76,7 @@ void patchSerialLock() {
         const std::uintptr_t page = reinterpret_cast<std::uintptr_t>(insn) & ~static_cast<std::uintptr_t>(0xFFF);
         if (mprotect(reinterpret_cast<void*>(page), 0x1000, PROT_READ | PROT_WRITE | PROT_EXEC) != 0) {
             LOGE("serial patch: mprotect failed at +0x%zx: %s", s.offset, std::strerror(errno));
-            return;
+            return 3;
         }
         *insn = kNop;
         mprotect(reinterpret_cast<void*>(page), 0x1000, PROT_READ | PROT_EXEC);
@@ -78,6 +84,7 @@ void patchSerialLock() {
         __builtin___clear_cache(p, p + 4);
     }
     LOGI("serial patch: applied");
+    return 1;
 }
 
 }  // namespace ax12

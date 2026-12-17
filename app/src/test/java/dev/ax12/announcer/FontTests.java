@@ -101,6 +101,10 @@ public class FontTests {
             if (line.startsWith("#") || !line.contains("\t")) continue;
             zh.append(line.substring(line.indexOf('\t') + 1));
         }
+        // the default warnings are drawn on the screen too (the warning bar), so their characters must be in the font as well
+        for (String line : read("app/src/main/assets/i18n/warnings.zh.txt").split("\n")) {
+            if (!line.startsWith("#") && line.contains("->")) zh.append(line.substring(line.indexOf("->") + 2));
+        }
         java.util.Set<Integer> zhChars = new java.util.TreeSet<Integer>();
         for (int i = 0; i < zh.length(); i++) if (zh.charAt(i) > 0x20) zhChars.add((int) zh.charAt(i));
         check(zhChars.size() > 500, "the Chinese texts use many characters (" + zhChars.size() + ")");

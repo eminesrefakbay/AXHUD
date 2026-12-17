@@ -36,6 +36,23 @@ public final class CrsfParser {
     public int framesOk = 0;
     public int framesBadCrc = 0;
     public int framesIgnored = 0;
+    /** Frames whose every value was out of range, so nothing was stored (they do not count as fresh data). */
+    public int framesImplausible = 0;
+    /** Single values dropped because they were out of range (the rest of their frame was kept). */
+    public int fieldsInvalid = 0;
+    /** Frames from an address the CRSF specification does not list. Only counted: the frame is still read. */
+    public int framesOddAddress = 0;
+
+    /** The longest frame the CRSF specification allows is 64 bytes: address, length, and the length byte counts at most 62. */
+    public static final int MAX_LEN = 62;
+
+    private static final int[] KNOWN_ADDRESSES = {0x00, 0x80, 0x8E, 0xC0, 0xC2, 0xC8, 0xCA, 0xCC, 0xCE, 0xEA, 0xEB, 0xEC, 0xEE};
+
+    /** True for the device addresses of the CRSF specification (broadcast, flight controller, receiver, transmitter ...). */
+    public static boolean knownAddress(int a) {
+        for (int k : KNOWN_ADDRESSES) if (k == a) return true;
+        return false;
+    }
 
     /** CRC-8, polynomial 0xD5, over the given bytes. */
     public static int crc8(byte[] data, int off, int len) {
@@ -67,12 +84,17 @@ public final class CrsfParser {
     public boolean feed(byte[] f, Map<String, Double> num, Map<String, String> txt) {
         if (f == null || f.length < 4) { framesIgnored++; return false; }
         int len = f[1] & 0xFF;
-        if (len < 2 || f.length < len + 2) { framesIgnored++; return false; }
+        if (len < 2 || len > MAX_LEN || f.length < len + 2) { framesIgnored++; return false; }
         int type = f[2] & 0xFF;
         int payloadLen = len - 2;
         int expectedCrc = f[len + 1] & 0xFF;
         if (crc8(f, 2, len - 1) != expectedCrc) { framesBadCrc++; return false; }
+        if (!knownAddress(f[0] & 0xFF)) framesOddAddress++;
         int p = 3;   // payload start
+        Map<String, Double> outNum = num;                 // the caller's maps are filled only when the frame passes the checks below
+        Map<String, String> outTxt = txt;
+        num = new java.util.HashMap<String, Double>();
+        txt = new java.util.HashMap<String, String>();
         boolean used = true;
         switch (type) {
             case TYPE_BATTERY:
@@ -123,8 +145,63 @@ public final class CrsfParser {
             default:
                 used = false;
         }
-        if (used) framesOk++; else framesIgnored++;
+        if (used) {
+            sanitize(num, txt);
+            if (!mainValueKept(type, num, txt)) { framesImplausible++; return false; }
+            outNum.putAll(num);
+            outTxt.putAll(txt);
+            framesOk++;
+        } else {
+            framesIgnored++;
+        }
         return used;
+    }
+
+    /**
+     * Removes the values that cannot be true (a link quality of 180 percent, a latitude of 200 degrees, the 0,0 a GPS reports without a fix), one by
+     * one, and counts them. A removed value is "unavailable" for the rules and the HUD, which is not the same as a real zero; the other values of the
+     * frame stay.
+     */
+    private void sanitize(Map<String, Double> num, Map<String, String> txt) {
+        drop(num, "vbat", 0, 1000);
+        drop(num, "curr", 0, 3000);
+        drop(num, "batpct", 0, 100);
+        drop(num, "up_lq", 0, 100);
+        drop(num, "dn_lq", 0, 100);
+        for (String k : new String[]{"up_rssi1", "up_rssi2", "dn_rssi"}) drop(num, k, -150, 0);
+        drop(num, "tx_power", 0, 100000);
+        Double lat = num.get("gps_lat"), lon = num.get("gps_lon");
+        if (lat != null && lon != null && !GeoMath.validFix(lat, lon)) {
+            num.remove("gps_lat");
+            num.remove("gps_lon");
+            fieldsInvalid += 2;
+        }
+        drop(num, "sats", 0, 99);
+        drop(num, "gps_speed", 0, 1000);
+        drop(num, "gps_heading", 0, 360);
+        drop(num, "gps_alt", -500, 20000);
+        drop(num, "vspeed", -300, 300);
+        String fm = txt.get("fm");
+        if (fm != null && fm.trim().isEmpty()) { txt.remove("fm"); fieldsInvalid++; }
+    }
+
+    /** A frame whose main value was impossible is rejected whole, so its leftovers (a capacity of zero, say) do not make the group look fresh. */
+    private static boolean mainValueKept(int type, Map<String, Double> num, Map<String, String> txt) {
+        switch (type) {
+            case TYPE_BATTERY: return num.containsKey("vbat");
+            case TYPE_LINK_STATS: return num.containsKey("up_lq") || num.containsKey("dn_lq");
+            case TYPE_GPS: return num.containsKey("sats");
+            case TYPE_FLIGHT_MODE: return txt.containsKey("fm");
+            default: return !num.isEmpty() || !txt.isEmpty();
+        }
+    }
+
+    private void drop(Map<String, Double> num, String key, double min, double max) {
+        Double v = num.get(key);
+        if (v != null && (v.isNaN() || v < min || v > max)) {
+            num.remove(key);
+            fieldsInvalid++;
+        }
     }
 
     private static int be16(byte[] f, int i) {            // signed

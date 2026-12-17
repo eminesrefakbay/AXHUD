@@ -1145,3 +1145,15 @@ Downloading the map	Karte wird geladen
 Download a map area...	Kartenbereich laden...
 Show on the map	Auf der Karte zeigen
 No GPS position: showing a saved area	Keine GPS-Position: gespeicherter Bereich wird gezeigt
+Seconds since the last link statistics frame arrived (only after one has arrived)	Sekunden seit dem letzten Verbindungsstatistik-Frame (erst nachdem einer eingetroffen ist)
+Seconds since the last battery frame arrived (only after one has arrived)	Sekunden seit dem letzten Batterie-Frame (erst nachdem einer eingetroffen ist)
+Seconds since the last GPS frame arrived (only after one has arrived)	Sekunden seit dem letzten GPS-Frame (erst nachdem einer eingetroffen ist)
+Seconds since the last attitude frame arrived (only after one has arrived)	Sekunden seit dem letzten Lage-Frame (erst nachdem einer eingetroffen ist)
+Seconds since the last flight mode frame arrived (only after one has arrived)	Sekunden seit dem letzten Flugmodus-Frame (erst nachdem einer eingetroffen ist)
+Radio link state: 0 stopped, 1 starting, 2 connected, 3 telemetry lost, 4 recovering	Zustand der Funkverbindung: 0 gestoppt, 1 startet, 2 verbunden, 3 Telemetrie verloren, 4 erholt sich
+{0} rows were lost ({1} percent): the storage was too slow	{0} Zeilen gingen verloren ({1} Prozent): der Speicher war zu langsam
+Recorded at {0} Hz, not the {1} Hz asked for	Mit {0} Hz aufgezeichnet, nicht mit den gewünschten {1} Hz
+GPS data older than 3 s in {0} rows	GPS-Daten älter als 3 s in {0} Zeilen
+Battery data older than 3 s in {0} rows	Batteriedaten älter als 3 s in {0} Zeilen
+Link data older than 3 s in {0} rows	Verbindungsdaten älter als 3 s in {0} Zeilen
+Telemetry reported lost for {0} s	Telemetrie {0} s lang als verloren gemeldet

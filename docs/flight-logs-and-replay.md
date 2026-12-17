@@ -66,6 +66,13 @@ scrub bar work as before; a log without a position shows a short note and the ol
   current, GPS, attitude, vertical speed) changes only when the link sends it. With ExpressLRS at 150 Hz and a telemetry ratio of 1:32 that is
   about once a second, so most rows repeat the last value, and the battery voltage moves in steps of 0.1 V. Choosing more rows per second adds
   nothing; a faster telemetry ratio (1:16 or 1:8) gives a sharper log.
+* **How good the recording is.** The last line also has `dropped` (rows lost because the storage was too slow), `stale_gps`, `stale_bat` and
+  `stale_link` (rows written while that kind of telemetry was older than 3 s) and `lost_ms` (how long the link was reported lost). The log list
+  shows a line under the numbers when something was wrong: rows lost, a rate below the one asked for (the app skips rows when it cannot keep up),
+  old telemetry or lost time. A log from an older version, or one that was cut off, has no such counters and shows no such line.
+* **A log that was cut off** (the app was stopped while writing) is read up to its last whole line: a half-written last row is not used, so it
+  cannot put a wrong value into the replay or the totals. `t_ms` is the app's own clock in milliseconds from the start of the flight and never jumps;
+  the wall-clock time of the start is in `started` and `started_ms` in the header, and that is what a video recording is lined up with.
 * **Signal.** `up_rssi1`, `up_rssi2` and `dn_rssi` are dBm (negative: -55 is strong, -90 is weak). `dbm` is the radio's own signal figure: a small
   positive number, not dBm, higher is stronger. `lost` is the radio's heartbeat: 0 means the receiver is lost, a steady number such as 5 means
   the link is alive. `tx_power` is in mW and drops by itself with dynamic power.

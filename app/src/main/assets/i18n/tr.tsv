@@ -1145,3 +1145,15 @@ Downloading the map	Harita indiriliyor
 Download a map area...	Harita alanı indir...
 Show on the map	Haritada göster
 No GPS position: showing a saved area	GPS konumu yok: kayıtlı alan gösteriliyor
+Seconds since the last link statistics frame arrived (only after one has arrived)	Son bağlantı istatistiği karesinin gelmesinden bu yana geçen saniye (yalnızca bir kare geldikten sonra)
+Seconds since the last battery frame arrived (only after one has arrived)	Son batarya karesinin gelmesinden bu yana geçen saniye (yalnızca bir kare geldikten sonra)
+Seconds since the last GPS frame arrived (only after one has arrived)	Son GPS karesinin gelmesinden bu yana geçen saniye (yalnızca bir kare geldikten sonra)
+Seconds since the last attitude frame arrived (only after one has arrived)	Son duruş karesinin gelmesinden bu yana geçen saniye (yalnızca bir kare geldikten sonra)
+Seconds since the last flight mode frame arrived (only after one has arrived)	Son uçuş modu karesinin gelmesinden bu yana geçen saniye (yalnızca bir kare geldikten sonra)
+Radio link state: 0 stopped, 1 starting, 2 connected, 3 telemetry lost, 4 recovering	Telsiz bağlantı durumu: 0 durdu, 1 başlıyor, 2 bağlı, 3 telemetri kayıp, 4 toparlanıyor
+{0} rows were lost ({1} percent): the storage was too slow	{0} satır kaybedildi (yüzde {1}): depolama çok yavaştı
+Recorded at {0} Hz, not the {1} Hz asked for	{0} Hz ile kaydedildi, istenen {1} Hz değil
+GPS data older than 3 s in {0} rows	{0} satırda GPS verisi 3 sn'den eskiydi
+Battery data older than 3 s in {0} rows	{0} satırda batarya verisi 3 sn'den eskiydi
+Link data older than 3 s in {0} rows	{0} satırda bağlantı verisi 3 sn'den eskiydi
+Telemetry reported lost for {0} s	Telemetri {0} sn kayıp bildirildi

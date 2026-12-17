@@ -25,6 +25,8 @@ cell < $crit -> !batarya kritik @10
 up_lq < 70 and ch5 >= 1950 -> bağlantı kalitesi düşük
 up_lq < 40 and ch5 >= 1950 -> !bağlantı kritik @5
 tlm == 0 and ch5 >= 1950 -> !telemetri kayboldu
+bat_age > 5 and ch5 >= 1950 -> !batarya verisi kayboldu @10
+gps_age > 5 and ch5 >= 1950 -> gps verisi kayboldu @10
 
 # --- uçuş kontrolcüsünün kendi uçuş modu (tam adları Ayarlar > Tanılama > Değişkenleri göster altından kontrol edin) ---
 fm ~ "RTH" -> eve dönüş aktif

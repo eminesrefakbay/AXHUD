@@ -225,6 +225,12 @@ Peak current {0} A
 Flew {0} km
 {0} Wh used
 The log was cut off: the app was stopped while it was writing.
+{0} rows were lost ({1} percent): the storage was too slow
+Recorded at {0} Hz, not the {1} Hz asked for
+GPS data older than 3 s in {0} rows
+Battery data older than 3 s in {0} rows
+Link data older than 3 s in {0} rows
+Telemetry reported lost for {0} s
 {0} logs, {1}
 Flight logs
 Loading the log...
@@ -1078,6 +1084,12 @@ Link heartbeat counter from the radio: 0 means the receiver is lost, a steady nu
 Radio battery volts
 Receiver volts
 Telemetry present: 1 yes, 0 lost
+Radio link state: 0 stopped, 1 starting, 2 connected, 3 telemetry lost, 4 recovering
+Seconds since the last link statistics frame arrived (only after one has arrived)
+Seconds since the last battery frame arrived (only after one has arrived)
+Seconds since the last GPS frame arrived (only after one has arrived)
+Seconds since the last attitude frame arrived (only after one has arrived)
+Seconds since the last flight mode frame arrived (only after one has arrived)
 GPS satellites
 Ground speed, km/h
 GPS altitude, meters

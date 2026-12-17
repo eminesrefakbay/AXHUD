@@ -14,4 +14,6 @@ up_lq < 40 and ch5 >= 1950 -> !BAĞLANTI KRİTİK {up_lq}%
 tlm == 0 and ch5 >= 1950 -> !TELEMETRİ KAYIP
 sats < 8 and sats > 0 -> GPS {sats} UYDU
 fm ~ "RTH" -> !EVE DÖNÜŞ
+bat_age > 5 and ch5 >= 1950 -> !BATARYA VERİSİ YOK
+gps_age > 5 and ch5 >= 1950 -> GPS VERİSİ YOK
 ch5 >= 1950 -> *MOTORLAR AKTİF @5

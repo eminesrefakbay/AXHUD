@@ -38,6 +38,7 @@ rmaxSdk::InitResult initResult = rmaxSdk::InitResult::Success;
 std::string lastPort = "(never called)";
 int lastBaud = -1;
 int initCalls = 0;
+std::atomic<int> initDelayMs{0};         // makes initialize() slow, like the real one (up to about 12 s)
 }  // namespace fake
 
 namespace rmaxSdk {
@@ -46,6 +47,7 @@ InitResult initialize(std::string, std::string port, int baudRate) noexcept {
     fake::lastPort = port;
     fake::lastBaud = baudRate;
     ++fake::initCalls;
+    if (fake::initDelayMs > 0) std::this_thread::sleep_for(std::chrono::milliseconds(fake::initDelayMs.load()));
     return fake::initResult;
 }
 bool setMessageCallback(MessageCallback cb, void*) noexcept {
@@ -322,6 +324,34 @@ int main() {
         CHECK(t.t[ax12::kTlCfgEnd] == -1 && t.t[ax12::kTlFirstMixout] == -1 && t.t[ax12::kTlDeviceInfoRequested] == -1 && t.t[ax12::kTlRequestCount] == 1, "a new start clears the old timeline");
         CHECK(t.t[ax12::kTlRequest0 + 1] == -1, "unused request slots are -1");
         ax12::setLogHook(nullptr);
+        ax12::stop();
+    }
+
+
+    // ============================================================ two starts at the same time (an activity that starts again while the first start is still working)
+    {
+        fake::initResult = rmaxSdk::InitResult::Success;
+        fake::initDelayMs = 250;
+        const int initsBefore = fake::initCalls;
+        std::atomic<int> r1{-1}, r2{-1};
+        std::thread a([&] { r1 = ax12::start("/tmp"); });
+        std::this_thread::sleep_for(50ms);                 // the first start is inside initialize()
+        std::thread b([&] { r2 = ax12::start("/tmp"); });
+        a.join();
+        b.join();
+        fake::initDelayMs = 0;
+        CHECK(fake::initCalls == initsBefore + 1, "two overlapping starts initialize the SDK once");
+        CHECK(r1 == 0 && r2 == 1, "the first start succeeds and the overlapping one is told it is already running");
+        CHECK(ax12::snapshot().v[ax12::kSnapState] == 1, "the SDK is running once");
+        ax12::stop();
+        CHECK(ax12::snapshot().v[ax12::kSnapState] == 0, "and it stops cleanly");
+        CHECK(ax12::start("/tmp") == 0, "a start after that works again");
+        ax12::stop();
+        // a failed start must not block the next one
+        fake::initResult = rmaxSdk::InitResult::CommunicationInitFailed;
+        CHECK(ax12::start("/tmp") == 3, "a failed start reports the failure");
+        fake::initResult = rmaxSdk::InitResult::Success;
+        CHECK(ax12::start("/tmp") == 0, "and the next start is not blocked by it");
         ax12::stop();
     }
 

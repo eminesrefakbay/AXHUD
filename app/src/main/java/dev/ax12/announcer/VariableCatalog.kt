@@ -15,6 +15,7 @@ object VariableCatalog {
             "vbat", "curr", "capa", "batpct",
             "up_lq", "up_rssi1", "up_rssi2", "up_snr", "dn_lq", "dn_rssi", "dn_snr", "rf_mode", "tx_power",
             "lq", "dbm", "lost", "txv", "rxv", "tlm",
+            "link_state", "link_age", "bat_age", "gps_age", "att_age", "fm_age",
             "sats", "gps_speed", "gps_alt", "gps_heading", "gps_lat", "gps_lon",
             "pitch", "roll", "yaw", "vspeed", "fm",
             "flown_km", "energy_wh", "wh_km", "mah_km", "win_left"
@@ -45,6 +46,12 @@ object VariableCatalog {
         "txv" to tn("Radio battery volts"),
         "rxv" to tn("Receiver volts"),
         "tlm" to tn("Telemetry present: 1 yes, 0 lost"),
+        "link_state" to tn("Radio link state: 0 stopped, 1 starting, 2 connected, 3 telemetry lost, 4 recovering"),
+        "link_age" to tn("Seconds since the last link statistics frame arrived (only after one has arrived)"),
+        "bat_age" to tn("Seconds since the last battery frame arrived (only after one has arrived)"),
+        "gps_age" to tn("Seconds since the last GPS frame arrived (only after one has arrived)"),
+        "att_age" to tn("Seconds since the last attitude frame arrived (only after one has arrived)"),
+        "fm_age" to tn("Seconds since the last flight mode frame arrived (only after one has arrived)"),
         "sats" to tn("GPS satellites"),
         "gps_speed" to tn("Ground speed, km/h"),
         "gps_alt" to tn("GPS altitude, meters"),
@@ -75,7 +82,7 @@ object VariableCatalog {
         out.add(Group(tr("Switches and sticks (channels, 1000 to 2000)"), take((1..16).map { "ch$it" })))
         out.add(Group(tr("Battery (from the flight controller)"), take(listOf("vbat", "cell", "curr", "capa", "batpct"))))
         out.add(Group(tr("Link quality and signal"), take(listOf("up_lq", "up_rssi1", "up_rssi2", "up_snr", "dn_lq", "dn_rssi", "dn_snr", "rf_mode", "tx_power"))))
-        out.add(Group(tr("Radio status"), take(listOf("lq", "dbm", "lost", "txv", "rxv", "tlm"))))
+        out.add(Group(tr("Radio status"), take(listOf("lq", "dbm", "lost", "txv", "rxv", "tlm", "link_state", "link_age", "bat_age", "gps_age", "att_age", "fm_age"))))
         out.add(Group(tr("GPS and attitude"), take(listOf("sats", "gps_speed", "gps_alt", "height", "dist", "gps_heading", "gps_lat", "gps_lon", "pitch", "roll", "yaw", "vspeed"))))
         out.add(Group(tr("Flight totals and approval window"), take(listOf("flown_km", "energy_wh", "wh_km", "mah_km", "win_left"))))
         out.add(Group(tr("Flight mode (text)"), take(listOf("fm"))))

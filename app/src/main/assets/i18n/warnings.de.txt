@@ -14,4 +14,6 @@ up_lq < 40 and ch5 >= 1950 -> !VERBINDUNG KRITISCH {up_lq}%
 tlm == 0 and ch5 >= 1950 -> !TELEMETRIE VERLOREN
 sats < 8 and sats > 0 -> GPS {sats} SATELLITEN
 fm ~ "RTH" -> !RÜCKKEHR NACH HAUSE
+bat_age > 5 and ch5 >= 1950 -> !KEINE BATTERIEDATEN
+gps_age > 5 and ch5 >= 1950 -> KEINE GPS-DATEN
 ch5 >= 1950 -> *MOTOREN SCHARF @5

@@ -8,6 +8,8 @@
 
 * **Replay on the Map + video page.** Start a replay while that page is showing and it plays there: the map shows the replayed aircraft with its track, the replay bar controls it as usual, and the footage window plays your recording. Other pages still open the 3D view. See [Map + video](screens-and-pages.md#map--video-a-third-page).
 * **No freeze without a video signal.** Opening, listing and closing the camera now run on the camera thread, so the sticks and cards keep working when no HDMI signal comes (camera error 2).
+* **Telemetry you can trust.** Impossible CRSF values are dropped and counted, the age of each kind of data and the link state are variables, and the default warnings say NO BATTERY DATA or NO GPS DATA when it stops while armed.
+* **Better flight logs and verifiable releases.** Logs count rows with old data and the time the link was lost; releases carry a bill of materials, the certificate fingerprint and an attestation.
 * **Disarming no longer holds the screen up** (the log writer is woken at once), and **the replay starts at once**: the search for the recording runs in the background.
 
 **1.17.6: video recording and the Map + video page**

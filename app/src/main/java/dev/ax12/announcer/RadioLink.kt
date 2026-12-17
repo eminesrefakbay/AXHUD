@@ -47,6 +47,7 @@ class AxSdkRadioLink(private val context: Context) : RadioLink {
     override val name = tr("RadioMaster SDK")
 
     private val crsf = CrsfState()
+    private val linkState = LinkState()
     @Volatile private var started = false          // the SDK may be started on a background thread
 
     // How the SDK is started, as in RadioMaster's demo: the device information is requested first (and once more when the
@@ -66,6 +67,10 @@ class AxSdkRadioLink(private val context: Context) : RadioLink {
         if (code == 0) StartupState.sdkLinkUsed = SdkLink.clamp(link)
         if (code == 1 && previousBase > 0) StartupState.nativeBaseMs = previousBase     // it was running already: that clock is still the right one
         started = (code == 0 || code == 1)
+        if (code == 0) {
+            val patch = AxSdkJni.nativePatchState()
+            Diagnostics.event("link", "serial lock patch: " + patchText(patch), if (patch == 2 || patch == 3) "warn" else "info")
+        }
         return when (code) {
             0, 1 -> null
             2 -> tr("SDK worker thread failed to start")
@@ -74,7 +79,15 @@ class AxSdkRadioLink(private val context: Context) : RadioLink {
         }
     }
 
+    private fun patchText(code: Int): String = when (code) {
+        0 -> "not in this build"
+        1 -> "applied"
+        2 -> "NOT applied: the Qt library is not the one the patch was made for"
+        else -> "NOT applied: it failed (see logcat, tag ax12bridge)"
+    }
+
     override fun stop() {
+        linkState.reset()
         if (started) {
             AxSdkJni.nativeStop()
             started = false
@@ -103,17 +116,37 @@ class AxSdkRadioLink(private val context: Context) : RadioLink {
         numbers["rxv"] = s[36]
         numbers["tlm"] = s[37]
         numbers.putAll(crsf.numbers())
+        val ages = crsf.ages(now)
+        numbers.putAll(ages)           // link_age, bat_age, gps_age, att_age, fm_age: seconds since that group last arrived
 
         val cfgReady = s[40] == 1.0
+        val before = linkState.state()
+        val linkNow = linkState.update(now, true, cfgReady, numbers["tlm"], ages["link_age"])
+        numbers["link_state"] = linkNow.ordinal.toDouble()       // 0 stopped, 1 starting, 2 connected, 3 telemetry lost, 4 recovering
+        if (linkNow != before) {
+            Diagnostics.event("link", "link state " + LinkState.label(before) + " -> " + LinkState.label(linkNow),
+                if (linkNow == LinkState.State.TELEMETRY_LOST) "warn" else "info")
+        }
         val sb = StringBuilder()
         sb.append("SDK refreshes ").append(s[38].toLong())
             .append("   mixout msgs ").append(s[41].toLong())
             .append("   channels listed ").append(s[42].toLong())
             .append("\nradio config: ").append(if (cfgReady) "loaded" else "NOT loaded yet")
+        sb.append("\nlink state: ").append(LinkState.label(linkNow))
+        sb.append("\nserial lock patch: ").append(patchText(AxSdkJni.nativePatchState()))
+            .append("   CRSF frames dropped in the queue ").append(AxSdkJni.nativeDroppedCrsf())
         if (s[43] == 1.0) sb.append("\n!! radio firmware does not match this SDK")
         if (!cfgReady) sb.append("\nwaiting for the radio; if this stays, the SDK cannot reach it (serial lock, see README)")
         sb.append("\nCRSF frames ok ").append(crsf.framesOk()).append(" / bad crc ").append(crsf.framesBadCrc())
             .append(" / other ").append(crsf.framesIgnored())
+            .append("\nCRSF checks: frames out of range ").append(crsf.framesImplausible())
+            .append(" / values out of range ").append(crsf.fieldsInvalid())
+            .append(" / unlisted address ").append(crsf.framesOddAddress())
+        sb.append("\ndata age, seconds: ")
+        for ((name, label) in listOf("link_age" to "link", "bat_age" to "battery", "gps_age" to "GPS", "att_age" to "attitude", "fm_age" to "mode")) {
+            val v = ages[name]
+            sb.append(label).append(' ').append(if (v == null) "-" else String.format(java.util.Locale.US, "%.1f", v)).append("   ")
+        }
         val info = sb.toString()
         return RadioSample(s.copyOfRange(0, 16), s.copyOfRange(16, 32), numbers, HashMap(crsf.texts()), info, cfgReady)
     }

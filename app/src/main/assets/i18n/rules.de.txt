@@ -25,6 +25,8 @@ cell < $crit -> !Akku kritisch @10
 up_lq < 70 and ch5 >= 1950 -> Verbindungsqualität niedrig
 up_lq < 40 and ch5 >= 1950 -> !Verbindung kritisch @5
 tlm == 0 and ch5 >= 1950 -> !Telemetrie verloren
+bat_age > 5 and ch5 >= 1950 -> !Batteriedaten verloren @10
+gps_age > 5 and ch5 >= 1950 -> GPS-Daten verloren @10
 
 # --- der eigene Flugmodus des Flugcontrollers (genaue Namen unter Einstellungen > Diagnose > Variablen anzeigen prüfen) ---
 fm ~ "RTH" -> Rückkehr nach Hause aktiv

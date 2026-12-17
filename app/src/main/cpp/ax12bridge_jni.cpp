@@ -15,8 +15,11 @@
 #include "rmAxSdkApi.h"
 
 #ifdef AX12_SERIAL_LOCK_PATCH
-namespace ax12 { void patchSerialLock(); }
+namespace ax12 { int patchSerialLock(); }
 #endif
+
+// What the serial lock patch did: 0 = not in this build (ax-hud-plain.apk), 1 = applied, 2 = the Qt library is not the expected one, 3 = failed.
+static int g_patchState = 0;
 
 #define LOG_TAG "ax12bridge"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
@@ -39,7 +42,7 @@ extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void* /*reserved*/) {
     LOGI("QtAndroidPrivate::initJNI -> %s", ok ? "ok" : "failed (ignored)");
     ax12::setLogHook(&logTiming);
 #ifdef AX12_SERIAL_LOCK_PATCH
-    ax12::patchSerialLock();
+    g_patchState = ax12::patchSerialLock();
 #endif
     return JNI_VERSION_1_6;
 }
@@ -52,6 +55,7 @@ Java_dev_ax12_announcer_AxSdkJni_nativeVersion(JNIEnv* env, jclass) {
 
 extern "C" JNIEXPORT jint JNICALL
 Java_dev_ax12_announcer_AxSdkJni_nativeStart(JNIEnv* env, jclass, jstring appDataPath, jboolean requestDeviceInfo, jint configRetryMs, jstring port, jint baudRate) {
+    if (appDataPath == nullptr) return 4;      // not a state the Kotlin side produces; a null here would crash GetStringUTFChars
     const char* chars = env->GetStringUTFChars(appDataPath, nullptr);
     const std::string path(chars != nullptr ? chars : "");
     if (chars != nullptr) env->ReleaseStringUTFChars(appDataPath, chars);
@@ -100,4 +104,14 @@ Java_dev_ax12_announcer_AxSdkJni_nativePopCrsf(JNIEnv* env, jclass) {
                                 reinterpret_cast<const jbyte*>(frame.data()));
     }
     return out;
+}
+
+extern "C" JNIEXPORT jlong JNICALL
+Java_dev_ax12_announcer_AxSdkJni_nativeDroppedCrsf(JNIEnv*, jclass) {
+    return static_cast<jlong>(ax12::droppedCrsf());
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_dev_ax12_announcer_AxSdkJni_nativePatchState(JNIEnv*, jclass) {
+    return g_patchState;
 }

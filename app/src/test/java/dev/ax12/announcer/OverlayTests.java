@@ -128,10 +128,10 @@ public class OverlayTests {
         String dw = readFile("app/src/main/assets/i18n/warnings.en.txt");
         check(!dw.isEmpty(), "default warning rules found");
         RuleParser.Result dwp = RuleParser.parse(dw);
-        check(dwp.errors.isEmpty() && dwp.rules.size() == 8, "default warnings parse: " + dwp.errors + " " + dwp.rules.size());
+        check(dwp.errors.isEmpty() && dwp.rules.size() == 10, "default warnings parse: " + dwp.errors + " " + dwp.rules.size());
         int editable = 0;
         for (RuleText.Item itm : RuleText.parse(dw)) if (itm.kind == RuleText.Kind.RULE && itm.spec != null) editable++;
-        check(editable == 8, "all default warnings are editable in the GUI: " + editable);
+        check(editable == 10, "all default warnings are editable in the GUI: " + editable);
         for (Rule rr : dwp.rules) check(TextTemplate.check(rr.onTrue) == null, "template ok: " + rr.onTrue);
 
         WarningModel dm = new WarningModel(dwp.rules);

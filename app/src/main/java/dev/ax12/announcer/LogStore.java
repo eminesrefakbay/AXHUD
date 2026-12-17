@@ -31,6 +31,10 @@ public final class LogStore {
         public boolean clean;
         public double maxHeight = Double.NaN, maxDist = Double.NaN, minCell = Double.NaN, maxSpeed = Double.NaN, peakCurrent = Double.NaN, mah = Double.NaN;
         public double distanceKm = Double.NaN, energyWh = Double.NaN;
+        /** Data quality, -1 or NaN when the log does not say (an older log, or one that was cut off). */
+        public int dropped = -1, rateHz, staleGps = -1, staleBat = -1, staleLink = -1;
+        public double actualRateHz = Double.NaN;
+        public long lostMs = -1;
     }
 
     public static boolean isLog(File f) {
@@ -50,6 +54,11 @@ public final class LogStore {
 
     private static double num(String s) {
         try { return s == null || s.isEmpty() ? Double.NaN : Double.parseDouble(s); } catch (NumberFormatException e) { return Double.NaN; }
+    }
+
+    private static int count(String s) {
+        double v = num(s);
+        return Double.isNaN(v) ? -1 : (int) v;
     }
 
     /** A summary from the first lines and the last lines of the file; a log that was cut off is counted once. */
@@ -76,6 +85,7 @@ public final class LogStore {
         e.started = head.meta("started", "");
         e.aircraft = head.meta("aircraft", "");
         e.pack = head.meta("pack", "");
+        e.rateHz = (int) num(head.meta("rate_hz", ""));
 
         // the footer: the last lines
         try {
@@ -104,6 +114,12 @@ public final class LogStore {
                         e.mah = num(t.end.get("mah"));
                         e.distanceKm = num(t.end.get("distance_km"));
                         e.energyWh = num(t.end.get("energy_wh"));
+                        e.actualRateHz = num(t.end.get("actual_rate_hz"));
+                        e.dropped = count(t.end.get("dropped"));
+                        e.staleGps = count(t.end.get("stale_gps"));
+                        e.staleBat = count(t.end.get("stale_bat"));
+                        e.staleLink = count(t.end.get("stale_link"));
+                        e.lostMs = (long) (Double.isNaN(num(t.end.get("lost_ms"))) ? -1 : num(t.end.get("lost_ms")));
                         break;
                     }
                 }
@@ -111,7 +127,7 @@ public final class LogStore {
         } catch (IOException ex) { /* see below */ }
         if (!e.clean) {                                      // cut off: count the rows once
             try {
-                BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(f), "UTF-8"), 65536);
+                BufferedReader br = new BufferedReader(new InputStreamReader(LogFormat.wholeLines(f), "UTF-8"), 65536);   // a half-written last line is no row
                 try {
                     String line;
                     boolean header = false;

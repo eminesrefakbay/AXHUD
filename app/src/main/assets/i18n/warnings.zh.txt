@@ -10,8 +10,10 @@ scale = auto
 cell < $low and cell >= $crit -> 电池电量低 每节 {cell:2} V
 cell < $crit -> !电池电量严重不足 每节 {cell:2} V
 up_lq < 70 and up_lq >= 40 and ch5 >= 1950 -> 链路质量 {up_lq}%
-up_lq < 40 and ch5 >= 1950 -> !链路质量危急 {up_lq}%
+up_lq < 40 and ch5 >= 1950 -> !链路质量严重不足 {up_lq}%
 tlm == 0 and ch5 >= 1950 -> !遥测丢失
 sats < 8 and sats > 0 -> GPS {sats} 颗卫星
 fm ~ "RTH" -> !返航中
+bat_age > 5 and ch5 >= 1950 -> !无电池数据
+gps_age > 5 and ch5 >= 1950 -> 无GPS数据
 ch5 >= 1950 -> *已解锁 @5

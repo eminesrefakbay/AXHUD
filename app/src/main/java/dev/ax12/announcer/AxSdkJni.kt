@@ -33,4 +33,8 @@ object AxSdkJni {
     @JvmStatic external fun nativeSnapshot(): DoubleArray
     /** oldest queued CRSF frame, or null */
     @JvmStatic external fun nativePopCrsf(): ByteArray?
+    /** CRSF frames thrown away because the queue was full (the app did not read them fast enough) since the app started */
+    @JvmStatic external fun nativeDroppedCrsf(): Long
+    /** What the serial lock patch did: 0 not in this build, 1 applied, 2 the Qt library is not the expected one (nothing changed), 3 failed */
+    @JvmStatic external fun nativePatchState(): Int
 }

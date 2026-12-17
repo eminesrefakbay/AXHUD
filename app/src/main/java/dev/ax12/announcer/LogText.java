@@ -67,6 +67,34 @@ public final class LogText {
             if (sb.length() > 0) sb.append('\n');
             sb.append(I18n.t("The log was cut off: the app was stopped while it was writing."));
         }
+        String q = quality(e);
+        if (!q.isEmpty()) {
+            if (sb.length() > 0) sb.append('\n');
+            sb.append(q);
+        }
+        return sb.toString();
+    }
+
+    /**
+     * What was less than perfect about the recording itself, or nothing: rows lost because the storage was too slow, a rate below the one asked for
+     * (the app skips rows when it cannot keep up), telemetry groups that were old, and the time the link was reported lost. A log that does not say
+     * (an older one, or one that was cut off) shows nothing here.
+     */
+    public static String quality(LogStore.Entry e) {
+        List<String> parts = new ArrayList<String>();
+        if (e.dropped > 0) {
+            int total = e.rows + e.dropped;
+            parts.add(I18n.t("{0} rows were lost ({1} percent): the storage was too slow", e.dropped, n0(100.0 * e.dropped / total)));
+        }
+        if (e.rateHz > 0 && !Double.isNaN(e.actualRateHz) && e.actualRateHz < e.rateHz * 0.9) {
+            parts.add(I18n.t("Recorded at {0} Hz, not the {1} Hz asked for", String.format(Locale.US, "%.1f", e.actualRateHz), e.rateHz));
+        }
+        if (e.staleGps > 0) parts.add(I18n.t("GPS data older than 3 s in {0} rows", e.staleGps));
+        if (e.staleBat > 0) parts.add(I18n.t("Battery data older than 3 s in {0} rows", e.staleBat));
+        if (e.staleLink > 0) parts.add(I18n.t("Link data older than 3 s in {0} rows", e.staleLink));
+        if (e.lostMs >= 1000) parts.add(I18n.t("Telemetry reported lost for {0} s", n0(e.lostMs / 1000.0)));
+        StringBuilder sb = new StringBuilder();
+        for (String p : parts) { if (sb.length() > 0) sb.append("  \u00B7  "); sb.append(p); }
         return sb.toString();
     }
 

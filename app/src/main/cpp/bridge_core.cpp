@@ -27,6 +27,7 @@ struct State {
     std::mutex m;
     std::condition_variable cv;
     bool running = false;
+    bool starting = false;               // a start() is inside initialize() or setting up: a second start must not begin
     bool dirty = false;
     bool tlmOk = true;
     bool cfgReady = false;
@@ -279,11 +280,28 @@ bool startWorker(State& s) {
     }
 }
 
+// Clears State::starting on every way out of startWith (success, failure, early return).
+struct StartingFlag {
+    State& s;
+    bool owned = false;
+    explicit StartingFlag(State& state) : s(state) {}
+    ~StartingFlag() {
+        if (!owned) return;
+        std::lock_guard<std::mutex> lock(s.m);
+        s.starting = false;
+    }
+};
+
 int startWith(const std::string& appDataPath, bool requestDeviceInfo, const std::string& port, int baudRate) {
     State& s = st();
+    StartingFlag starting(s);
     {
+        // The check and the claim happen under one lock. Before, "running" was set only after initialize() returned (up to about 12 s), so a
+        // second start in that time passed the check, initialized again and assigned a new thread to the joinable worker: std::terminate.
         std::lock_guard<std::mutex> lock(s.m);
-        if (s.running) return static_cast<int>(rmaxSdk::InitResult::AlreadyInitialized);
+        if (s.running || s.starting) return static_cast<int>(rmaxSdk::InitResult::AlreadyInitialized);
+        s.starting = true;
+        starting.owned = true;
     }
     const auto t0 = std::chrono::steady_clock::now();
     redirectTempDir(appDataPath);

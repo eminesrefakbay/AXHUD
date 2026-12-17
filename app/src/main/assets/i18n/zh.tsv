@@ -1145,3 +1145,15 @@ Downloading the map	正在下载地图
 Download a map area...	下载地图...
 Show on the map	在地图上显示
 No GPS position: showing a saved area	没有 GPS 定位：显示已保存的地图
+Seconds since the last link statistics frame arrived (only after one has arrived)	自上一个链路统计帧到达以来的秒数 (仅在收到过一帧之后)
+Seconds since the last battery frame arrived (only after one has arrived)	自上一个电池帧到达以来的秒数 (仅在收到过一帧之后)
+Seconds since the last GPS frame arrived (only after one has arrived)	自上一个GPS帧到达以来的秒数 (仅在收到过一帧之后)
+Seconds since the last attitude frame arrived (only after one has arrived)	自上一个姿态帧到达以来的秒数 (仅在收到过一帧之后)
+Seconds since the last flight mode frame arrived (only after one has arrived)	自上一个飞行模式帧到达以来的秒数 (仅在收到过一帧之后)
+Radio link state: 0 stopped, 1 starting, 2 connected, 3 telemetry lost, 4 recovering	无线链路状态: 0 已停止, 1 启动中, 2 已连接, 3 遥测丢失, 4 恢复中
+{0} rows were lost ({1} percent): the storage was too slow	丢失了 {0} 行 (百分之 {1}): 存储速度太慢
+Recorded at {0} Hz, not the {1} Hz asked for	以 {0} Hz 记录, 而非要求的 {1} Hz
+GPS data older than 3 s in {0} rows	{0} 行的 GPS 数据超过 3 秒
+Battery data older than 3 s in {0} rows	{0} 行的电池数据超过 3 秒
+Link data older than 3 s in {0} rows	{0} 行的链路数据超过 3 秒
+Telemetry reported lost for {0} s	遥测被报告丢失 {0} 秒

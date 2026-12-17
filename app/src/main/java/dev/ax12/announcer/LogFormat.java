@@ -8,8 +8,11 @@ package dev.ax12.announcer;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FilterInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.RandomAccessFile;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -123,8 +126,55 @@ public final class LogFormat {
     }
 
     public static FlightLog readFile(File f, int maxCells) throws IOException {
-        BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(f), "UTF-8"), 65536);
+        BufferedReader br = new BufferedReader(new InputStreamReader(wholeLines(f), "UTF-8"), 65536);
         try { return read(br, maxCells); } finally { br.close(); }
+    }
+
+    /**
+     * The file up to and including its last line break. A log that was cut off while a row was being written ends in the middle of a line, and the
+     * middle of a number ("400,15" for "400,1500") still looks like a row; it must not become a value in a replay or a total. A file that ends
+     * with a line break is read whole.
+     */
+    public static InputStream wholeLines(File f) throws IOException {
+        long length = f.length();
+        long keep = length;
+        if (length > 0) {
+            RandomAccessFile raf = new RandomAccessFile(f, "r");
+            try {
+                int n = (int) Math.min(length, 65536);
+                byte[] tail = new byte[n];
+                raf.seek(length - n);
+                raf.readFully(tail);
+                if (tail[n - 1] != '\n') {
+                    int cut = -1;
+                    for (int i = n - 1; i >= 0; i--) if (tail[i] == '\n') { cut = i; break; }
+                    if (cut >= 0) keep = length - n + cut + 1;      // no line break in the last 64 KB at all: a single huge line, read as it is
+                }
+            } finally { raf.close(); }
+        }
+        return new Bounded(new FileInputStream(f), keep);
+    }
+
+    private static final class Bounded extends FilterInputStream {
+        private long left;
+        Bounded(InputStream in, long limit) { super(in); left = limit; }
+        @Override public int read() throws IOException {
+            if (left <= 0) return -1;
+            int b = super.read();
+            if (b >= 0) left--;
+            return b;
+        }
+        @Override public int read(byte[] b, int off, int len) throws IOException {
+            if (left <= 0) return -1;
+            int n = super.read(b, off, (int) Math.min(len, left));
+            if (n > 0) left -= n;
+            return n;
+        }
+        @Override public long skip(long n) throws IOException {
+            long s = super.skip(Math.min(n, left));
+            if (s > 0) left -= s;
+            return s;
+        }
     }
 
     /**

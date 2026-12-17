@@ -46,6 +46,7 @@ Nothing shows, or no radio data? See [Troubleshooting](docs/troubleshooting.md) 
 | Use the antenna tracker (experimental) | [Antenna tracker](docs/antenna-tracker.md) |
 | Know what the app uses and saves | [Privacy](docs/privacy.md) |
 | Build the app or run the tests | [Build, tests and logo](docs/build-and-tests.md) |
+| Understand or change the code (data flow) | [How the data flows](docs/architecture.md) |
 | See what is new | [What's new](docs/whats-new.md) and [CHANGELOG.md](CHANGELOG.md) |
 | Translate or fix a text | [TRANSLATING.md](TRANSLATING.md) |
 

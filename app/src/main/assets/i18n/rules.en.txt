@@ -25,6 +25,8 @@ cell < $crit -> !battery critical @10
 up_lq < 70 and ch5 >= 1950 -> link quality low
 up_lq < 40 and ch5 >= 1950 -> !link critical @5
 tlm == 0 and ch5 >= 1950 -> !telemetry lost
+bat_age > 5 and ch5 >= 1950 -> !battery data lost @10
+gps_age > 5 and ch5 >= 1950 -> gps data lost @10
 
 # --- the flight controller's own flight mode (check the exact names under Settings > Diagnostics > Show variables) ---
 fm ~ "RTH" -> return to home active

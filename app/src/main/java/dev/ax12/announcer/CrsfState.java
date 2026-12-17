@@ -24,6 +24,8 @@ public final class CrsfState {
     private final Map<String, Double> nums = new HashMap<String, Double>();
     private final Map<String, String> texts = new HashMap<String, String>();
     private final Map<Integer, Long> lastSeen = new HashMap<Integer, Long>();
+    /** When each group last arrived. Unlike lastSeen this is never cleared, so the age keeps growing after the values expire. */
+    private final Map<Integer, Long> lastEver = new HashMap<Integer, Long>();
     private final Map<Integer, Set<String>> keysByType = new HashMap<Integer, Set<String>>();
 
     /** @return true if the frame was understood */
@@ -42,6 +44,7 @@ public final class CrsfState {
         keys.addAll(n.keySet());
         keys.addAll(t.keySet());
         lastSeen.put(type, nowMs);
+        lastEver.put(type, nowMs);
         return true;
     }
 
@@ -61,9 +64,36 @@ public final class CrsfState {
         }
     }
 
+    /** The age shown for a group that has never arrived is not given at all; a very old group is capped at this many seconds. */
+    public static final double MAX_AGE_S = 999.0;
+
+    /**
+     * Seconds since each group last arrived: link_age (link statistics), bat_age (battery), gps_age (GPS), att_age (attitude) and fm_age (flight
+     * mode). A group that has not arrived once in this run has no age: an aircraft without GPS must not show "no GPS data". After the values
+     * expire the age keeps growing, so a rule such as  bat_age > 5 and ch5 >= 1950  can say that the data was lost.
+     */
+    public Map<String, Double> ages(long nowMs) {
+        Map<String, Double> m = new HashMap<String, Double>();
+        putAge(m, "link_age", CrsfParser.TYPE_LINK_STATS, nowMs);
+        putAge(m, "bat_age", CrsfParser.TYPE_BATTERY, nowMs);
+        putAge(m, "gps_age", CrsfParser.TYPE_GPS, nowMs);
+        putAge(m, "att_age", CrsfParser.TYPE_ATTITUDE, nowMs);
+        putAge(m, "fm_age", CrsfParser.TYPE_FLIGHT_MODE, nowMs);
+        return m;
+    }
+
+    private void putAge(Map<String, Double> m, String name, int type, long nowMs) {
+        Long at = lastEver.get(type);
+        if (at == null) return;
+        m.put(name, Math.min(MAX_AGE_S, Math.max(0, nowMs - at) / 1000.0));
+    }
+
     public Map<String, Double> numbers() { return nums; }
     public Map<String, String> texts() { return texts; }
     public int framesOk() { return parser.framesOk; }
     public int framesBadCrc() { return parser.framesBadCrc; }
     public int framesIgnored() { return parser.framesIgnored; }
+    public int framesImplausible() { return parser.framesImplausible; }
+    public int fieldsInvalid() { return parser.fieldsInvalid; }
+    public int framesOddAddress() { return parser.framesOddAddress; }
 }

@@ -41,5 +41,10 @@ hysteresis = 25   var_hysteresis = 1   hold = 100   initial = off   scale = auto
 | `fm` (text) | flight mode name (CRSF 0x21) |
 | `gps_lat`, `gps_lon`, `gps_speed`, `gps_heading`, `gps_alt`, `sats` | GPS (CRSF 0x02) |
 | `pitch`, `roll`, `yaw`, `vspeed` | attitude and vertical speed |
+| `link_age`, `bat_age`, `gps_age`, `att_age`, `fm_age` | seconds since the last link-statistics, battery, GPS, attitude and flight-mode frame (only after one has arrived) |
+| `link_state` | 0 stopped, 1 starting, 2 connected, 3 telemetry lost, 4 recovering |
 
-CRSF values older than 5 s are dropped, so a rule never acts on a stale reading.
+CRSF values older than 5 s are dropped, so a rule never acts on a stale reading; the age variables keep counting, so a rule can notice the loss
+(`bat_age > 5 and ch5 >= 1950 -> !battery data lost`). Values that cannot be true (a link quality above 100, a latitude of 200 degrees, the 0,0 of
+a GPS without a fix) are dropped one by one and counted, see [Is the telemetry old, missing or wrong?](troubleshooting.md#is-the-telemetry-old-missing-or-wrong).
+A variable that is not there is not 0: a rule that needs it counts as off.

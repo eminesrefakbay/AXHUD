@@ -57,6 +57,11 @@ public final class FlightLogger {
     private boolean[] isText;
     private long startMs, lastRowMs;
     private int rows, dropped;
+    /** Telemetry quality of the flight: rows written while a group was older than STALE_S, and how long the link was reported lost. */
+    private int staleGps, staleBat, staleLink;
+    private long lostMs;
+    /** A telemetry group older than this many seconds, at the time of a row, counts as stale for the end-of-log summary. */
+    public static final double STALE_S = 3.0;
     private String error = "";
     private double maxHeight = Double.NaN, maxDist = Double.NaN, minCell = Double.NaN, maxSpeed = Double.NaN, peakCurrent = Double.NaN, mah = Double.NaN;
     private final FlightTotals totals = new FlightTotals();
@@ -115,6 +120,7 @@ public final class FlightLogger {
 
             int interval = 1000 / rateHz;
             if (rows > 0 && nowMs - lastRowMs < interval - 4) return;
+            countQuality(numbers, rows > 0 ? nowMs - lastRowMs : 0);
             lastRowMs = nowMs;
             double[] nv = new double[cols.length];
             String[] tv = new String[cols.length];
@@ -129,6 +135,20 @@ public final class FlightLogger {
             error = I18n.t("Logging stopped: {0}", e.getClass().getSimpleName());
             closeQuietly();
         }
+    }
+
+    private static boolean older(Map<String, Double> n, String age) {
+        Double a = n.get(age);
+        return a != null && a > STALE_S;
+    }
+
+    /** Notes how trustworthy this row's telemetry was (see the ages in CrsfState); an age that is not there is not counted. */
+    private void countQuality(Map<String, Double> numbers, long sinceLastRowMs) {
+        if (older(numbers, "gps_age")) staleGps++;
+        if (older(numbers, "bat_age")) staleBat++;
+        if (older(numbers, "link_age")) staleLink++;
+        Double ls = numbers.get("link_state");
+        if (ls != null && ls == 3.0) lostMs += Math.max(0, sinceLastRowMs);
     }
 
     private boolean open(long nowMs, Map<String, Double> numbers, Map<String, String> texts) {
@@ -164,6 +184,8 @@ public final class FlightLogger {
         lastRowMs = nowMs;
         rows = 0;
         dropped = 0;
+        staleGps = staleBat = staleLink = 0;
+        lostMs = 0;
         error = "";
         maxHeight = maxDist = minCell = maxSpeed = peakCurrent = mah = Double.NaN;
         totals.reset();
@@ -188,6 +210,10 @@ public final class FlightLogger {
         end.put("rows", Integer.toString(rows));
         end.put("actual_rate_hz", rows > 1 && lastRowMs > startMs ? String.format(Locale.US, "%.1f", rows * 1000.0 / (lastRowMs - startMs)) : "");
         end.put("dropped", Integer.toString(dropped));
+        end.put("stale_gps", Integer.toString(staleGps));
+        end.put("stale_bat", Integer.toString(staleBat));
+        end.put("stale_link", Integer.toString(staleLink));
+        end.put("lost_ms", Long.toString(lostMs));
         end.put("max_height", LogFormat.fmt("", maxHeight));
         end.put("max_dist", LogFormat.fmt("", maxDist));
         end.put("min_cell", LogFormat.fmt("", minCell));
