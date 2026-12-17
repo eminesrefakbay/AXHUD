@@ -25,7 +25,8 @@ class App : Application() {
             if (AxSdkJni.loaded) {
                 AxSdkJni.nativeStop()
                 val report = AxSdkJni.nativeStopReport()
-                if (report.isNotEmpty()) Diagnostics.event("link", report, "info")     // in the bug report: did the shutdown run, how long, is a serial device still open
+                // the bug report then shows whether the shutdown ran, its timing and any serial device still open
+                if (report.isNotEmpty()) Diagnostics.event("link", report, "info")
             }
         }
     }
