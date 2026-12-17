@@ -27,6 +27,8 @@ struct State {
     std::mutex m;
     std::condition_variable cv;
     bool running = false;
+    bool stopping = false;               // a stop() is joining the worker and shutting the SDK down: a start waits for it to end
+    bool stopRequested = false;          // a stop() came while a start was still inside initialize(): the start undoes itself when it returns
     bool starting = false;               // a start() is inside initialize() or setting up: a second start must not begin
     bool dirty = false;
     bool tlmOk = true;
@@ -289,6 +291,7 @@ struct StartingFlag {
         if (!owned) return;
         std::lock_guard<std::mutex> lock(s.m);
         s.starting = false;
+        s.stopRequested = false;
     }
 };
 
@@ -298,9 +301,13 @@ int startWith(const std::string& appDataPath, bool requestDeviceInfo, const std:
     {
         // The check and the claim happen under one lock. Before, "running" was set only after initialize() returned (up to about 12 s), so a
         // second start in that time passed the check, initialized again and assigned a new thread to the joinable worker: std::terminate.
-        std::lock_guard<std::mutex> lock(s.m);
+        std::unique_lock<std::mutex> lock(s.m);
+        // A stop() that is still joining the worker and shutting the SDK down finishes first: a start in between would be shut down by it,
+        // or would assign a new thread to the worker that is being joined (std::terminate). Start runs on a background thread, so waiting is fine.
+        s.cv.wait(lock, [&] { return !s.stopping; });
         if (s.running || s.starting) return static_cast<int>(rmaxSdk::InitResult::AlreadyInitialized);
         s.starting = true;
+        s.stopRequested = false;
         starting.owned = true;
     }
     const auto t0 = std::chrono::steady_clock::now();
@@ -309,6 +316,18 @@ int startWith(const std::string& appDataPath, bool requestDeviceInfo, const std:
     const double initMs = msSince(t0);
     if (result != rmaxSdk::InitResult::Success && result != rmaxSdk::InitResult::AlreadyInitialized) {
         return static_cast<int>(result);
+    }
+    {
+        bool undo;
+        {
+            std::lock_guard<std::mutex> lock(s.m);
+            undo = s.stopRequested;
+        }
+        if (undo) {
+            // stop() was called while initialize() was working (the screen was left during the start): do not leave the SDK running unattended.
+            rmaxSdk::shutdown();
+            return kStoppedWhileStarting;
+        }
     }
     {
         std::lock_guard<std::mutex> lock(s.m);
@@ -373,8 +392,10 @@ void stop() {
     State& s = st();
     {
         std::lock_guard<std::mutex> lock(s.m);
+        if (s.starting && !s.running) { s.stopRequested = true; return; }   // the start undoes itself, see startWith
         if (!s.running) return;
         s.running = false;
+        s.stopping = true;
         s.cv.notify_all();
     }
     rmaxSdk::setMessageCallback(nullptr, nullptr);
@@ -382,6 +403,8 @@ void stop() {
     rmaxSdk::shutdown();
     std::lock_guard<std::mutex> lock(s.m);
     s.snap.v[kSnapState] = 0;
+    s.stopping = false;
+    s.cv.notify_all();
 }
 
 Snapshot snapshot() {

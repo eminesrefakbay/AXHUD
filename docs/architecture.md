@@ -18,6 +18,9 @@ radio (AX12) --serial--> RadioMaster SDK (native, Qt) --callback--> bridge_core 
 * **Native side** (`app/src/main/cpp`). `bridge_core.cpp` is plain C++ with no Android types, so it is tested on a PC with a fake SDK
   (`app/src/test/cpp/bridge_core_test.cpp`). `ax12bridge_jni.cpp` is only the JNI glue; it never calls Java from a native thread. `serial_lock_patch.cpp`
   is the optional [serial lock workaround](troubleshooting.md#serial-lock-workaround). Only one `start()` can run at a time; a second one is refused.
+* **Start and stop.** `start()` and `stop()` may come from different threads. A `stop()` that arrives while a start is still working
+  (the SDK can take about 12 s to start) makes that start undo itself and return 5; a `start()` that arrives while a stop is still shutting
+  the SDK down waits for it. Every JNI entry point checks its arguments, returns a code instead of throwing, and calls no Java from a native thread.
 * **`RadioLink`** turns the SDK snapshot (channels, link quality, `tlm`, `lost`) and the CRSF frames into one set of variables, and tells the
   [link state](troubleshooting.md#is-the-telemetry-old-missing-or-wrong). Time comes from the monotonic clock of the app, never from the wall clock.
 * **`CrsfParser`** accepts a frame only with a good CRC and a length of at most 62; impossible values are dropped and counted. **`CrsfState`** keeps the

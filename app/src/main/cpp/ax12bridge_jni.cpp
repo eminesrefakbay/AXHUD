@@ -68,7 +68,7 @@ Java_dev_ax12_announcer_AxSdkJni_nativeStart(JNIEnv* env, jclass, jstring appDat
     options.requestDeviceInfo = requestDeviceInfo == JNI_TRUE;
     options.configRetryMs = configRetryMs;
     const int result = ax12::start(path, options);
-    LOGI("nativeStart: path=%s deviceInfoFirst=%d retryMs=%d port=%s baud=%d result=%d (0 ok, 1 already running, 2 thread failed, 3 communication failed)",
+    LOGI("nativeStart: path=%s deviceInfoFirst=%d retryMs=%d port=%s baud=%d result=%d (0 ok, 1 already running, 2 thread failed, 3 communication failed, 5 stopped while starting)",
          path.c_str(), options.requestDeviceInfo ? 1 : 0, options.configRetryMs, options.port.empty() ? "(scan)" : options.port.c_str(), options.baudRate, result);
     return result;
 }

@@ -47,6 +47,7 @@ Nothing shows, or no radio data? See [Troubleshooting](docs/troubleshooting.md) 
 | Know what the app uses and saves | [Privacy](docs/privacy.md) |
 | Build the app or run the tests | [Build, tests and logo](docs/build-and-tests.md) |
 | Understand or change the code (data flow) | [How the data flows](docs/architecture.md) |
+| Test on a real AX12 (bench checklist) | [Hardware test checklist](docs/hardware-test-checklist.md) |
 | See what is new | [What's new](docs/whats-new.md) and [CHANGELOG.md](CHANGELOG.md) |
 | Translate or fix a text | [TRANSLATING.md](TRANSLATING.md) |
 

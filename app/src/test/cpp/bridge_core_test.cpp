@@ -355,6 +355,117 @@ int main() {
         ax12::stop();
     }
 
+    // ============================================================ many start/stop cycles
+    {
+        fake::initResult = rmaxSdk::InitResult::Success;
+        const int initsBefore = fake::initCalls;
+        bool allOk = true, allStopped = true;
+        for (int i = 0; i < 200; ++i) {
+            if (ax12::start("/tmp") != 0) allOk = false;
+            if (i % 3 == 0) send(rmaxSdk::RC_MSGID_MIXOUT_UPDATE);
+            ax12::stop();
+            if (ax12::snapshot().v[ax12::kSnapState] != 0) allStopped = false;
+        }
+        CHECK(allOk, "200 start/stop cycles: every start succeeds");
+        CHECK(allStopped, "200 start/stop cycles: every stop leaves the state at 0");
+        CHECK(fake::initCalls == initsBefore + 200, "200 cycles: one initialize() per start");
+        ax12::stop();
+        ax12::stop();
+        CHECK(ax12::snapshot().v[ax12::kSnapState] == 0, "stop without a start, twice, is harmless");
+    }
+
+    // ============================================================ messages arriving while the bridge shuts down (the SDK calls from its own thread)
+    {
+        CHECK(ax12::start("/tmp") == 0, "start before the shutdown storm");
+        std::atomic<bool> go{true};
+        std::atomic<int> sent{0};
+        std::thread sdkThread([&] {
+            while (go) {
+                send(rmaxSdk::RC_MSGID_MIXOUT_UPDATE);
+                auto f = std::make_shared<std::vector<std::uint8_t>>(std::vector<std::uint8_t>{0xC8, 0x04, 0x08, 0x01, 0x02});
+                (void)f;
+                ++sent;
+            }
+        });
+        std::this_thread::sleep_for(30ms);
+        ax12::stop();
+        CHECK(fake::callback == nullptr, "the callback is gone after stop while messages kept coming");
+        for (int i = 0; i < 20; ++i) { ax12::start("/tmp"); ax12::stop(); }
+        go = false;
+        sdkThread.join();
+        CHECK(sent > 0, "the SDK thread kept calling during the shutdowns (no crash)");
+        std::vector<std::uint8_t> out;
+        while (ax12::popCrsf(out)) {}
+        CHECK(ax12::snapshot().v[ax12::kSnapState] == 0, "after the storm the bridge is stopped");
+    }
+
+    // ============================================================ stop while a slow start is still inside initialize()
+    {
+        fake::initResult = rmaxSdk::InitResult::Success;
+        fake::initDelayMs = 200;
+        std::atomic<int> r{-1};
+        std::thread a([&] { r = ax12::start("/tmp"); });
+        std::this_thread::sleep_for(40ms);
+        ax12::stop();                                    // the screen is left while the SDK is still starting
+        a.join();
+        fake::initDelayMs = 0;
+        const bool runningAfter = ax12::snapshot().v[ax12::kSnapState] == 1;
+        std::printf("note: stop() during a slow start: the SDK is %s afterwards\n", runningAfter ? "RUNNING" : "stopped");
+        CHECK(!runningAfter, "a stop that comes while the start is still working is not lost: the bridge ends up stopped");
+        CHECK(r == ax12::kStoppedWhileStarting, "and that start says so (code 5)");
+        CHECK(fake::callback == nullptr, "no callback is left behind");
+        CHECK(ax12::start("/tmp") == 0, "a normal start afterwards works");
+        ax12::stop();
+    }
+
+    // ============================================================ stop and start from two threads at once
+    {
+        fake::initResult = rmaxSdk::InitResult::Success;
+        int bad = 0;
+        for (int i = 0; i < 100; ++i) {
+            CHECK(ax12::start("/tmp") == 0, "start before the race");
+            std::thread s([&] { ax12::stop(); });
+            std::thread t([&] { ax12::start("/tmp"); });
+            s.join();
+            t.join();
+            // whatever the order, the state must agree with the SDK: running means a callback is set
+            const bool running = ax12::snapshot().v[ax12::kSnapState] == 1;
+            bool cb; { std::lock_guard<std::mutex> l(fake::m); cb = fake::callback != nullptr; }
+            if (running != cb) ++bad;
+            ax12::stop();
+        }
+        CHECK(bad == 0, "stop and start at the same time: the state and the SDK callback always agree");
+    }
+
+    // ============================================================ two stops at the same time, then a start
+    {
+        int bad = 0;
+        for (int i = 0; i < 100; ++i) {
+            ax12::start("/tmp");
+            fake::shutdownCalled = false;
+            std::thread a([] { ax12::stop(); });
+            std::thread b([] { ax12::stop(); });
+            a.join();
+            b.join();
+            if (!fake::shutdownCalled || ax12::snapshot().v[ax12::kSnapState] != 0) ++bad;
+        }
+        CHECK(bad == 0, "two stops at the same time: the SDK is shut down once and the state is 0");
+    }
+
+    // ============================================================ readers while the worker runs (the app polls every 50 ms)
+    {
+        CHECK(ax12::start("/tmp") == 0, "start for the reader test");
+        std::atomic<bool> go{true};
+        std::thread reader([&] { std::vector<std::uint8_t> o; while (go) { ax12::snapshot(); ax12::timeline(); ax12::popCrsf(o); ax12::droppedCrsf(); } });
+        std::thread writer([&] { while (go) send(rmaxSdk::RC_MSGID_MIXOUT_UPDATE); });
+        std::this_thread::sleep_for(300ms);
+        go = false;
+        reader.join();
+        writer.join();
+        ax12::stop();
+        CHECK(true, "readers and a message writer ran together for 0.3 s without a crash");
+    }
+
     std::printf("%d checks, %d failures\n", checks, failures);
     return failures == 0 ? 0 : 1;
 }

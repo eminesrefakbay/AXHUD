@@ -70,6 +70,7 @@ scrub bar work as before; a log without a position shows a short note and the ol
   `stale_link` (rows written while that kind of telemetry was older than 3 s) and `lost_ms` (how long the link was reported lost). The log list
   shows a line under the numbers when something was wrong: rows lost, a rate below the one asked for (the app skips rows when it cannot keep up),
   old telemetry or lost time. A log from an older version, or one that was cut off, has no such counters and shows no such line.
+* **When the data reaches the disk.** Rows are written by their own thread and pushed to the storage about once a second, and the file is synced to the disk when the flight ends. If the app is killed in the middle of a flight, at most the last second is missing. If the storage refuses a write (full or removed), logging stops with a message and the flight and the screen go on; what was already written stays readable. The replay holds the last row between two rows and does not invent positions in between; a flight longer than about 70 minutes at 20 rows a second is thinned (every second row) to keep the memory small.
 * **A log that was cut off** (the app was stopped while writing) is read up to its last whole line: a half-written last row is not used, so it
   cannot put a wrong value into the replay or the totals. `t_ms` is the app's own clock in milliseconds from the start of the flight and never jumps;
   the wall-clock time of the start is in `started` and `started_ms` in the header, and that is what a video recording is lined up with.

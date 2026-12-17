@@ -241,6 +241,7 @@ public final class FlightLogger {
         /** Queued by close() behind the last row; compared by identity, so no row can be mistaken for it. */
         private static final String END = new String("end of log");
         private final BufferedWriter out;
+        private final FileOutputStream stream;
         private final Thread thread;
         private final boolean started;
         private volatile String failure;
@@ -248,7 +249,8 @@ public final class FlightLogger {
         private volatile boolean closing;
 
         Sink(File f, int capacity, boolean start) throws IOException {
-            out = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(f), "UTF-8"), 32768);
+            stream = new FileOutputStream(f);
+            out = new BufferedWriter(new OutputStreamWriter(stream, "UTF-8"), 32768);
             queue = new ArrayBlockingQueue<String>(capacity);
             thread = new Thread(this, "ax-log-writer");
             thread.setDaemon(true);
@@ -282,6 +284,7 @@ public final class FlightLogger {
         }
 
         private void closeOut() {
+            try { out.flush(); stream.getFD().sync(); } catch (IOException e) { /* the close below reports a real failure */ }   // the finished log survives a power cut
             try { out.close(); } catch (IOException e) { if (failure == null) failure = I18n.t("The log file cannot be written"); }
         }
 

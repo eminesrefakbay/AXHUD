@@ -10,6 +10,8 @@ Fix: two overlapping starts of the radio link could end the app (`std::terminate
 Flight logs: the last line also counts rows with old GPS, battery or link data and the time the link was lost, the log list shows them, and a log cut off in the middle of a row is read up to its last whole line.
 Serial lock patch: it reports whether it was applied (Diagnostics), the CI checks it against the SDK's Qt library (`tools/check_serial_patch.py`), and the docs say what RadioMaster's demo does.
 Release hardening: the CI checks the SDK files against `tools/sdk-files.sha256`, runs the native test under the address and undefined-behaviour sanitizers, and releases carry a software bill of materials, build information with the signing certificate fingerprint and a build attestation. See "Verify a download" in the build docs.
+Fix: a stop of the radio link while it was still starting was lost and the SDK kept running; the start now undoes itself (result code 5). A start that came while a stop was still shutting the SDK down could end the app (`std::terminate`) or be shut down by that stop; it now waits for the stop to finish.
+Flight logs: the finished log is synced to the disk. New automated tests: CRSF edge cases, native start/stop stress, a writer on a storage that refuses writes, a killed logging process, replay accuracy; and a hardware test checklist.
 Docs: the README's test list matches the CI's, its check counts are the ones measured for this version, and it describes the replay on the Map + video page.
 
 ## 1.17.6

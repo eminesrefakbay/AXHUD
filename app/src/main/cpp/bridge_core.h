@@ -66,6 +66,9 @@ struct StartOptions {
 /** How long to wait before asking the radio for its configuration again (default 3000 ms). Mainly for tests. */
 void setConfigRetryMs(int ms);
 
+/** The result of start() when stop() was called while the SDK was still starting: the SDK was shut down again and nothing runs. */
+constexpr int kStoppedWhileStarting = 5;
+
 /** Starts the SDK the standard way (the retry time set by setConfigRetryMs applies). @return the SDK's InitResult as an int (0 Success, 1 AlreadyInitialized, 2 ThreadStartFailed, 3 CommunicationInitFailed). */
 int start(const std::string& appDataPath);
 /** Starts the SDK with the given options (they also set the retry time). */

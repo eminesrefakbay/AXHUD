@@ -16,7 +16,7 @@ Locally: JDK 17, Android SDK + NDK, `gradle :app:assembleDebug` (copy the SDK fi
 ```
 mkdir -p out
 javac -d out app/src/main/java/dev/ax12/announcer/*.java app/src/test/java/dev/ax12/announcer/*.java
-for t in RuleEngineTest ExtraTests RuleTextTests RulesFileTests TimingStatsTests OverlayTests AuxBarsTests FlightTests UpdateTests BatteryTests SettingsFileTests AircraftTests ChartTests LayoutTests AboutTests StartupTests SdkThreadTests AppVisibilityTests LookTests PolishTests LicenseTests FirstRunTests LanguageFitTests CheckCardTests LogFormatTests FlightLoggerTests LogStoreTests ReplayTests RecordingTests MapPageTests MapDownloadTests WizardTests LogTextTests DashboardTests PositionTests WindowTests PackTests SunlightTests DiagTests FontTests ShapeTests SplashTests ScreenshotTests DocsTests SettingsTabsTests LogReadingTests TrackerProtocolTests I18nTests Flight3DTests TelemetryTrustTests LinkStateTests LogQualityTests; do
+for t in RuleEngineTest ExtraTests RuleTextTests RulesFileTests TimingStatsTests OverlayTests AuxBarsTests FlightTests UpdateTests BatteryTests SettingsFileTests AircraftTests ChartTests LayoutTests AboutTests StartupTests SdkThreadTests AppVisibilityTests LookTests PolishTests LicenseTests FirstRunTests LanguageFitTests CheckCardTests LogFormatTests FlightLoggerTests LogStoreTests ReplayTests RecordingTests MapPageTests MapDownloadTests WizardTests LogTextTests DashboardTests PositionTests WindowTests PackTests SunlightTests DiagTests FontTests ShapeTests SplashTests ScreenshotTests DocsTests SettingsTabsTests LogReadingTests TrackerProtocolTests I18nTests Flight3DTests TelemetryTrustTests LinkStateTests LogQualityTests CrsfEdgeTests LogReliabilityTests ReplayAccuracyTests; do
   java -cp out dev.ax12.announcer.$t
 done
 # native core (needs the SDK headers in sdk-src/include/rmAxSdk1):
@@ -27,6 +27,8 @@ g++ -std=c++20 -pthread -fsanitize=address,undefined -g -Iapp/src/main/cpp -Isdk
 python3 tools/check_serial_patch.py sdk-src/lib/arm64-v8a/libQt6SerialPort_arm64-v8a.so
 (cd sdk-src/lib/arm64-v8a && grep -v '^#' ../../../tools/sdk-files.sha256 | sha256sum -c -)
 ```
+
+The tests also cover start/stop cycles, shutdown while messages arrive and two threads calling start and stop at once (native), a log writer on a storage that refuses writes, a logging process that is killed with `kill -9`, the round trip of a flight through the log and the replay (positions, altitude, vertical speed, gaps in the GPS, a two hour flight), and the CRSF state with valid, invalid and repeated frames. A checklist for what only the radio can show is in [Hardware test checklist](hardware-test-checklist.md).
 
 What the tests do not cover: the Kotlin screens, the camera, the speech and the JNI glue are compiled and used by the CI build and on the radio only. A change there needs a check on a real AX12 (bench first, propellers off).
 
