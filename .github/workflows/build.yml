@@ -146,7 +146,23 @@ jobs:
         run: |
           python3 tools/make_sbom.py --version "$VERSION_NAME" --sdk-repo "$SDK_REPO" --sdk-commit "$SDK_COMMIT" \
             --libs app/src/main/jniLibs/arm64-v8a --out dist/ax-hud.sbom.cdx.json
-          APKSIGNER="$(ls "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1 || true)"
+          # apksigner is in the build-tools of the Android SDK. Look in every place the SDK can be (the build may keep its own copy), and if there is none,
+          # install the build-tools the way the Gradle build does; only then say that the certificate is not available.
+          find_apksigner() {
+            for root in "${ANDROID_HOME:-}" "${ANDROID_SDK_ROOT:-}" /usr/local/lib/android/sdk /usr/lib/android-sdk "$HOME/Android/Sdk" "$HOME/.android/sdk"; do
+              [ -n "$root" ] && ls "$root"/build-tools/*/apksigner 2>/dev/null
+            done | sort -V | tail -1
+          }
+          APKSIGNER="$(find_apksigner || true)"
+          if [ -z "$APKSIGNER" ]; then
+            SDKMANAGER="$(ls "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | sort -V | tail -1 || true)"
+            if [ -n "$SDKMANAGER" ]; then
+              yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+              "$SDKMANAGER" "build-tools;34.0.0" >/dev/null 2>&1 || true
+              APKSIGNER="$(find_apksigner || true)"
+            fi
+          fi
+          if [ -z "$APKSIGNER" ]; then echo "::warning::apksigner was not found, so the build information has no signing certificate fingerprint"; fi
           CERT="not available (apksigner was not found on the build machine)"
           if [ -n "$APKSIGNER" ]; then
             FOUND="$("$APKSIGNER" verify --print-certs dist/ax-hud.apk 2>/dev/null | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1 || true)"
