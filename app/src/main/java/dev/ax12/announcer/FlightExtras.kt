@@ -65,6 +65,7 @@ class FlightExtras(
 
     val packPanel = InfoPanel(activity, { tr("Packs") }) { buildPackBook(it) }
     val positionPanel = InfoPanel(activity, { tr("Last known position") }) { buildPosition(it) }
+    val findCraft = FindCraft(activity, loss, stats) { noteFile() }
 
     private fun dp(v: Int): Int = (v * density + 0.5f).toInt()
 
@@ -169,6 +170,7 @@ class FlightExtras(
 
     /** With the numbers of the radio (the flight statistics are already updated): derived values, link loss, landing. */
     fun tick(now: Long, numbers: MutableMap<String, Double>) {
+        findCraft.update(now, numbers)                  // the Find craft screen: the signal reading, and the beep while it is open
         val armed = stats.armed()
         val wallMs = System.currentTimeMillis()
         if (stats.hasFlight()) {
@@ -289,6 +291,7 @@ class FlightExtras(
 
     /** The screen is going away: a flight that waits for its rest voltage is counted now. */
     fun onPause() {
+        findCraft.stop()
         finish(emptyMap(), false)
         io.execute { }
     }

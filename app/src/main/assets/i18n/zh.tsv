@@ -109,7 +109,7 @@ The HDMI input reaches Android as a camera, so AX-HUD needs the camera permissio
 The first data takes about 12 seconds	首批数据约需 12 秒
 After you open the app, the radio data (sticks, link quality, telemetry) appears after about 12 seconds. That wait is inside the RadioMaster SDK and is not an error. A banner counts the seconds. The video starts at once.	打开应用后, 遥控器数据(摇杆、链路质量、遥测)大约 12 秒后才会出现。这段等待发生在 RadioMaster SDK 内部, 不是错误。横幅会显示已等待的秒数。视频会立即开始。
 Where everything is	各项功能在哪里
-Tap MENU at the top right for ten tiles: Sound rules, Speech, Battery, Aircraft, Sunlight, Dashboard, Map + video, Flight logs, Settings and Exit. Choose your aircraft and battery pack first, because their limits drive the warnings. Sunlight: dark text on light, for direct sun. Settings holds the overlays, the layout, the checks, the flight logs, the languages and the updates.	点按右上角的“菜单”会看到10 个图块: 语音规则、语音、电池、飞行器、阳光、仪表盘、地图 + 视频、飞行日志、设置和退出。请先选择你的飞行器和电池组, 因为警告取决于它们的限值。“阳光”: 浅色背景深色文字。“设置”中包含叠加显示、布局、检查、飞行日志、语言和更新。
+Tap MENU at the top right for eleven tiles: Sound rules, Speech, Battery, Aircraft, Sunlight, Dashboard, Map + video, Flight logs, Settings, Exit and Find craft. Choose your aircraft and battery pack first, because their limits drive the warnings. Sunlight: dark text on light, for direct sun. Settings holds the overlays, the layout, the checks, the flight logs, the languages and the updates.	点按右上角的“菜单”会看到11 个图块: 语音规则、语音、电池、飞行器、阳光、仪表盘、地图 + 视频、飞行日志、设置、退出和寻找飞机。请先选择你的飞行器和电池组, 因为警告取决于它们的限值。“阳光”: 浅色背景深色文字。“设置”中包含叠加显示、布局、检查、飞行日志、语言和更新。
 An aid, not a safety system	辅助工具, 而非安全系统
 AX-HUD helps you see and hear what your aircraft is doing. Do not rely on it as your only warning. Always fly within your local rules.	AX-HUD 帮助你看到并听到飞行器的状态。请不要把它当作唯一的警告来源。始终遵守当地规定飞行。
 Packs	电池包
@@ -1158,3 +1158,25 @@ Battery data older than 3 s in {0} rows	{0} 行的电池数据超过 3 秒
 Link data older than 3 s in {0} rows	{0} 行的链路数据超过 3 秒
 Telemetry reported lost for {0} s	遥测被报告丢失 {0} 秒
 The log may not have reached the storage	日志可能未写入存储
+Cold	冷
+Cool	较冷
+Warm	较热
+Hot	热
+Find craft	寻找飞机
+Where it was last seen	最后出现的位置
+The radio has no GPS. Type these numbers into a maps app on your phone, or tap Open in a maps app.	遥控器没有 GPS。请把这些数字输入手机的地图应用，或点按“在地图应用中打开”。
+Signal from the aircraft	来自飞机的信号
+Walk slowly and watch the bar. Trees, hills and the ground weaken the signal, so it is a hint and not a direction. With the aircraft switched off or its battery empty there is no signal, and only the position helps.	请慢慢走动并观察信号条。树木、山丘和地面都会削弱信号，所以它只是提示，不是方向。飞机关机或电池耗尽时没有信号，只能依靠位置。
+Beep: on	蜂鸣：开
+Beep: off	蜂鸣：关
+No position is known yet. The radio saves one every 5 seconds in flight, so a flight with a GPS fix has to come first.	尚无已知位置。遥控器在飞行中每 5 秒保存一次，因此需要先有一次带 GPS 定位的飞行。
+Live position from the aircraft	来自飞机的实时位置
+Last position received, {0} ago	最后收到的位置，{0}前
+Saved position from an earlier flight	之前飞行保存的位置
+The last position in flight is {0} m from this one: {1}	飞行中的最后位置距此 {0} 米：{1}
+No signal	无信号
+{0} dBm	{0} dBm
+Getting warmer	越来越热
+Getting colder	越来越冷
+Steady	稳定
+No position is known yet.	尚无已知位置。

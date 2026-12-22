@@ -109,7 +109,7 @@ The HDMI input reaches Android as a camera, so AX-HUD needs the camera permissio
 The first data takes about 12 seconds	İlk veri yaklaşık 12 saniye sürer
 After you open the app, the radio data (sticks, link quality, telemetry) appears after about 12 seconds. That wait is inside the RadioMaster SDK and is not an error. A banner counts the seconds. The video starts at once.	Uygulamayı açtıktan yaklaşık 12 saniye sonra kumanda verileri (çubuklar, bağlantı kalitesi, telemetri) görünür. Bu bekleme RadioMaster SDK'sının içindedir ve bir hata değildir. Bir bant saniyeleri sayar. Video hemen başlar.
 Where everything is	Her şey nerede
-Tap MENU at the top right for ten tiles: Sound rules, Speech, Battery, Aircraft, Sunlight, Dashboard, Map + video, Flight logs, Settings and Exit. Choose your aircraft and battery pack first, because their limits drive the warnings. Sunlight: dark text on light, for direct sun. Settings holds the overlays, the layout, the checks, the flight logs, the languages and the updates.	Sağ üstteki MENÜ'ye dokunun; on kutucuk görürsünüz: Ses kuralları, Konuşma, Batarya, Hava aracı, Güneş, Pano, Harita + video, Uçuş kayıtları, Ayarlar ve Çıkış. Önce hava aracınızı ve batarya paketinizi seçin, çünkü uyarılar onların limitlerine göre çalışır. Güneş: doğrudan güneş için açık zeminde koyu yazı. Ayarlar'da katmanlar, yerleşim, kontroller, uçuş kayıtları, diller ve güncellemeler bulunur.
+Tap MENU at the top right for eleven tiles: Sound rules, Speech, Battery, Aircraft, Sunlight, Dashboard, Map + video, Flight logs, Settings, Exit and Find craft. Choose your aircraft and battery pack first, because their limits drive the warnings. Sunlight: dark text on light, for direct sun. Settings holds the overlays, the layout, the checks, the flight logs, the languages and the updates.	Sağ üstteki MENÜ'ye dokunun; on bir kutucuk görürsünüz: Ses kuralları, Konuşma, Batarya, Hava aracı, Güneş, Pano, Harita + video, Uçuş kayıtları, Ayarlar, Çıkış ve Aracı bul. Önce hava aracınızı ve batarya paketinizi seçin, çünkü uyarılar onların limitlerine göre çalışır. Güneş: doğrudan güneş için açık zeminde koyu yazı. Ayarlar'da katmanlar, yerleşim, kontroller, uçuş kayıtları, diller ve güncellemeler bulunur.
 An aid, not a safety system	Bir yardımcı araç, güvenlik sistemi değil
 AX-HUD helps you see and hear what your aircraft is doing. Do not rely on it as your only warning. Always fly within your local rules.	AX-HUD, hava aracınızın ne yaptığını görmenize ve duymanıza yardımcı olur. Tek uyarı kaynağınız yapmayın. Her zaman yerel kurallara uygun uçun.
 Packs	Paketler
@@ -1158,3 +1158,25 @@ Battery data older than 3 s in {0} rows	{0} satırda batarya verisi 3 sn'den esk
 Link data older than 3 s in {0} rows	{0} satırda bağlantı verisi 3 sn'den eskiydi
 Telemetry reported lost for {0} s	Telemetri {0} sn kayıp bildirildi
 The log may not have reached the storage	Kayıt depolamaya yazılmamış olabilir
+Cold	Soğuk
+Cool	Serin
+Warm	Ilık
+Hot	Sıcak
+Find craft	Aracı bul
+Where it was last seen	En son görüldüğü yer
+The radio has no GPS. Type these numbers into a maps app on your phone, or tap Open in a maps app.	Telsizde GPS yok. Bu sayıları telefonunuzdaki bir harita uygulamasına yazın ya da Harita uygulamasında aç düğmesine dokunun.
+Signal from the aircraft	Araçtan gelen sinyal
+Walk slowly and watch the bar. Trees, hills and the ground weaken the signal, so it is a hint and not a direction. With the aircraft switched off or its battery empty there is no signal, and only the position helps.	Yavaş yürüyün ve çubuğa bakın. Ağaçlar, tepeler ve zemin sinyali zayıflatır; bu yüzden sinyal bir ipucudur, yön göstermez. Araç kapalıysa ya da bataryası bittiyse sinyal olmaz, yalnızca konum yardımcı olur.
+Beep: on	Bip: açık
+Beep: off	Bip: kapalı
+No position is known yet. The radio saves one every 5 seconds in flight, so a flight with a GPS fix has to come first.	Henüz bilinen bir konum yok. Telsiz uçuşta her 5 saniyede bir konum kaydeder; bu yüzden önce GPS sabitlemesi olan bir uçuş gerekir.
+Live position from the aircraft	Araçtan canlı konum
+Last position received, {0} ago	Son alınan konum, {0} önce
+Saved position from an earlier flight	Önceki bir uçuştan kaydedilen konum
+The last position in flight is {0} m from this one: {1}	Uçuştaki son konum bundan {0} m uzakta: {1}
+No signal	Sinyal yok
+{0} dBm	{0} dBm
+Getting warmer	Isınıyor
+Getting colder	Soğuyor
+Steady	Sabit
+No position is known yet.	Henüz bilinen bir konum yok.

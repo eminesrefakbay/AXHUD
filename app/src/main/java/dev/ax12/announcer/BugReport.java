@@ -25,7 +25,7 @@ public final class BugReport {
     public static final String[] SETTINGS = {
         "language", "speechLanguage", "updateChannel", "updateAuto", "sunlight", "trkOn", "shape", "dashPage", "camera", "fill", "rotation", "splashOn", "menuAlways",
         "warnBarOn", "statsOn", "chartOn", "radarOn", "sticksOn", "checkOn", "barsOn", "layoutSnap", "logOn", "logRate", "logKeep",
-        "winOn", "winSpeech", "debriefOn", "lossSpeech", "armCh", "armHigh", "armLow", "stickMode"
+        "winOn", "winSpeech", "debriefOn", "lossSpeech", "findBeep", "armCh", "armHigh", "armLow", "stickMode"
     };
 
     public static final int MAX_EVENTS = 60;

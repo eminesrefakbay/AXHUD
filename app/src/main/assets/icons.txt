@@ -247,3 +247,11 @@ icon map
 poly 3 6 9 4 15 6 21 4 21 18 15 20 9 18 3 20 stroke
 line 9 4 9 18
 line 15 6 15 20
+
+icon find
+circle 12 12 7 stroke
+circle 12 12 1.8 fill
+line 12 2.5 12 6.5
+line 12 17.5 12 21.5
+line 2.5 12 6.5 12
+line 17.5 12 21.5 12

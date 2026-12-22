@@ -93,7 +93,7 @@ scrub bar work as before; a log without a position shows a short note and the ol
   meters*. The position is saved at once in `last_position.txt` in the app's folder on the radio (the folder of the flight logs, one level
   up), and refreshed every 5 seconds in flight, so it survives a restart. It stays on the screen until the link is back or you close it,
   also after you disarmed. *Settings > Landing, link loss and packs > Last known position* shows the file, copies the coordinates and opens
-  them in a maps app when the radio has one.
+  them in a maps app when the radio has one. The MENU tile *Find craft* shows the same position, and the live one when the aircraft still sends it, with a hot-or-cold bar of the radio signal (see [Find craft](screens-and-pages.md#find-craft-where-it-was-and-hot-or-cold)).
 * **Approval window.** *Settings > Approval window*: opens at, closes at (or *Two hours from now*), and the minutes at which to warn
   (default 30, 15, 10, 5, 2, 1). It repeats every day, may cross midnight and uses the clock of the radio (shown in the settings, so you can
   check it). A small chip under the MENU button shows the time left (yellow under 15 minutes, red under 5 and after the end). While the

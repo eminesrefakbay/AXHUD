@@ -6,6 +6,7 @@
 
 **1.17.7 (next release): replay on the map page, and no freezes without video**
 
+* **Find craft.** A new MENU tile shows the position to look at (copy it, or open it in a maps app) and a hot-or-cold bar of the radio signal, with an optional beep. See [Find craft](screens-and-pages.md#find-craft-where-it-was-and-hot-or-cold).
 * **Replay on the Map + video page.** Start a replay while that page is showing and it plays there: the map shows the replayed aircraft with its track, the replay bar controls it as usual, and the footage window plays your recording. Other pages still open the 3D view. See [Map + video](screens-and-pages.md#map--video-a-third-page).
 * **No freeze without a video signal.** Opening, listing and closing the camera now run on the camera thread, so the sticks and cards keep working when no HDMI signal comes (camera error 2).
 * **Telemetry you can trust.** Impossible CRSF values are dropped and counted, the age of each kind of data and the link state are variables, and the default warnings say NO BATTERY DATA or NO GPS DATA when it stops while armed.

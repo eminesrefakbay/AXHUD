@@ -26,7 +26,7 @@
 
 ![The AX-HUD menu: large tiles over the live video, and the amber warning bar](screenshots/hud-menu.jpg)
 
-*The MENU (a photo of an earlier version, with six of today's ten tiles): large tiles with their state: speech on, the pack in use and the aircraft in use. The video
+*The MENU (a photo of an earlier version, with six of today's eleven tiles): large tiles with their state: speech on, the pack in use and the aircraft in use. The video
 stays visible behind it. The amber bar along the top is the warning bar; each level has its own shape, here the diamond of a warning.*
 
 ![The pre-flight check card, all items ticked and READY](screenshots/hud-preflight.jpg)
@@ -166,6 +166,14 @@ The app has three main pages: the **video** page, the **Dashboard** and **Map + 
 * **Works before arming.** As soon as the telemetry has a GPS fix (5 or more satellites) the map shows tiles and the aircraft. The home point, range rings and track begin when the flight starts (arming).
 * **A clean picture.** On this page the cards, sticks, warning bar and approval-window chip stay away. The spoken warnings go on, and the link-loss and return-reserve cards still appear because they are safety alerts.
 * **Limits.** The small map is north up only; the video latency lab's *SurfaceView* option cannot be shown on this page (the video window stays black; the video page works as before); a replay started from another page covers the screen with the 3D view (one started here plays on the map). Without a network only tiles already in the cache are shown, so save the area at home or at the field first. If the page ever fails, it switches itself off, says why (the full error is in Diagnostics), and a crash while it was starting keeps it off at the next start.
+
+## Find craft: where it was, and hot or cold
+
+For an aircraft that is down. The MENU tile *Find craft* opens a page that does nothing by itself: no voice, no pop-up, no crash detection.
+
+* **The position.** The radio has no GPS, so the page shows the numbers to carry to a phone: the coordinates in large type (for example `36.812346, 34.612346`), the distance and bearing from home, height, speed and satellites. *Copy position* puts the coordinates on the clipboard, and *Open in a maps app* hands them to a maps app on the radio, if it has one. The position shown is, in this order: the live position while the aircraft still sends a GPS fix (with 5 or more satellites); else the last position received in this flight, with how long ago it came; else the position saved in `last_position.txt` by an earlier flight. When the live position and the last one in flight are more than 5 metres apart (a receiver that lies upside down can drift 10 metres), the last position in flight is shown as a second line.
+* **Hot or cold.** A bar and a word (*Cold*, *Cool*, *Warm*, *Hot*) show how strongly the radio hears the aircraft, from -105 dBm (empty) to -45 dBm (full): the downlink signal strength when the aircraft sends it, else the stronger of the two uplink antennas. The number is smoothed over about a second, and *Getting warmer*, *Getting colder* or *Steady* compares it with three seconds ago (a change of 2 dB or more counts). With no telemetry for 3 seconds the page says *No signal*; an aircraft that is switched off, or has no battery left, sends none, and then only the position helps. Walk slowly: trees, hills and the ground weaken a radio signal, so it is a hint and not a direction.
+* **Beep.** *Beep: on* beeps from the radio's speaker, slowly when cold and about ten times a second when hot, only while the page is open. It is off until you switch it on, and the choice is remembered.
 
 ## Video recording (test)
 

@@ -109,7 +109,7 @@ The HDMI input reaches Android as a camera, so AX-HUD needs the camera permissio
 The first data takes about 12 seconds	Die ersten Daten brauchen etwa 12 Sekunden
 After you open the app, the radio data (sticks, link quality, telemetry) appears after about 12 seconds. That wait is inside the RadioMaster SDK and is not an error. A banner counts the seconds. The video starts at once.	Nach dem Öffnen der App erscheinen die Daten der Fernsteuerung (Knüppel, Verbindungsqualität, Telemetrie) nach etwa 12 Sekunden. Diese Wartezeit liegt im RadioMaster-SDK und ist kein Fehler. Ein Banner zählt die Sekunden. Das Video startet sofort.
 Where everything is	Wo was zu finden ist
-Tap MENU at the top right for ten tiles: Sound rules, Speech, Battery, Aircraft, Sunlight, Dashboard, Map + video, Flight logs, Settings and Exit. Choose your aircraft and battery pack first, because their limits drive the warnings. Sunlight: dark text on light, for direct sun. Settings holds the overlays, the layout, the checks, the flight logs, the languages and the updates.	Tippe oben rechts auf MENÜ für zehn Kacheln: Sprachregeln, Sprachausgabe, Akku, Fluggerät, Sonnenlicht, Dashboard, Karte + Video, Flugprotokolle, Einstellungen und Beenden. Wähle zuerst Fluggerät und Akku, denn deren Grenzen steuern die Warnungen. Sonnenlicht: dunkle Schrift auf hellem Grund. Die Einstellungen enthalten Einblendungen, Layout, Prüfungen, Flugprotokolle, Sprachen und Updates.
+Tap MENU at the top right for eleven tiles: Sound rules, Speech, Battery, Aircraft, Sunlight, Dashboard, Map + video, Flight logs, Settings, Exit and Find craft. Choose your aircraft and battery pack first, because their limits drive the warnings. Sunlight: dark text on light, for direct sun. Settings holds the overlays, the layout, the checks, the flight logs, the languages and the updates.	Tippe oben rechts auf MENÜ für elf Kacheln: Sprachregeln, Sprachausgabe, Akku, Fluggerät, Sonnenlicht, Dashboard, Karte + Video, Flugprotokolle, Einstellungen, Beenden und Fluggerät finden. Wähle zuerst Fluggerät und Akku, denn deren Grenzen steuern die Warnungen. Sonnenlicht: dunkle Schrift auf hellem Grund. Die Einstellungen enthalten Einblendungen, Layout, Prüfungen, Flugprotokolle, Sprachen und Updates.
 An aid, not a safety system	Eine Hilfe, kein Sicherheitssystem
 AX-HUD helps you see and hear what your aircraft is doing. Do not rely on it as your only warning. Always fly within your local rules.	AX-HUD hilft dir zu sehen und zu hören, was dein Fluggerät gerade tut. Verlasse dich nicht allein darauf. Fliege immer nach den örtlichen Regeln.
 Packs	Akkus
@@ -1158,3 +1158,25 @@ Battery data older than 3 s in {0} rows	Batteriedaten älter als 3 s in {0} Zeil
 Link data older than 3 s in {0} rows	Verbindungsdaten älter als 3 s in {0} Zeilen
 Telemetry reported lost for {0} s	Telemetrie {0} s lang als verloren gemeldet
 The log may not have reached the storage	Die Protokolldatei hat den Speicher möglicherweise nicht erreicht
+Cold	Kalt
+Cool	Kühl
+Warm	Warm
+Hot	Heiß
+Find craft	Fluggerät finden
+Where it was last seen	Zuletzt gesehen
+The radio has no GPS. Type these numbers into a maps app on your phone, or tap Open in a maps app.	Der Sender hat kein GPS. Gib diese Zahlen in eine Karten-App auf deinem Handy ein oder tippe auf In einer Karten-App öffnen.
+Signal from the aircraft	Signal vom Fluggerät
+Walk slowly and watch the bar. Trees, hills and the ground weaken the signal, so it is a hint and not a direction. With the aircraft switched off or its battery empty there is no signal, and only the position helps.	Geh langsam und beobachte den Balken. Bäume, Hügel und der Boden schwächen das Signal, es ist also ein Hinweis und keine Richtung. Ist das Fluggerät aus oder der Akku leer, gibt es kein Signal und nur die Position hilft.
+Beep: on	Piepton: an
+Beep: off	Piepton: aus
+No position is known yet. The radio saves one every 5 seconds in flight, so a flight with a GPS fix has to come first.	Noch keine Position bekannt. Der Sender speichert im Flug alle 5 Sekunden eine, es braucht also zuerst einen Flug mit GPS-Fix.
+Live position from the aircraft	Live-Position vom Fluggerät
+Last position received, {0} ago	Zuletzt empfangene Position, vor {0}
+Saved position from an earlier flight	Gespeicherte Position von einem früheren Flug
+The last position in flight is {0} m from this one: {1}	Die letzte Position im Flug liegt {0} m von dieser entfernt: {1}
+No signal	Kein Signal
+{0} dBm	{0} dBm
+Getting warmer	Wird wärmer
+Getting colder	Wird kälter
+Steady	Gleichbleibend
+No position is known yet.	Noch keine Position bekannt.

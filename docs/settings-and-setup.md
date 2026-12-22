@@ -96,7 +96,7 @@ move the setup to another radio.
 * **Settings rows: label and value.** A setting that cycles through values is one row: the label on the left, the value on the right
   in blue ("Size ... Medium"), instead of "Size: Medium (tap to change)". Rows are at least 48 dp tall, and long labels wrap, so German
   and Turkish fit.
-* **The MENU is a grid of ten large square tiles** (two rows: Sound rules, Speech, Battery, Aircraft and Sunlight in the first; Dashboard or Video, Map + video, Flight logs, Settings and Exit in the second), each
+* **The MENU is a grid of eleven large square tiles** (three rows: Sound rules, Speech, Battery, Aircraft and Sunlight in the first; Dashboard or Video, Map + video, Flight logs, Settings and Exit in the second; Find craft in the third), each
   with an icon, a name and, where there is something to show, its state: Speech shows On or Off, Battery the pack in use, Aircraft the
   aircraft in use, in words and in a coloured bar along the bottom (green On, red Off, blue for the pack and aircraft). Speech and
   Battery keep the menu open when tapped, so the new state can be seen at once.

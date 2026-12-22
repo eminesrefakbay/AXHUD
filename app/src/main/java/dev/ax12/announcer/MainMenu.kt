@@ -19,7 +19,7 @@ import android.widget.TextView
 /**
  * The main menu as a panel inside the screen, not a popup window. A popup window takes the
  * keyboard focus, and Android answers that by showing its navigation buttons; a view does not.
- * Eight large square tiles in two rows of four: an icon, a name, and, where there is something to show, the state (speech on or off,
+ * Eleven large square tiles in three rows: an icon, a name, and, where there is something to show, the state (speech on or off,
  * the pack in use, the aircraft in use) in words and in a coloured bar. Tapping outside the panel closes it.
  */
 class MainMenu(
@@ -39,6 +39,7 @@ class MainMenu(
     private val onLogs: () -> Unit,
     private val sunlightOn: () -> Boolean,
     private val onSunlight: () -> Unit,
+    private val onFindCraft: () -> Unit,
     private val onExit: () -> Unit
 ) {
     val root = FrameLayout(activity)
@@ -110,9 +111,10 @@ class MainMenu(
     private val logsTile = Tile(tr("Flight logs"), true) { onLogs() }
     private val sunlightTile = Tile(tr("Sunlight"), false) { onSunlight() }          // stays open, so the new look can be seen at once
     private val settingsTile = Tile(tr("Settings"), true) { onSettings() }
+    private val findTile = Tile(tr("Find craft"), true) { onFindCraft() }            // the last known position and a hot-or-cold reading, for a craft that is down
     private val exitTile = Tile(tr("Exit"), true) { onExit() }
 
-    private val tiles = listOf(rulesTile, speechTile, batteryTile, aircraftTile, sunlightTile, dashboardTile, mapTile, logsTile, settingsTile, exitTile)
+    private val tiles = listOf(rulesTile, speechTile, batteryTile, aircraftTile, sunlightTile, dashboardTile, mapTile, logsTile, settingsTile, exitTile, findTile)
     private var boxView: LinearLayout? = null
 
     /** The colours of the box and the tiles, set again whenever the menu is drawn, because the theme may have changed. */
@@ -133,7 +135,7 @@ class MainMenu(
         box.background = CardStyle.panelBackground(density, Sunlight.c(CardStyle.MENU))     // the video shows through
         box.setPadding(dp(8), dp(8), dp(8), dp(8))
         box.isClickable = true
-        for (row in listOf(listOf(rulesTile, speechTile, batteryTile, aircraftTile, sunlightTile), listOf(dashboardTile, mapTile, logsTile, settingsTile, exitTile))) {
+        for (row in listOf(listOf(rulesTile, speechTile, batteryTile, aircraftTile, sunlightTile), listOf(dashboardTile, mapTile, logsTile, settingsTile, exitTile), listOf(findTile))) {
             val line = LinearLayout(activity)
             line.orientation = LinearLayout.HORIZONTAL
             for (t in row) line.addView(t.view, LinearLayout.LayoutParams(dp(104), dp(112)).also { it.setMargins(dp(4), dp(4), dp(4), dp(4)) })
@@ -163,6 +165,7 @@ class MainMenu(
         mapTile.set(if (mapPageOn()) "video" else "map", "", 0, nameText = if (mapPageOn()) tr("Video") else tr("Map + video"))
         logsTile.set("logs", "", 0)
         settingsTile.set("gear", "", 0)
+        findTile.set("find", "", 0)
         exitTile.set("exit", "", 0, iconColor = Sunlight.c(0xFFFF8A80.toInt()), nameColor = Sunlight.c(0xFFFF8A80.toInt()))          // apart from the others: a warning colour
     }
 

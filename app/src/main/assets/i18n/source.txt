@@ -60,6 +60,10 @@ Session error: {0}
 Last {0} s
 Connecting to the radio... {0} s
 Still waiting. Close the RadioMaster app and check that the radio is on.
+Cold
+Cool
+Warm
+Hot
 This app: the HUD, the voice announcer, the rules and the settings.
 Reads the radio's channels and telemetry. Its libraries are included in the app, as RadioMaster's manual describes for app developers. Its repository has a license file that allows using, copying and redistributing the SDK binaries and headers for commercial and non-commercial applications (see the notice in the README). Thank you, RadioMaster, for publishing it.
 The Qt libraries that come with the RadioMaster SDK, as delivered with it. Source code: download.qt.io.
@@ -127,6 +131,33 @@ Efficiency {0} watt hours per kilometer.
 Lowest cell {0} volts.
 Resting cell {0} volts.
 Pack {0}, flight {1}.
+Find craft
+Where it was last seen
+The radio has no GPS. Type these numbers into a maps app on your phone, or tap Open in a maps app.
+Copy position
+Open in a maps app
+Signal from the aircraft
+Walk slowly and watch the bar. Trees, hills and the ground weaken the signal, so it is a hint and not a direction. With the aircraft switched off or its battery empty there is no signal, and only the position helps.
+Beep: on
+Beep: off
+No position is known yet. The radio saves one every 5 seconds in flight, so a flight with a GPS fix has to come first.
+Live position from the aircraft
+Last position received, {0} ago
+Saved position from an earlier flight
+Saved {0}
+{0} m from home, bearing {1} deg {2}
+Height {0} m
+Speed {0} km/h
+{0} satellites
+The last position in flight is {0} m from this one: {1}
+No signal
+{0} dBm
+Getting warmer
+Getting colder
+Steady
+No position is known yet.
+Copied: {0}
+No maps app on this radio. Copy the position instead.
 Welcome to AX-HUD
 AX-HUD shows the video from the HDMI input of your AX12 full screen, with a HUD on top, and speaks announcements and warnings. It only reads from the radio and never writes to it. This guide takes about a minute.
 Allow the camera
@@ -134,7 +165,7 @@ The HDMI input reaches Android as a camera, so AX-HUD needs the camera permissio
 The first data takes about 12 seconds
 After you open the app, the radio data (sticks, link quality, telemetry) appears after about 12 seconds. That wait is inside the RadioMaster SDK and is not an error. A banner counts the seconds. The video starts at once.
 Where everything is
-Tap MENU at the top right for ten tiles: Sound rules, Speech, Battery, Aircraft, Sunlight, Dashboard, Map + video, Flight logs, Settings and Exit. Choose your aircraft and battery pack first, because their limits drive the warnings. Sunlight: dark text on light, for direct sun. Settings holds the overlays, the layout, the checks, the flight logs, the languages and the updates.
+Tap MENU at the top right for eleven tiles: Sound rules, Speech, Battery, Aircraft, Sunlight, Dashboard, Map + video, Flight logs, Settings, Exit and Find craft. Choose your aircraft and battery pack first, because their limits drive the warnings. Sunlight: dark text on light, for direct sun. Settings holds the overlays, the layout, the checks, the flight logs, the languages and the updates.
 An aid, not a safety system
 AX-HUD helps you see and hear what your aircraft is doing. Do not rely on it as your only warning. Always fly within your local rules.
 No position in this log, so there is no 3D view.
@@ -147,7 +178,6 @@ Reserve low. Turn back.
 Return now.
 LINK LOST {0}
 The link is back
-Copied: {0}
 No flights counted yet. Every flight of 20 seconds or more is added to the pack that is selected, when you land.
 Flights {0}
 {0} mAh
@@ -169,15 +199,7 @@ Clear
 No position is saved yet. The radio saves one every 5 seconds in flight, and at once when the link is lost.
 Link lost
 In flight, the latest position
-Saved {0}
 No position was received in this flight.
-{0} m from home, bearing {1} deg {2}
-Height {0} m
-Speed {0} km/h
-{0} satellites
-Copy position
-Open in a maps app
-No maps app on this radio. Copy the position instead.
 Delete this note...
 Delete the saved position? It cannot be brought back.
 The file is {0}

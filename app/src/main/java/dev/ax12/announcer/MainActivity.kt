@@ -389,6 +389,7 @@ class MainActivity : Activity() {
         frame.addView(logViewer.root, FrameLayout.LayoutParams(full))
         frame.addView(extras.packPanel.root, FrameLayout.LayoutParams(full))
         frame.addView(extras.positionPanel.root, FrameLayout.LayoutParams(full))
+        frame.addView(extras.findCraft.panel.root, FrameLayout.LayoutParams(full))
         frame.addView(diagPanel.root, FrameLayout.LayoutParams(full))
 
         mainMenu = MainMenu(
@@ -408,6 +409,7 @@ class MainActivity : Activity() {
             { logViewer.show() },
             { Sunlight.on },
             { toggleSunlight() },
+            { extras.findCraft.panel.show() },
             { exitApp() }
         )
         frame.addView(mainMenu.root, FrameLayout.LayoutParams(full))
@@ -443,6 +445,7 @@ class MainActivity : Activity() {
         else if (diagPanel.isShowing) diagPanel.hide()
         else if (extras.packPanel.isShowing) extras.packPanel.hide()
         else if (extras.positionPanel.isShowing) extras.positionPanel.hide()
+        else if (extras.findCraft.panel.isShowing) extras.findCraft.panel.hide()
         else if (logViewer.isShowing) logViewer.hide()
         else if (editingLayout) endLayoutEdit()
         else if (aboutPanel.isShowing) aboutPanel.back()
@@ -717,7 +720,7 @@ class MainActivity : Activity() {
         )
     }
 
-    private fun anyOverlayOpen(): Boolean = mainMenu.isShowing || rulesPanel.isShowing || warnPanel.isShowing || checkPanel.isShowing || settingsPanel.isShowing || aboutPanel.isShowing || welcomeGuide.isShowing || setupWizard.isShowing || logViewer.isShowing || extras.packPanel.isShowing || extras.positionPanel.isShowing || diagPanel.isShowing || replay != null || dashboard.isEditing || editingLayout
+    private fun anyOverlayOpen(): Boolean = mainMenu.isShowing || rulesPanel.isShowing || warnPanel.isShowing || checkPanel.isShowing || settingsPanel.isShowing || aboutPanel.isShowing || welcomeGuide.isShowing || setupWizard.isShowing || logViewer.isShowing || extras.packPanel.isShowing || extras.positionPanel.isShowing || extras.findCraft.panel.isShowing || diagPanel.isShowing || replay != null || dashboard.isEditing || editingLayout
 
     private fun showMenuButton(forMs: Long) {
         menuButton.visibility = View.VISIBLE
