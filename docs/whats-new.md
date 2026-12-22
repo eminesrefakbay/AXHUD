@@ -4,7 +4,7 @@
 
 ## What's new
 
-**1.17.7 (next release): replay on the map page, and no freezes without video**
+**1.17.7 (22 December 2026): Find craft, a full-screen menu, replay on the map page, and no freezes without video**
 
 * **Find craft.** A new MENU tile shows the position to look at (copy it, or open it in a maps app) on a map of the satellite tiles you have saved, and a hot-or-cold bar of the radio signal, with an optional beep. The MENU is now full screen and see-through: twelve tiles in four columns and three rows, with a new *Warning rules* tile. See [Find craft](screens-and-pages.md#find-craft-where-it-was-and-hot-or-cold).
 * **Replay on the Map + video page.** Start a replay while that page is showing and it plays there: the map shows the replayed aircraft with its track, the replay bar controls it as usual, and the footage window plays your recording. Other pages still open the 3D view. See [Map + video](screens-and-pages.md#map--video-a-third-page).
