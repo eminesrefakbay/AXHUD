@@ -26,7 +26,7 @@
 
 ![The AX-HUD menu: large tiles over the live video, and the amber warning bar](screenshots/hud-menu.jpg)
 
-*The MENU (a photo of an earlier version, with six of today's eleven tiles): large tiles with their state: speech on, the pack in use and the aircraft in use. The video
+*The MENU (a photo of an earlier version, with six of the tiles of today's twelve): large tiles with their state: speech on, the pack in use and the aircraft in use. The video
 stays visible behind it. The amber bar along the top is the warning bar; each level has its own shape, here the diamond of a warning.*
 
 ![The pre-flight check card, all items ticked and READY](screenshots/hud-preflight.jpg)
@@ -172,6 +172,7 @@ The app has three main pages: the **video** page, the **Dashboard** and **Map + 
 For an aircraft that is down. The MENU tile *Find craft* opens a page that does nothing by itself: no voice, no pop-up, no crash detection.
 
 * **The position.** The radio has no GPS, so the page shows the numbers to carry to a phone: the coordinates in large type (for example `36.812346, 34.612346`), the distance and bearing from home, height, speed and satellites. *Copy position* puts the coordinates on the clipboard, and *Open in a maps app* hands them to a maps app on the radio, if it has one. The position shown is, in this order: the live position while the aircraft still sends a GPS fix (with 5 or more satellites); else the last position received in this flight, with how long ago it came; else the position saved in `last_position.txt` by an earlier flight. When the live position and the last one in flight are more than 5 metres apart (a receiver that lies upside down can drift 10 metres), the last position in flight is shown as a second line.
+* **The map.** Under the coordinates, the craft is drawn in the middle of the satellite tiles that are already saved on the radio (the cache that *Download area...* and the live map fill). It never uses the network: with no saved satellite tile at that place, it says so. It takes the sharpest saved zoom, shows a scale bar and the imagery's credit line, and marks the last position in flight in amber when it differs from the live one.
 * **Hot or cold.** A bar and a word (*Cold*, *Cool*, *Warm*, *Hot*) show how strongly the radio hears the aircraft, from -105 dBm (empty) to -45 dBm (full): the downlink signal strength when the aircraft sends it, else the stronger of the two uplink antennas. The number is smoothed over about a second, and *Getting warmer*, *Getting colder* or *Steady* compares it with three seconds ago (a change of 2 dB or more counts). With no telemetry for 3 seconds the page says *No signal*; an aircraft that is switched off, or has no battery left, sends none, and then only the position helps. Walk slowly: trees, hills and the ground weaken a radio signal, so it is a hint and not a direction.
 * **Beep.** *Beep: on* beeps from the radio's speaker, slowly when cold and about ten times a second when hot, only while the page is open. It is off until you switch it on, and the choice is remembered.
 

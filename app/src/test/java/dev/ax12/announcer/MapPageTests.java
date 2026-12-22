@@ -24,7 +24,7 @@ public class MapPageTests {
         // ---- three pages: video, dashboard, map + video
         check(main.contains("private fun setMapPage(on: Boolean)") && main.contains("if (on && dashboardOn) setDashboard(false)") && main.contains("if (on && mapPageOn) setMapPage(false)"), "the dashboard and the map page never show together");
         check(main.contains("Prefs.setBool(this, \"mapPage\", on)") && main.contains("mapPageOn = !dashboardOn && mapPage != null && Prefs.bool(this, \"mapPage\", false)"), "the page is remembered across starts, and the dashboard wins if both were saved");
-        check(menu.contains("mapTile") && menu.contains("tr(\"Map + video\")") && menu.contains("listOf(dashboardTile, mapTile, logsTile, settingsTile, exitTile)"), "the menu has a Map + video tile next to the Dashboard tile");
+        check(menu.contains("mapTile") && menu.contains("tr(\"Map + video\")") && menu.contains("listOf(dashboardTile, mapTile, logsTile, settingsTile),"), "the menu has a Map + video tile next to the Dashboard tile");
         check(menu.contains("if (mapPageOn()) \"video\" else \"map\"") && main.contains("{ mapPageOn },") && main.contains("{ toggleMapPage() },"), "the tile goes to the map page and back to the video");
         check(main.contains("if (mapPageOn) mapPage?.suspend(true)") && main.contains("if (mapPageOn) mapPage?.suspend(false)"), "a replay covers the page and the page comes back after it");
         check(main.contains("!(mapPageOn && mapPage?.mapFocus == true)") && main.contains("videoEditAllowed(): Boolean = !(dashboardOn || mapPageOn"), "the grey no-video screen does not hide a full-screen map, and layout editing is for the video page only");

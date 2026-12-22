@@ -90,13 +90,11 @@ public class PolishTests {
 
         // ---------- 6. the menu tiles ----------
         String menu = read(kt + "MainMenu.kt");
-        for (String t : new String[]{"Sound rules", "Speech", "Battery", "Aircraft", "Settings", "Exit"}) check(menu.contains("Tile(tr(\"" + t + "\")"), "tile: " + t);
-        Matcher size = Pattern.compile("LayoutParams\\(dp\\((\\d+)\\), dp\\((\\d+)\\)\\)\\.also \\{ it\\.setMargins\\(dp\\((\\d+)\\)").matcher(menu);
-        check(size.find(), "the tile size is in the menu");
-        int w = Integer.parseInt(size.group(1)), h = Integer.parseInt(size.group(2)), mg = Integer.parseInt(size.group(3));
-        check(w >= 96 && h >= 96, "tiles are large (" + w + " x " + h + " dp)");
-        int boxHeight = 56 + 2 * (h + 2 * mg) + 16;               // the top margin, two rows, the padding
-        check(boxHeight <= 416, "the menu fits the AX12's 416 dp tall screen (" + boxHeight + " dp)");
+        for (String t : new String[]{"Sound rules", "Warning rules", "Speech", "Battery", "Aircraft", "Settings", "Exit", "Find craft"}) check(menu.contains("Tile(tr(\"" + t + "\")"), "tile: " + t);
+        check(menu.contains("LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)") && menu.contains("LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)")
+            && menu.contains("FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)"), "the menu fills the screen: the tiles share the width and the height of the rows equally, so they fit any screen, the AX12's 416 dp tall one too");
+        check(menu.contains("listOf(rulesTile, warningsTile, batteryTile, aircraftTile),") && menu.contains("listOf(dashboardTile, mapTile, logsTile, settingsTile),") && menu.contains("listOf(findTile, speechTile, sunlightTile, exitTile)"), "twelve tiles, four columns and three rows, in the order of the manual");
+        check(menu.contains("Tile(tr(\"Warning rules\"), true)") && menu.contains("onWarnings"), "the Warning rules tile opens the warning rules");
         check(menu.contains("CardStyle.OK") && menu.contains("CardStyle.BAD") && menu.contains("tr(\"On\")") && menu.contains("tr(\"Off\")") && menu.contains("\"speaker_off\""), "speech on or off shows in words, in a coloured bar and in the icon");
         check(menu.contains("Tile(tr(\"Speech\"), false)") && menu.contains("Tile(tr(\"Battery\"), false)"), "speech and battery keep the menu open, so the new state can be seen");
 

@@ -85,7 +85,7 @@ public class LookTests {
             String s = read(kt + f);
             check(s.contains("setBackgroundColor(Sunlight.c(CardStyle.SEE_THROUGH))") && !s.contains("setBackgroundColor(CardStyle.PANEL)") && !s.contains("setBackgroundColor(Sunlight.c(CardStyle.PANEL))"), f + ": the panel is see-through (and follows the theme)");
         }
-        check(read(kt + "MainMenu.kt").contains("CardStyle.MENU"), "the menu box uses the see-through colour");
+        check(read(kt + "MainMenu.kt").contains("CardStyle.MENU"), "the menu backdrop uses the see-through colour");
         check(read(kt + "SettingsPanel.kt").contains("CardStyle.BLOCK") && read(kt + "AboutPanel.kt").contains("content.setBackgroundColor(Sunlight.c(CardStyle.BLOCK))"), "rows and text sit on dark blocks");
 
         // ---------- the Exit button ----------

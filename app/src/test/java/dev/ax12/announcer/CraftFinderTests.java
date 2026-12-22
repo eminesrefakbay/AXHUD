@@ -134,12 +134,15 @@ public class CraftFinderTests {
         String main = read(dir + "MainActivity.kt");
         String extras = read(dir + "FlightExtras.kt");
         check(fc.contains("CraftFinder.choose") && fc.contains("CraftFinder.HotCold") && fc.contains("CraftFinder.beepIntervalMs") && fc.contains("CraftFinder.temperature"), "the screen uses the tested logic");
+        check(fc.contains("CraftMapView(activity)") && fc.contains("mapView.show(f.lat, f.lon"), "the page has the map under the coordinates");
+        String cmv = read(dir + "CraftMapView.kt");
+        check(cmv.contains("MapTiles.SATELLITE") && cmv.contains("cachePath") && !cmv.contains("HttpURLConnection") && !cmv.contains("URL("), "the map reads the saved satellite tiles only and never goes to the network");
         check(fc.contains("ACTION_VIEW") && fc.contains("geo:") && fc.contains("ClipData.newPlainText"), "it can copy the position and open it in a maps app");
         check(!fc.contains("speaker") && !fc.contains("Speaker"), "it never speaks by itself");
         check(fc.contains("\"findBeep\"") && fc.contains("ToneGenerator") && fc.contains("release()"), "the beep is a switch that is remembered, and the tone generator is let go");
         check(fc.contains("if (!panel.isShowing)"), "nothing is drawn or beeped while the screen is closed");
-        check(menu.contains("findTile") && menu.contains("tr(\"Find craft\")") && menu.contains("onFindCraft") && menu.contains("listOf(findTile)"), "the menu has a Find craft tile, in a third row so that no other tile moves");
-        check(menu.contains("listOf(rulesTile, speechTile, batteryTile, aircraftTile, sunlightTile), listOf(dashboardTile, mapTile, logsTile, settingsTile, exitTile)"), "the first two rows of the menu are as they were");
+        check(menu.contains("findTile") && menu.contains("tr(\"Find craft\")") && menu.contains("onFindCraft") && menu.contains("listOf(findTile, speechTile, sunlightTile, exitTile)"), "the menu has a Find craft tile, first in the third row");
+        check(menu.contains("listOf(rulesTile, warningsTile, batteryTile, aircraftTile),") && menu.contains("listOf(dashboardTile, mapTile, logsTile, settingsTile),"), "the first two rows of the menu");
         check(main.contains("extras.findCraft.panel.root") && main.contains("extras.findCraft.panel.isShowing") && main.contains("extras.findCraft.panel.hide()") && main.contains("extras.findCraft.panel.show()"), "the screen is in the frame, in the back key and in the overlay check, and the tile opens it");
         check(extras.contains("val findCraft = FindCraft(") && extras.contains("findCraft.update(now, numbers)"), "the flight extras feed it every tick");
         check(read("app/src/main/assets/icons.txt").contains("icon find"), "the tile has an icon");

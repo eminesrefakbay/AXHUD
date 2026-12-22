@@ -14,7 +14,9 @@ import android.graphics.Color
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.net.Uri
+import android.view.ViewGroup
 import android.widget.Button
+import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
@@ -38,6 +40,7 @@ class FindCraft(
     private var noteText: String? = null
     private var choice: CraftFinder.Choice? = null
 
+    private val mapView = CraftMapView(activity)
     private var headView: TextView? = null
     private var coordsView: TextView? = null
     private var factsView: TextView? = null
@@ -114,6 +117,7 @@ class FindCraft(
         other.setPadding(0, dp(6), 0, 0)
         c.addView(other)
         otherView = other
+        c.addView(mapView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(230)).also { it.topMargin = dp(8) })
         p.line(c, tr("The radio has no GPS. Type these numbers into a maps app on your phone, or tap Open in a maps app."), 12f, CardStyle.LABEL, topDp = 8)
         p.button(c, tr("Copy position")) { copyPosition() }
         p.button(c, tr("Open in a maps app")) { openInMaps() }
@@ -165,6 +169,7 @@ class FindCraft(
             coordsView?.text = ""
             factsView?.text = ""
             otherView?.text = ""
+            mapView.show(Double.NaN, Double.NaN, Double.NaN, Double.NaN)
         } else {
             val f = prim.fix
             headView?.text = when (prim.kind) {
@@ -183,6 +188,7 @@ class FindCraft(
             if (f.sats >= 0) parts.add(tr("{0} satellites", f.sats.toString()))
             factsView?.text = parts.joinToString(sep)
             val sec = ch.secondary
+            mapView.show(f.lat, f.lon, if (sec != null) sec.fix.lat else Double.NaN, if (sec != null) sec.fix.lon else Double.NaN)
             if (sec != null) {
                 otherView?.text = tr("The last position in flight is {0} m from this one: {1}", Math.round(ch.apartM).toString(), GeoMath.coords(sec.fix.lat, sec.fix.lon))
             } else {

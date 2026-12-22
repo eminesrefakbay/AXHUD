@@ -396,6 +396,7 @@ class MainActivity : Activity() {
             this,
             { !speaker.muted },
             { rulesPanel.show() },
+            { warnPanel.show() },
             { speaker.muted = !speaker.muted },
             { settingsPanel.show() },
             { batteryName },

@@ -17,15 +17,17 @@ import android.widget.LinearLayout
 import android.widget.TextView
 
 /**
- * The main menu as a panel inside the screen, not a popup window. A popup window takes the
+ * The main menu as a full-screen panel inside the screen, not a popup window. A popup window takes the
  * keyboard focus, and Android answers that by showing its navigation buttons; a view does not.
- * Eleven large square tiles in three rows: an icon, a name, and, where there is something to show, the state (speech on or off,
- * the pack in use, the aircraft in use) in words and in a coloured bar. Tapping outside the panel closes it.
+ * Twelve large tiles in four columns and three rows: an icon, a name, and, where there is something to show, the state (speech on or off,
+ * the pack in use, the aircraft in use) in words and in a coloured bar. The backdrop is see-through, so the video stays visible behind the
+ * tiles. Tapping between the tiles, or Close, closes it.
  */
 class MainMenu(
     private val activity: Activity,
     private val speechOn: () -> Boolean,
     private val onRules: () -> Unit,
+    private val onWarnings: () -> Unit,
     private val onToggleSpeech: () -> Unit,
     private val onSettings: () -> Unit,
     private val batteryName: () -> String,
@@ -64,19 +66,20 @@ class MainMenu(
             val column = LinearLayout(activity)
             column.orientation = LinearLayout.VERTICAL
             column.gravity = Gravity.CENTER_HORIZONTAL
-            column.setPadding(dp(8), dp(12), dp(8), dp(12))
-            column.addView(icon, LinearLayout.LayoutParams(dp(32), dp(32)))
+            column.gravity = Gravity.CENTER
+            column.setPadding(dp(8), dp(8), dp(8), dp(8))
+            column.addView(icon, LinearLayout.LayoutParams(dp(40), dp(40)))
             name.text = label
-            name.textSize = 13f
+            name.textSize = 15f
             name.setTypeface(null, Typeface.BOLD)
             name.setTextColor(Sunlight.c(Color.WHITE))
             name.gravity = Gravity.CENTER
-            CardStyle.fitText(name, 10, 13)
+            CardStyle.fitText(name, 11, 15)
             column.addView(name, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).also { it.topMargin = dp(8) })
-            state.textSize = 11f
+            state.textSize = 12f
             state.setTextColor(Sunlight.c(CardStyle.ACCENT))
             state.gravity = Gravity.CENTER
-            CardStyle.fitText(state, 9, 11)
+            CardStyle.fitText(state, 10, 12)
             column.addView(state, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).also { it.topMargin = dp(4) })
             view.addView(column, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             view.addView(bar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(4), Gravity.BOTTOM))
@@ -94,7 +97,7 @@ class MainMenu(
         }
         fun set(iconName: String, stateText: String, barColor: Int, iconColor: Int = Sunlight.c(CardStyle.ICON), nameColor: Int = Sunlight.c(Color.WHITE), nameText: String? = null) {
             if (nameText != null) name.text = nameText
-            icon.setImageDrawable(Icons.drawable(activity, iconName, iconColor, 32))
+            icon.setImageDrawable(Icons.drawable(activity, iconName, iconColor, 40))
             name.setTextColor(nameColor)
             state.text = stateText
             state.visibility = if (stateText.isEmpty()) View.GONE else View.VISIBLE
@@ -103,6 +106,7 @@ class MainMenu(
     }
 
     private val rulesTile = Tile(tr("Sound rules"), true) { onRules() }
+    private val warningsTile = Tile(tr("Warning rules"), true) { onWarnings() }      // the warning rules editor, which was only in Settings
     private val speechTile = Tile(tr("Speech"), false) { onToggleSpeech() }          // stays open, so the new state can be seen
     private val batteryTile = Tile(tr("Battery"), false) { onBattery() }              // the same: the new pack shows on the tile
     private val aircraftTile = Tile(tr("Aircraft"), true) { onAircraft() }
@@ -114,12 +118,17 @@ class MainMenu(
     private val findTile = Tile(tr("Find craft"), true) { onFindCraft() }            // the last known position and a hot-or-cold reading, for a craft that is down
     private val exitTile = Tile(tr("Exit"), true) { onExit() }
 
-    private val tiles = listOf(rulesTile, speechTile, batteryTile, aircraftTile, sunlightTile, dashboardTile, mapTile, logsTile, settingsTile, exitTile, findTile)
-    private var boxView: LinearLayout? = null
+    // the grid, four columns and three rows: the rules and the pack and aircraft, then the pages and settings, then the rest
+    private val grid = listOf(
+        listOf(rulesTile, warningsTile, batteryTile, aircraftTile),
+        listOf(dashboardTile, mapTile, logsTile, settingsTile),
+        listOf(findTile, speechTile, sunlightTile, exitTile)
+    )
+    private val tiles = grid.flatten()
 
-    /** The colours of the box and the tiles, set again whenever the menu is drawn, because the theme may have changed. */
+    /** The colours of the backdrop and the tiles, set again whenever the menu is drawn, because the theme may have changed. */
     private fun skin() {
-        boxView?.background = CardStyle.panelBackground(density, Sunlight.c(CardStyle.MENU))
+        root.setBackgroundColor(Sunlight.c(CardStyle.MENU))              // the video shows through
         for (t in tiles) t.skin()
     }
 
@@ -130,21 +139,29 @@ class MainMenu(
         root.setOnClickListener { hide() }
 
         val box = LinearLayout(activity)
-        boxView = box
         box.orientation = LinearLayout.VERTICAL
-        box.background = CardStyle.panelBackground(density, Sunlight.c(CardStyle.MENU))     // the video shows through
-        box.setPadding(dp(8), dp(8), dp(8), dp(8))
-        box.isClickable = true
-        for (row in listOf(listOf(rulesTile, speechTile, batteryTile, aircraftTile, sunlightTile), listOf(dashboardTile, mapTile, logsTile, settingsTile, exitTile), listOf(findTile))) {
+        box.setPadding(dp(12), dp(4), dp(12), dp(12))
+        val head = LinearLayout(activity)
+        head.orientation = LinearLayout.HORIZONTAL
+        head.gravity = Gravity.CENTER_VERTICAL or Gravity.END
+        val close = TextView(activity)
+        close.text = tr("Close")
+        close.textSize = 16f
+        close.setTypeface(null, Typeface.BOLD)
+        close.setTextColor(Sunlight.c(Color.WHITE))
+        close.gravity = Gravity.CENTER
+        close.setPadding(dp(20), 0, dp(20), 0)
+        close.isClickable = true
+        close.setOnClickListener { hide() }
+        head.addView(close, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(CardStyle.MIN_TOUCH_DP)))
+        box.addView(head, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        for (row in grid) {
             val line = LinearLayout(activity)
             line.orientation = LinearLayout.HORIZONTAL
-            for (t in row) line.addView(t.view, LinearLayout.LayoutParams(dp(104), dp(112)).also { it.setMargins(dp(4), dp(4), dp(4), dp(4)) })
-            box.addView(line)
+            for (t in row) line.addView(t.view, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).also { it.setMargins(dp(4), dp(4), dp(4), dp(4)) })
+            box.addView(line, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         }
-        val lp = FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END)
-        lp.topMargin = dp(56)
-        lp.rightMargin = dp(8)
-        root.addView(box, lp)
+        root.addView(box, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         refresh()
     }
 
@@ -158,6 +175,7 @@ class MainMenu(
         skin()
         sunlightTile.set("sun", if (sunlightOn()) tr("On") else tr("Off"), if (sunlightOn()) Sunlight.c(CardStyle.OK) else 0)
         rulesTile.set("rules", "", 0)
+        warningsTile.set("warn_warning", "", 0)
         speechTile.set(if (speechOn()) "speaker" else "speaker_off", if (speechOn()) tr("On") else tr("Off"), if (speechOn()) Sunlight.c(CardStyle.OK) else Sunlight.c(CardStyle.BAD))
         batteryTile.set("battery", batteryName(), Sunlight.c(CardStyle.ACCENT))
         aircraftTile.set("aircraft", aircraftName(), Sunlight.c(CardStyle.ACCENT))

@@ -109,7 +109,7 @@ The HDMI input reaches Android as a camera, so AX-HUD needs the camera permissio
 The first data takes about 12 seconds	首批数据约需 12 秒
 After you open the app, the radio data (sticks, link quality, telemetry) appears after about 12 seconds. That wait is inside the RadioMaster SDK and is not an error. A banner counts the seconds. The video starts at once.	打开应用后, 遥控器数据(摇杆、链路质量、遥测)大约 12 秒后才会出现。这段等待发生在 RadioMaster SDK 内部, 不是错误。横幅会显示已等待的秒数。视频会立即开始。
 Where everything is	各项功能在哪里
-Tap MENU at the top right for eleven tiles: Sound rules, Speech, Battery, Aircraft, Sunlight, Dashboard, Map + video, Flight logs, Settings, Exit and Find craft. Choose your aircraft and battery pack first, because their limits drive the warnings. Sunlight: dark text on light, for direct sun. Settings holds the overlays, the layout, the checks, the flight logs, the languages and the updates.	点按右上角的“菜单”会看到11 个图块: 语音规则、语音、电池、飞行器、阳光、仪表盘、地图 + 视频、飞行日志、设置、退出和寻找飞机。请先选择你的飞行器和电池组, 因为警告取决于它们的限值。“阳光”: 浅色背景深色文字。“设置”中包含叠加显示、布局、检查、飞行日志、语言和更新。
+Tap MENU at the top right for twelve tiles: Sound rules, Warning rules, Battery, Aircraft, Dashboard, Map + video, Flight logs, Settings, Find craft, Speech, Sunlight and Exit. Choose your aircraft and battery pack first, because their limits drive the warnings. Sunlight: dark text on light, for direct sun. Settings holds everything else.	点按右上角的“菜单”会看到12 个图块: 语音规则、警告规则、电池、飞行器、仪表盘、地图 + 视频、飞行日志、设置、寻找飞机、语音、阳光和退出。请先选择你的飞行器和电池组, 因为警告取决于它们的限值。“阳光”: 浅色背景深色文字。“设置”中包含其余所有内容。
 An aid, not a safety system	辅助工具, 而非安全系统
 AX-HUD helps you see and hear what your aircraft is doing. Do not rely on it as your only warning. Always fly within your local rules.	AX-HUD 帮助你看到并听到飞行器的状态。请不要把它当作唯一的警告来源。始终遵守当地规定飞行。
 Packs	电池包
@@ -1180,3 +1180,5 @@ Getting warmer	越来越热
 Getting colder	越来越冷
 Steady	稳定
 No position is known yet.	尚无已知位置。
+No position yet	暂无位置
+No saved satellite map for this place. Choose Satellite and use Download area on the map page before you fly.	此处没有已保存的卫星地图。飞行前请在地图页面选择“卫星”并使用“下载地图...”。

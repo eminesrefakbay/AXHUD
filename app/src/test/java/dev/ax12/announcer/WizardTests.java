@@ -102,7 +102,7 @@ public class WizardTests {
         String file = read(dir + "SettingsFile.java");
         check(file.contains("\"wizardPage\"") && file.contains("\"wizardOn\""), "the settings file knows the wizard's two keys");
         String first = read(dir + "FirstRun.java");
-        check(first.contains("eleven tiles") && first.contains("Map + video") && first.contains("Find craft") && !first.contains("ten tiles"), "the welcome guide counts eleven tiles");
+        check(first.contains("twelve tiles") && first.contains("Map + video") && first.contains("Find craft") && first.contains("Warning rules") && !first.contains("eleven tiles"), "the welcome guide counts twelve tiles");
 
         System.out.println("WizardTests: " + checks + " checks, " + failures + " failures");
         if (failures > 0) System.exit(1);
