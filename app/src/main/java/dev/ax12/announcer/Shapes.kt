@@ -15,6 +15,7 @@ object Shapes {
         ShapeGeometry.CHAMFER4 -> tr("Chamfer, four corners")
         ShapeGeometry.BRACKETS -> tr("Corner brackets")
         ShapeGeometry.SOFT -> tr("Soft corners")
+        ShapeGeometry.SLEEK -> tr("Sleek, lit edges")
         else -> tr("Plain rectangles")
     }
 }

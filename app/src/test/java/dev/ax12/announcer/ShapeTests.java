@@ -17,9 +17,9 @@ public class ShapeTests {
 
     public static void main(String[] args) throws Exception {
         // ---------- the styles ----------
-        check(ShapeGeometry.COUNT == 5 && ShapeGeometry.CHAMFER2 == 0 && ShapeGeometry.clampStyle(0) == ShapeGeometry.CHAMFER2, "five styles, the default is two cut corners");
-        check(ShapeGeometry.clampStyle(-1) == 0 && ShapeGeometry.clampStyle(5) == 0 && ShapeGeometry.clampStyle(99) == 0 && ShapeGeometry.clampStyle(4) == 4 && ShapeGeometry.clampStyle(3) == 3, "a stored value that makes no sense falls back to the default");
-        check(ShapeGeometry.cutsCorners(ShapeGeometry.CHAMFER2) && ShapeGeometry.cutsCorners(ShapeGeometry.CHAMFER4) && !ShapeGeometry.cutsCorners(ShapeGeometry.SOFT) && !ShapeGeometry.cutsCorners(ShapeGeometry.PLAIN) && !ShapeGeometry.cutsCorners(ShapeGeometry.BRACKETS), "which styles cut corners");
+        check(ShapeGeometry.COUNT == 6 && ShapeGeometry.SLEEK == 5 && ShapeGeometry.CHAMFER2 == 0 && ShapeGeometry.clampStyle(0) == ShapeGeometry.CHAMFER2, "six styles, the default is two cut corners, the sleek one is the last (a stored choice keeps its number)");
+        check(ShapeGeometry.clampStyle(-1) == 0 && ShapeGeometry.clampStyle(6) == 0 && ShapeGeometry.clampStyle(99) == 0 && ShapeGeometry.clampStyle(5) == 5 && ShapeGeometry.clampStyle(4) == 4 && ShapeGeometry.clampStyle(3) == 3, "a stored value that makes no sense falls back to the default");
+        check(ShapeGeometry.cutsCorners(ShapeGeometry.CHAMFER2) && ShapeGeometry.cutsCorners(ShapeGeometry.CHAMFER4) && !ShapeGeometry.cutsCorners(ShapeGeometry.SOFT) && !ShapeGeometry.cutsCorners(ShapeGeometry.SLEEK) && !ShapeGeometry.cutsCorners(ShapeGeometry.PLAIN) && !ShapeGeometry.cutsCorners(ShapeGeometry.BRACKETS), "which styles cut corners");
 
         // ---------- sizes ----------
         float d = 2f;
@@ -81,8 +81,19 @@ public class ShapeTests {
         check(sp.contains("valueRow(tr(\"Shape\"), host.shapeLabel())") && sp.contains("host.cycleShape()"), "Settings > Display has the Shape row");
         check(SettingsFile.isKnown("shape") && Integer.valueOf(0).equals(SettingsFile.defaultOf("shape")), "the choice is part of the backup, the default is two cut corners");
         boolean named = true;
-        for (int i = 0; i < ShapeGeometry.COUNT; i++) if (!read("Shapes.kt").contains("ShapeGeometry." + new String[]{"CHAMFER2", "CHAMFER4", "BRACKETS", "SOFT", "PLAIN"}[i] + " ->") && i != 4) named = false;
+        for (int i = 0; i < ShapeGeometry.COUNT; i++) if (!read("Shapes.kt").contains("ShapeGeometry." + new String[]{"CHAMFER2", "CHAMFER4", "BRACKETS", "SOFT", "PLAIN", "SLEEK"}[i] + " ->") && i != 4) named = false;
         check(named && read("Shapes.kt").contains("else -> tr(\"Plain rectangles\")"), "every style has a name");
+
+        // ---------- the sleek style ----------
+        check(ShapeGeometry.sleekRadius(10, 10, d) == 12f && ShapeGeometry.sleekRadius(2000, 1000, d) == 24f && near(ShapeGeometry.sleekRadius(200, 100, d), 20f, 0.001) && near(ShapeGeometry.sleekRadius(100, 80, d), 16f, 0.001) && near(ShapeGeometry.sleekRadius(60, 40, d), 12f, 0.001), "the sleek radius is a fifth of the short side, between 6 and 12 dp: " + ShapeGeometry.sleekRadius(200, 100, d));
+        check(ShapeGeometry.sleekLift(2f) == 3f && ShapeGeometry.sleekLift(0.5f) == 1f, "the soft lift is 1.5 dp and never less than a pixel");
+        check(ShapeGeometry.mix(0xD91A222C, 0xFFFFFFFF, 0f) == 0xD91A222C && ShapeGeometry.mix(0xD91A222C, 0xFFFFFFFF, 1f) == 0xD9FFFFFF && ShapeGeometry.mix(0x80000000, 0xFFFFFFFF, 0.5f) == 0x80808080, "mixing keeps the alpha and moves the colour");
+        int top = ShapeGeometry.mix(0xD91A222C, 0xFFFFFFFF, 0.10f), bottom = ShapeGeometry.mix(0xD91A222C, 0xFF000000, 0.12f);
+        check(((top >> 16) & 255) > 0x1A && ((bottom >> 16) & 255) < 0x1A && (top >>> 24) == 0xD9 && (bottom >>> 24) == 0xD9, "the top of a sleek panel is lighter than its fill and the bottom darker, with the same see-through");
+        String csk = read("CardStyle.kt"), fdk = read("FrameDrawable.kt");
+        check(csk.contains("style == ShapeGeometry.SLEEK") && csk.contains("drawSleekFill(canvas, rect, fill, density)") && csk.contains("drawSleekEdge(canvas, rect, edge, density)") && csk.contains("LinearGradient("), "cards, tiles and rows draw the sleek style through the one place that draws shapes");
+        check(fdk.contains("CardStyle.drawFill(") && fdk.contains("CardStyle.drawEdge("), "the frame drawable has no copy of its own, so every background follows the style");
+        check(read("Shapes.kt").contains("ShapeGeometry.SLEEK -> tr(\"Sleek, lit edges\")"), "the sleek style has a name");
 
         System.out.println(checks + " checks, " + failures + " failures");
         if (failures > 0) System.exit(1);

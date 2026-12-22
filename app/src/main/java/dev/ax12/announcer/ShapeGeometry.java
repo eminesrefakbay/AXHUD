@@ -17,7 +17,8 @@ public final class ShapeGeometry {
     public static final int BRACKETS = 2;     // a quiet fill with bright brackets at the corners
     public static final int SOFT = 3;         // rounded corners
     public static final int PLAIN = 4;        // sharp rectangles
-    public static final int COUNT = 5;
+    public static final int SLEEK = 5;        // rounded, a lit top edge, a soft lift: the quiet 3D look
+    public static final int COUNT = 6;
 
     /** A stored value that makes no sense falls back to the default. */
     public static int clampStyle(int v) { return v >= 0 && v < COUNT ? v : CHAMFER2; }
@@ -32,6 +33,24 @@ public final class ShapeGeometry {
 
     /** The length of the arms of a corner bracket. */
     public static float bracket(float w, float h, float density) { return clamp(Math.min(w, h) * 0.28f, 8f * density, 16f * density); }
+
+    /** The radius of the sleek style's corners: about a fifth of the short side, between 6 and 12 dp. */
+    public static float sleekRadius(float w, float h, float density) { return clamp(Math.min(w, h) * 0.2f, 6f * density, 12f * density); }
+
+    /** How far the sleek style lifts a panel off the video: the height of its soft shadow, 1.5 dp. */
+    public static float sleekLift(float density) { return Math.max(1f, 1.5f * density); }
+
+    /** [color] moved a fraction [t] (0 to 1) of the way to [target], keeping its own alpha: the lit top and the darker bottom of a sleek panel. */
+    public static int mix(int color, int target, float t) {
+        float k = Math.max(0f, Math.min(1f, t));
+        int a = color >>> 24;
+        int r = lerp((color >> 16) & 255, (target >> 16) & 255, k);
+        int g = lerp((color >> 8) & 255, (target >> 8) & 255, k);
+        int b = lerp(color & 255, target & 255, k);
+        return (a << 24) | (r << 16) | (g << 8) | b;
+    }
+
+    private static int lerp(int from, int to, float k) { return Math.round(from + (to - from) * k); }
 
     public static boolean cutsCorners(int style) { return style == CHAMFER2 || style == CHAMFER4; }
 

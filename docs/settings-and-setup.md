@@ -90,7 +90,7 @@ move the setup to another radio.
 ## Looks: shapes, fonts, see-through panels, icons
 
 * **Shapes.** Cards, tiles, rows, buttons and the warning bar take the shape style chosen in *Settings > Display > Shape* (see "Shapes"):
-  two cut corners by default, or four cut corners, corner brackets, soft corners or plain rectangles. The stick boxes, the switches (a
+  two cut corners by default, or four cut corners, corner brackets, soft corners, the sleek look or plain rectangles. The stick boxes, the switches (a
   square thumb in a square track), the layout editor's frames and the big text pages stay plain rectangles. The radar is a square card;
   only its range rings stay round.
 * **Settings rows: label and value.** A setting that cycles through values is one row: the label on the left, the value on the right
@@ -164,6 +164,7 @@ fonts that have Turkish and German letters, so a number such as `126.4` takes li
 * **Chamfer, four corners:** all four corners cut a little.
 * **Corner brackets:** a quiet fill, a faint edge and bright accent brackets at the corners.
 * **Soft corners:** rounded.
+* **Sleek, lit edges:** rounded corners (about a fifth of the short side, 6 to 12 dp), a fine edge with a light line along the top and a dark one along the bottom, a body that is a little lighter at the top and darker at the bottom, and a soft shadow under it: a quiet 3D look. The shadow is a strip of 1.5 dp inside the panel, so nothing is cut off at its edge. It is drawn the same way on every card, tile, row and button, and it is the last in the cycle, so a choice stored by an earlier version keeps its number.
 * **Plain rectangles:** sharp, as before.
 
 It applies to the MENU tiles and box, the settings rows and headers, the cards of the dashboard and of the video (statistics, radar, charts,

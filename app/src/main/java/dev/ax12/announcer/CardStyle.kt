@@ -6,7 +6,9 @@
 package dev.ax12.announcer
 
 import android.graphics.Canvas
+import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.Path
 import android.graphics.RectF
@@ -56,9 +58,9 @@ object CardStyle {
         if (ShapeGeometry.cutsCorners(style)) {
             return polygon(ShapeGeometry.outline(style, rect.left, rect.top, rect.right, rect.bottom, ShapeGeometry.cut(w, h, density)))
         }
-        if (style == ShapeGeometry.SOFT) {
+        if (style == ShapeGeometry.SOFT || style == ShapeGeometry.SLEEK) {
             scratch.reset()
-            val r = ShapeGeometry.radius(w, h, density)
+            val r = if (style == ShapeGeometry.SLEEK) ShapeGeometry.sleekRadius(w, h, density) else ShapeGeometry.radius(w, h, density)
             scratch.addRoundRect(rect, r, r, Path.Direction.CW)
             return scratch
         }
@@ -68,6 +70,10 @@ object CardStyle {
     /** The fill of a card, tile or row in the style that is chosen. */
     fun drawFill(canvas: Canvas, rect: RectF, fill: Paint, density: Float, solid: Boolean = false) {
         val style = effective(solid)
+        if (style == ShapeGeometry.SLEEK) {
+            drawSleekFill(canvas, rect, fill, density)
+            return
+        }
         if (style == ShapeGeometry.BRACKETS) {                      // a quiet fill: the brackets carry the frame
             val a = fill.alpha
             fill.alpha = (a * 0.62f).toInt()
@@ -82,6 +88,10 @@ object CardStyle {
     /** The edge of a card, tile or row; with brackets, a faint edge and bright corner brackets in the accent colour. */
     fun drawEdge(canvas: Canvas, rect: RectF, edge: Paint, density: Float, accent: Int, solid: Boolean = false) {
         val style = effective(solid)
+        if (style == ShapeGeometry.SLEEK) {
+            drawSleekEdge(canvas, rect, edge, density)
+            return
+        }
         if (style == ShapeGeometry.BRACKETS) {
             val a = edge.alpha
             edge.alpha = 70
@@ -103,6 +113,56 @@ object CardStyle {
         }
         val path = outlinePath(style, rect, density)
         if (path != null) canvas.drawPath(path, edge) else canvas.drawRect(rect, edge)
+    }
+
+    private val sleekPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val sleekBody = RectF()
+    private val sleekShadow = RectF()
+
+    /** The body of a sleek panel: the rectangle without the strip at the bottom where its soft shadow goes. */
+    private fun sleekArea(rect: RectF, density: Float): RectF {
+        sleekBody.set(rect.left, rect.top, rect.right, rect.bottom - ShapeGeometry.sleekLift(density))
+        return sleekBody
+    }
+
+    /** A sleek panel: a soft shadow under it, and a body that is a little lighter at the top and a little darker at the bottom. */
+    private fun drawSleekFill(canvas: Canvas, rect: RectF, fill: Paint, density: Float) {
+        val lift = ShapeGeometry.sleekLift(density)
+        val body = sleekArea(rect, density)
+        val r = ShapeGeometry.sleekRadius(body.width(), body.height(), density)
+        val color = fill.color
+        val alpha = color ushr 24
+        sleekPaint.style = Paint.Style.FILL
+        sleekPaint.shader = null
+        sleekPaint.color = ((alpha * 0.45f).toInt() shl 24)                       // black, as strong as the panel is
+        sleekShadow.set(body.left, body.top + lift, body.right, body.bottom + lift)
+        canvas.drawRoundRect(sleekShadow, r, r, sleekPaint)
+        sleekPaint.shader = LinearGradient(0f, body.top, 0f, body.bottom, ShapeGeometry.mix(color, 0xFFFFFFFF.toInt(), 0.10f), ShapeGeometry.mix(color, 0xFF000000.toInt(), 0.12f), Shader.TileMode.CLAMP)
+        canvas.drawRoundRect(body, r, r, sleekPaint)
+        sleekPaint.shader = null
+    }
+
+    /** The edge of a sleek panel: a fine line, a light line along the top (where the light falls) and a dark one along the bottom. */
+    private fun drawSleekEdge(canvas: Canvas, rect: RectF, edge: Paint, density: Float) {
+        val body = sleekArea(rect, density)
+        val r = ShapeGeometry.sleekRadius(body.width(), body.height(), density)
+        val a = edge.alpha
+        edge.alpha = (a * 0.7f).toInt()
+        canvas.drawRoundRect(body, r, r, edge)
+        edge.alpha = a
+        val w = maxOf(1f, density * 0.8f)
+        sleekPaint.shader = null
+        sleekPaint.style = Paint.Style.STROKE
+        sleekPaint.strokeWidth = w
+        sleekPaint.strokeCap = Paint.Cap.ROUND
+        val inset = r * 0.7f
+        if (body.width() > inset * 2f) {
+            sleekPaint.color = 0x46FFFFFF
+            canvas.drawLine(body.left + inset, body.top + edge.strokeWidth + w, body.right - inset, body.top + edge.strokeWidth + w, sleekPaint)
+            sleekPaint.color = 0x50000000
+            canvas.drawLine(body.left + inset, body.bottom - edge.strokeWidth - w, body.right - inset, body.bottom - edge.strokeWidth - w, sleekPaint)
+        }
+        sleekPaint.style = Paint.Style.FILL
     }
 
     /** What is drawn after this is cut to the shape (a bar that runs along an edge, the sky and ground of the horizon). */

@@ -1021,6 +1021,7 @@ Chamfer, two corners
 Chamfer, four corners
 Corner brackets
 Soft corners
+Sleek, lit edges
 Plain rectangles
 Video monitor
 HUD  ·  voice announcer
