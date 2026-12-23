@@ -2,6 +2,7 @@
 
 ## 1.17.8
 
+Docs: the README has a Screenshots section (8 pictures in `docs/images/`, coordinates hidden).
 Hardening (second pass): a flight log that stops writing in flight (card pulled or full) now shows LOG STOPPED on the warning bar and is spoken once; the log is synced to the card every 5 seconds, not only at the end; Find craft says how old a saved position already was when its note was written; a video file whose end failed is kept and reported (Diagnostics) instead of deleted.
 Night mode and dialogs (from photos): dialogs get a dim red window and buttons at night; the switches in the rule lists use the accent colour (they were always light blue); the approval-window chip is dim red at night; the column titles of the Packs and Battery profiles dialogs stand over their fields. The rule editor warns when a text test (contains, is) is used on a number, such as `cell contains "$low"`, which can never fire.
 Layout fixes (from photos): the backdrop of Settings, About and the rules is much more solid (the dashboard behind it was readable through it); the pre-flight check card is opaque by default (the "No video" text showed through it); the approval-window chip moved to the top strip, left of the MENU button, so it no longer covers the first dashboard card; the Map page buttons shrink a long label to fit ("Save this area for offline" was cut off and its button came out shorter); the button rows of the Map page are no longer baseline aligned, which had moved the button with the shrunk label down.

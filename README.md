@@ -19,6 +19,17 @@
 
 *In flight on the AX12 (the video and the OSD are the flight controller's; the cards on top are AX-HUD). More pictures: [Screens and pages](docs/screens-and-pages.md#screenshots).*
 
+## Screenshots
+
+Taken on the AX12 (1280 x 720). Coordinates in the screenshots are hidden.
+
+<table>
+<tr><td align="center"><img src="docs/images/menu.jpg" width="400" alt="The MENU: twelve tiles, with the Sleek look"><br><sub>The MENU: twelve tiles, with the Sleek look</sub></td><td align="center"><img src="docs/images/menu-night.jpg" width="400" alt="The same menu in night mode (everything dim red)"><br><sub>The same menu in night mode (everything dim red)</sub></td></tr>
+<tr><td align="center"><img src="docs/images/menu-custom-colors.jpg" width="400" alt="An accent color and a background color picked by you"><br><sub>An accent color and a background color picked by you</sub></td><td align="center"><img src="docs/images/color-picker.jpg" width="400" alt="The color picker (hue, saturation, brightness)"><br><sub>The color picker (hue, saturation, brightness)</sub></td></tr>
+<tr><td align="center"><img src="docs/images/map-page.jpg" width="400" alt="The Map + video page: live map, home point and the video window"><br><sub>The Map + video page: live map, home point and the video window</sub></td><td align="center"><img src="docs/images/flight-logs.jpg" width="400" alt="Flight logs with replay and summary"><br><sub>Flight logs with replay and summary</sub></td></tr>
+<tr><td align="center"><img src="docs/images/find-craft.jpg" width="400" alt="Find craft: the position to look at (coordinates hidden here)"><br><sub>Find craft: the position to look at (coordinates hidden here)</sub></td><td align="center"><img src="docs/images/find-craft-signal.jpg" width="400" alt="Find craft: the signal bar for the last few meters"><br><sub>Find craft: the signal bar for the last few meters</sub></td></tr>
+</table>
+
 ## Install and first start
 
 1. Download **`ax-hud.apk`** from the [latest release](../../releases/latest). (`ax-hud-plain.apk` is the same app without the serial-lock
