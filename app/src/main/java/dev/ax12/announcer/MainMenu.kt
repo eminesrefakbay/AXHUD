@@ -82,7 +82,7 @@ class MainMenu(
             CardStyle.fitText(state, 10, 12)
             column.addView(state, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).also { it.topMargin = dp(4) })
             view.addView(column, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-            view.addView(bar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(4), Gravity.BOTTOM))
+            view.addView(bar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(4), Gravity.BOTTOM).also { it.leftMargin = dp(12); it.rightMargin = dp(12); it.bottomMargin = dp(4) })   // inside the rounded corners
             view.setOnClickListener {
                 if (closeMenu) hide()
                 onTap()

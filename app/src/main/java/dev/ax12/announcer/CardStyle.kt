@@ -137,6 +137,7 @@ object CardStyle {
         sleekPaint.color = ((alpha * 0.45f).toInt() shl 24)                       // black, as strong as the panel is
         sleekShadow.set(body.left, body.top + lift, body.right, body.bottom + lift)
         canvas.drawRoundRect(sleekShadow, r, r, sleekPaint)
+        sleekPaint.color = 0xFF000000.toInt()                                        // a shader is drawn at the paint's own alpha too: it must be full, or the panel comes out see-through
         sleekPaint.shader = LinearGradient(0f, body.top, 0f, body.bottom, ShapeGeometry.mix(color, 0xFFFFFFFF.toInt(), 0.10f), ShapeGeometry.mix(color, 0xFF000000.toInt(), 0.12f), Shader.TileMode.CLAMP)
         canvas.drawRoundRect(body, r, r, sleekPaint)
         sleekPaint.shader = null
@@ -157,7 +158,7 @@ object CardStyle {
         sleekPaint.strokeCap = Paint.Cap.ROUND
         val inset = r * 0.7f
         if (body.width() > inset * 2f) {
-            sleekPaint.color = 0x46FFFFFF
+            sleekPaint.color = 0x5AFFFFFF
             canvas.drawLine(body.left + inset, body.top + edge.strokeWidth + w, body.right - inset, body.top + edge.strokeWidth + w, sleekPaint)
             sleekPaint.color = 0x50000000
             canvas.drawLine(body.left + inset, body.bottom - edge.strokeWidth - w, body.right - inset, body.bottom - edge.strokeWidth - w, sleekPaint)
