@@ -1,0 +1,200 @@
+// AX-HUD: video monitor, HUD and voice announcer for the RadioMaster AX12.
+// Copyright (C) 2026 eminesrefakbay
+// SPDX-License-Identifier: GPL-3.0-or-later
+// With the additional permission for the RadioMaster AX SDK described in the LICENSE file.
+
+package dev.ax12.announcer
+
+import android.app.Activity
+import android.graphics.Color
+import android.graphics.Typeface
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+
+/**
+ * The main menu as a full-screen panel inside the screen, not a popup window. A popup window takes the
+ * keyboard focus, and Android answers that by showing its navigation buttons; a view does not.
+ * Twelve large tiles in four columns and three rows: an icon, a name, and, where there is something to show, the state (speech on or off,
+ * the pack in use, the aircraft in use) in words and in a coloured bar. The backdrop is see-through, so the video stays visible behind the
+ * tiles. Tapping between the tiles, or Close, closes it.
+ */
+class MainMenu(
+    private val activity: Activity,
+    private val speechOn: () -> Boolean,
+    private val onRules: () -> Unit,
+    private val onWarnings: () -> Unit,
+    private val onToggleSpeech: () -> Unit,
+    private val onSettings: () -> Unit,
+    private val batteryName: () -> String,
+    private val onBattery: () -> Unit,
+    private val aircraftName: () -> String,
+    private val onAircraft: () -> Unit,
+    private val dashboardOn: () -> Boolean,
+    private val onDashboard: () -> Unit,
+    private val mapPageOn: () -> Boolean,
+    private val onMapPage: () -> Unit,
+    private val onLogs: () -> Unit,
+    private val sunlightOn: () -> Boolean,
+    private val onSunlight: () -> Unit,
+    private val onFindCraft: () -> Unit,
+    private val onExit: () -> Unit
+) {
+    val root = FrameLayout(activity)
+    private var shown = false
+    private val density = activity.resources.displayMetrics.density
+
+    val isShowing: Boolean get() = shown
+
+    private fun dp(v: Int): Int = (v * density + 0.5f).toInt()
+
+    /** One tile: icon, name, state, and a bar along the bottom edge that is coloured when the tile has a state. */
+    private inner class Tile(private val label: String, private val closeMenu: Boolean, private val onTap: () -> Unit) {
+        val view = FrameLayout(activity)
+        private val icon = ImageView(activity)
+        private val name = TextView(activity)
+        private val state = TextView(activity)
+        private val bar = View(activity)
+
+        init {
+            view.isClickable = true
+            view.background = CardStyle.stateBackground(density, Sunlight.c(0xE6232C36.toInt()), Sunlight.c(0xF24F6272.toInt()), Sunlight.c(0xFF546E7A.toInt()))
+            val column = LinearLayout(activity)
+            column.orientation = LinearLayout.VERTICAL
+            column.gravity = Gravity.CENTER_HORIZONTAL
+            column.gravity = Gravity.CENTER
+            column.setPadding(dp(8), dp(8), dp(8), dp(8))
+            column.addView(icon, LinearLayout.LayoutParams(dp(40), dp(40)))
+            name.text = label
+            name.textSize = 15f
+            name.setTypeface(null, Typeface.BOLD)
+            name.setTextColor(Sunlight.c(Color.WHITE))
+            name.gravity = Gravity.CENTER
+            CardStyle.fitText(name, 11, 15)
+            column.addView(name, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).also { it.topMargin = dp(8) })
+            state.textSize = 12f
+            state.setTextColor(Sunlight.c(CardStyle.ACCENT))
+            state.gravity = Gravity.CENTER
+            CardStyle.fitText(state, 10, 12)
+            column.addView(state, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).also { it.topMargin = dp(4) })
+            view.addView(column, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            view.addView(bar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(4), Gravity.BOTTOM).also { it.leftMargin = dp(12); it.rightMargin = dp(12); it.bottomMargin = dp(4) })   // inside the rounded corners
+            view.setOnClickListener {
+                if (closeMenu) hide()
+                onTap()
+                refresh()
+            }
+            set("rules", "", 0)
+        }
+
+        /** @param barColor the colour of the bar along the bottom (0 = none) */
+        fun skin() {
+            view.background = CardStyle.stateBackground(density, Sunlight.c(0xE6232C36.toInt()), Sunlight.c(0xF24F6272.toInt()), Sunlight.c(0xFF546E7A.toInt()))
+        }
+        fun set(iconName: String, stateText: String, barColor: Int, iconColor: Int = Sunlight.c(CardStyle.ICON), nameColor: Int = Sunlight.c(Color.WHITE), nameText: String? = null) {
+            if (nameText != null) name.text = nameText
+            icon.setImageDrawable(Icons.drawable(activity, iconName, iconColor, 40))
+            name.setTextColor(nameColor)
+            state.text = stateText
+            state.visibility = if (stateText.isEmpty()) View.GONE else View.VISIBLE
+            bar.setBackgroundColor(if (barColor == 0) Color.TRANSPARENT else barColor)
+        }
+    }
+
+    private val rulesTile = Tile(tr("Sound rules"), true) { onRules() }
+    private val warningsTile = Tile(tr("Warning rules"), true) { onWarnings() }      // the warning rules editor, which was only in Settings
+    private val speechTile = Tile(tr("Speech"), false) { onToggleSpeech() }          // stays open, so the new state can be seen
+    private val batteryTile = Tile(tr("Battery"), false) { onBattery() }              // the same: the new pack shows on the tile
+    private val aircraftTile = Tile(tr("Aircraft"), true) { onAircraft() }
+    private val dashboardTile = Tile(tr("Dashboard"), true) { onDashboard() }       // the other page: cards only, no video
+    private val mapTile = Tile(tr("Map + video"), true) { onMapPage() }              // the third page: the live map and the video, one large and one small
+    private val logsTile = Tile(tr("Flight logs"), true) { onLogs() }
+    private val sunlightTile = Tile(tr("Sunlight"), false) { onSunlight() }          // stays open, so the new look can be seen at once
+    private val settingsTile = Tile(tr("Settings"), true) { onSettings() }
+    private val findTile = Tile(tr("Find craft"), true) { onFindCraft() }            // the last known position and a hot-or-cold reading, for a craft that is down
+    private val exitTile = Tile(tr("Exit"), true) { onExit() }
+
+    // the grid, four columns and three rows: the rules and the pack and aircraft, then the pages and settings, then the rest
+    private val grid = listOf(
+        listOf(rulesTile, warningsTile, batteryTile, aircraftTile),
+        listOf(dashboardTile, mapTile, logsTile, settingsTile),
+        listOf(findTile, speechTile, sunlightTile, exitTile)
+    )
+    private val tiles = grid.flatten()
+
+    /** The colours of the backdrop and the tiles, set again whenever the menu is drawn, because the theme may have changed. */
+    private fun skin() {
+        root.setBackgroundColor(Sunlight.c(CardStyle.MENU))              // the video shows through
+        for (t in tiles) t.skin()
+    }
+
+    init {
+        root.visibility = View.GONE
+        root.isClickable = true
+        root.elevation = dp(32).toFloat()
+        root.setOnClickListener { hide() }
+
+        val box = LinearLayout(activity)
+        box.orientation = LinearLayout.VERTICAL
+        box.setPadding(dp(12), dp(4), dp(12), dp(12))
+        val head = LinearLayout(activity)
+        head.orientation = LinearLayout.HORIZONTAL
+        head.gravity = Gravity.CENTER_VERTICAL or Gravity.END
+        val close = TextView(activity)
+        close.text = tr("Close")
+        close.textSize = 16f
+        close.setTypeface(null, Typeface.BOLD)
+        close.setTextColor(Sunlight.c(Color.WHITE))
+        close.gravity = Gravity.CENTER
+        close.setPadding(dp(20), 0, dp(20), 0)
+        close.isClickable = true
+        close.setOnClickListener { hide() }
+        head.addView(close, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(CardStyle.MIN_TOUCH_DP)))
+        box.addView(head, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        for (row in grid) {
+            val line = LinearLayout(activity)
+            line.orientation = LinearLayout.HORIZONTAL
+            for (t in row) line.addView(t.view, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).also { it.setMargins(dp(4), dp(4), dp(4), dp(4)) })
+            box.addView(line, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        }
+        root.addView(box, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        refresh()
+    }
+
+    /** Brings every tile's state up to date. */
+    private fun refresh() {
+        refreshRows()
+        Look.apply(root)
+    }
+
+    private fun refreshRows() {
+        skin()
+        sunlightTile.set("sun", if (sunlightOn()) tr("On") else tr("Off"), if (sunlightOn()) Sunlight.c(CardStyle.OK) else 0)
+        rulesTile.set("rules", "", 0)
+        warningsTile.set("warn_warning", "", 0)
+        speechTile.set(if (speechOn()) "speaker" else "speaker_off", if (speechOn()) tr("On") else tr("Off"), if (speechOn()) Sunlight.c(CardStyle.OK) else Sunlight.c(CardStyle.BAD))
+        batteryTile.set("battery", batteryName(), Sunlight.c(CardStyle.ACCENT))
+        aircraftTile.set("aircraft", aircraftName(), Sunlight.c(CardStyle.ACCENT))
+        dashboardTile.set(if (dashboardOn()) "video" else "dashboard", "", 0, nameText = if (dashboardOn()) tr("Video") else tr("Dashboard"))
+        mapTile.set(if (mapPageOn()) "video" else "map", "", 0, nameText = if (mapPageOn()) tr("Video") else tr("Map + video"))
+        logsTile.set("logs", "", 0)
+        settingsTile.set("gear", "", 0)
+        findTile.set("find", "", 0)
+        exitTile.set("exit", "", 0, iconColor = Sunlight.c(0xFFFF8A80.toInt()), nameColor = Sunlight.c(0xFFFF8A80.toInt()))          // apart from the others: a warning colour
+    }
+
+    fun show() {
+        refresh()
+        shown = true
+        Anim.menuIn(root)
+    }
+
+    fun hide() {
+        shown = false
+        Anim.menuOut(root)
+    }
+}

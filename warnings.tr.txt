@@ -1,0 +1,19 @@
+# durum çubuğu uyarıları:   koşul -> metin      (koşul doğru olduğu sürece gösterilir)
+# !metin = kritik (kırmızı)    metin = uyarı (sarı)    *metin = bilgi (mavi)
+# metindeki canlı değerler: {cell:2} = hücre başına volt, {up_lq}, {sats}, {fm}
+# sonda @5 = koşul doğru kalsa bile 5 saniye sonra gizle (koşul bir sonraki açılışta tekrar gösterir)
+hysteresis = 25
+var_hysteresis = 1
+hold = 300
+scale = auto
+
+cell < $low and cell >= $crit -> BATARYA DÜŞÜK {cell:2} V hücre başına
+cell < $crit -> !BATARYA KRİTİK {cell:2} V hücre başına
+up_lq < 70 and up_lq >= 40 and ch5 >= 1950 -> BAĞLANTI KALİTESİ {up_lq}%
+up_lq < 40 and ch5 >= 1950 -> !BAĞLANTI KRİTİK {up_lq}%
+tlm == 0 and ch5 >= 1950 -> !TELEMETRİ KAYIP
+sats < 8 and sats > 0 -> GPS {sats} UYDU
+fm ~ "RTH" -> !EVE DÖNÜŞ
+bat_age > 5 and ch5 >= 1950 -> !BATARYA VERİSİ YOK
+gps_age > 5 and ch5 >= 1950 -> GPS VERİSİ YOK
+ch5 >= 1950 -> *MOTORLAR AKTİF @5

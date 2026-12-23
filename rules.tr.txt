@@ -1,0 +1,32 @@
+# her satır bir kural:   koşul -> söylenecek metin
+# isteğe bağlı:  metin | koşul yanlış olunca söylenecek metin     ! = acil     @10 = her 10 sn'de tekrar
+hysteresis = 25
+var_hysteresis = 1
+hold = 100
+initial = off
+scale = auto
+
+# --- anahtarlar (INAV mod aralıkları, kanal numaraları = RC kanalları, 1000..2000 us) ---
+ch5 >= 1950 -> motorlar aktif | motorlar kapalı
+ch6 >= 1950 -> açı modu
+ch6 >= 1450 and ch6 <= 1550 -> ufuk modu
+ch7 >= 1875 -> !eve dönüş | eve dönüş kapalı
+ch10 <= 1125 or ch10 >= 1875 -> konum tutma | konum tutma kapalı
+ch10 >= 1950 -> irtifa tutma
+ch9 <= 1100 -> airmode açık | airmode kapalı
+
+# --- batarya, hücre başına volt: uçuş kontrolcüsünün değeri, OSD'de görünenle aynı ---
+# Batarya: "cell" hücre başına volttur (batarya voltu / etkin batarya profilinin hücre sayısı); $low ve $crit sınırlarıdır.
+# Profili (Li-ion / LiPo ...) MENÜ'den değiştirin: sayılar değişir, bu kurallar aynı kalır. "cell" yalnızca bir batarya bağlıyken vardır.
+cell < $low and cell >= $crit -> batarya düşük @30
+cell < $crit -> !batarya kritik @10
+
+# --- bağlantı: yalnızca arm anahtarı açıkken (ch5), böylece enerjisiz hava aracı sessiz kalır ---
+up_lq < 70 and ch5 >= 1950 -> bağlantı kalitesi düşük
+up_lq < 40 and ch5 >= 1950 -> !bağlantı kritik @5
+tlm == 0 and ch5 >= 1950 -> !telemetri kayboldu
+bat_age > 5 and ch5 >= 1950 -> !batarya verisi kayboldu @10
+gps_age > 5 and ch5 >= 1950 -> gps verisi kayboldu @10
+
+# --- uçuş kontrolcüsünün kendi uçuş modu (tam adları Ayarlar > Tanılama > Değişkenleri göster altından kontrol edin) ---
+fm ~ "RTH" -> eve dönüş aktif
