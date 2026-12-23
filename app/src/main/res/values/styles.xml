@@ -42,4 +42,14 @@
         <item name="android:textColorPrimary">#FFFFFF</item>
         <item name="android:textColorSecondary">#B0BEC5</item>
     </style>
+
+    <!-- The same dialog in the night mode: dim red text and buttons on a nearly black red window, so that a dialog does not flash blue-white. -->
+    <style name="AxNightDialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/ax_dialog_night_bg</item>
+        <item name="android:colorBackground">#120000</item>
+        <item name="android:colorAccent">#B00000</item>
+        <item name="android:textColorPrimary">#C80000</item>
+        <item name="android:textColorSecondary">#900000</item>
+        <item name="android:textColorHint">#600000</item>
+    </style>
 </resources>

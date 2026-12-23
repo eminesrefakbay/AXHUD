@@ -1210,3 +1210,7 @@ No data from the radio	Keine Daten vom Funkgerät
 Radio data is back	Die Daten vom Funkgerät sind wieder da
 OK: {0} rules. Not a known variable (the rule will never fire): {1}	OK: {0} Regeln. Keine bekannte Variable (die Regel löst nie aus): {1}
 Speech is not working: Android's text-to-speech did not start. Check Android Settings, Text-to-speech output. The warning bar still works.	Die Sprachausgabe funktioniert nicht: Die Android-Sprachausgabe wurde nicht gestartet. Prüfe Android-Einstellungen, Sprachausgabe. Die Warnleiste funktioniert weiter.
+LOG STOPPED	LOG GESTOPPT
+Log stopped	Log gestoppt
+The position was already {0} old then	Die Position war damals schon {0} alt
+OK: {0} rules. Text test on a number (the rule will never fire): {1}	OK: {0} Regeln. Texttest auf eine Zahl (die Regel löst nie aus): {1}

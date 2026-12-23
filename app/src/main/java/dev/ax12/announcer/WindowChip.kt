@@ -18,10 +18,13 @@ class WindowChip(context: Context) {
 
     private fun dp(v: Int): Int = (v * density + 0.5f).toInt()
 
+    /** White, or the dim red of the night mode (the chip has its own dark background in every mode). */
+    private fun plain(): Int = if (Theme.night) Theme.nightColor(Color.WHITE) else Color.WHITE
+
     init {
         view.textSize = 14f
         view.setTypeface(null, Typeface.BOLD)
-        view.setTextColor(Color.WHITE)
+        view.setTextColor(plain())
         view.setPadding(dp(8), dp(4), dp(8), dp(4))
         view.background = CardStyle.panelBackground(density, 0xB3000000.toInt())
         view.elevation = dp(7).toFloat()
@@ -31,7 +34,7 @@ class WindowChip(context: Context) {
     /** level: 0 plain, 1 running out, 2 over or very near the end. */
     fun show(text: String, level: Int) {
         if (view.text.toString() != text) view.text = text
-        view.setTextColor(when (level) { 2 -> CardStyle.BAD; 1 -> CardStyle.WARN; else -> Color.WHITE })
+        view.setTextColor(when (level) { 2 -> CardStyle.BAD; 1 -> CardStyle.WARN; else -> plain() })
         view.visibility = View.VISIBLE
     }
 

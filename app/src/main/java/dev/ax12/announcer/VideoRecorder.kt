@@ -101,7 +101,7 @@ class VideoRecorder(private val dir: File) {
             val m = muxer ?: return
             muxer = null
             recording = false
-            try { m.stop() } catch (e: Exception) { out?.delete() }
+            try { m.stop() } catch (e: Exception) { Diagnostics.event("recording", "the video file could not be finished and may not play (" + e.javaClass.simpleName + "); it was kept: " + (out?.name ?: ""), "warn") }
             try { m.release() } catch (e: Exception) { }
             RecordingStore.prune(dir, RecordingStore.KEEP)
         }

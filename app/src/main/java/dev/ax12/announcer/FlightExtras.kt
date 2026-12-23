@@ -73,7 +73,7 @@ class FlightExtras(
     /** The replay's button rail takes the right edge: the approval-window chip steps aside while a replay is open. */
     fun replayMode(on: Boolean) {
         val lp = chip.view.layoutParams as? FrameLayout.LayoutParams ?: return
-        lp.rightMargin = dp(if (on) 76 else 8)
+        lp.rightMargin = dp(if (on) 140 else 72)
         chip.view.layoutParams = lp
     }
 
@@ -88,8 +88,8 @@ class FlightExtras(
     init {
         frame.addView(card.view, FrameLayout.LayoutParams(dp(380), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
         frame.addView(chip.view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).also {
-            it.topMargin = dp(52)
-            it.rightMargin = dp(8)
+            it.topMargin = dp(8)                      // the top strip, left of the MENU button: below it the chip covered the first card of the dashboard
+            it.rightMargin = dp(72)
         })
         frame.addView(reserveCard.view, FrameLayout.LayoutParams(dp(380), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).also { it.topMargin = dp(8) })
         card.closeButton.setOnClickListener {

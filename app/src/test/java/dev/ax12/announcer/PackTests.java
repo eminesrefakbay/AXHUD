@@ -202,7 +202,7 @@ public class PackTests {
         check(ex.contains("MIN_FLIGHT_S = 20") && ex.contains("REST_DELAY_MS = 4000L") && ex.contains("if (armed && pending != null) finish(numbers, false)"), "a landing counts from 20 seconds, waits 4 seconds for the rest voltage, and is counted at once if the aircraft arms again");
         check(ex.contains("LinkLoss.Event.LOST -> {") && ex.contains("onLost(wallMs)") && ex.contains("loss.isPending()") && ex.contains("now - lastNoteAt >= 5000") && ex.contains("saveNote(\"link lost\", fix, wallMs, SystemClock.elapsedRealtime())"), "a loss is spoken and saved, the position is refreshed every 5 seconds in flight");
         check(ex.contains("Prefs.bool(activity, \"lossSpeech\", true)") && ex.contains("Prefs.bool(activity, \"debriefOn\", true)") && ex.contains("Prefs.bool(activity, \"winSpeech\", true)"), "each of the three voices has its switch");
-        check(ex.contains("it.topMargin = dp(52)") && ex.contains("Gravity.TOP or Gravity.END"), "the chip sits under the MENU button");
+        check(ex.contains("it.topMargin = dp(8)") && ex.contains("Gravity.TOP or Gravity.END"), "the chip sits in the top strip, left of the MENU button");
         check(ex.contains("numbers[\"flown_km\"]") && ex.contains("numbers[\"energy_wh\"]") && ex.contains("numbers[\"wh_km\"]") && ex.contains("numbers[\"mah_km\"]") && ex.contains("numbers[\"win_left\"]"), "the derived values are put into the numbers");
         String cat = new String(Files.readAllBytes(new File(kt + "VariableCatalog.kt").toPath()), "UTF-8");
         for (String name : new String[]{"flown_km", "energy_wh", "wh_km", "mah_km", "win_left"}) check(cat.contains("\"" + name + "\" to tn("), "the catalog describes " + name);

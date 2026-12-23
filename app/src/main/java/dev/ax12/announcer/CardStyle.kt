@@ -22,8 +22,8 @@ import android.widget.TextView
 object CardStyle {
     val BG: Int get() = Theme.c(0xD91A222C.toInt())            // cards over the video: dark navy-grey, a little see-through
     val PANEL: Int get() = Theme.c(0xF21A222C.toInt())         // panels that need to be read closely: nearly solid
-    val SEE_THROUGH: Int get() = Theme.c(0x8C1A222C.toInt())   // the backdrop of Settings, About and the rules: the video stays visible behind it
-    val BLOCK: Int get() = Theme.c(0xCC1A222C.toInt())         // a block of text or rows on that backdrop: dark enough to read over moving video
+    val SEE_THROUGH: Int get() = Theme.c(0xD61A222C.toInt())   // the backdrop of Settings, About and the rules: the video only hints through; the dashboard behind must not be readable
+    val BLOCK: Int get() = Theme.c(0xE61A222C.toInt())         // a block of text or rows on that backdrop: dark enough to read over moving video
     val MENU: Int get() = Theme.c(0xBA1A222C.toInt())          // the MENU box
     val EDGE: Int get() = Theme.c(0xFF90A4AE.toInt())
     val TITLE: Int get() = Theme.title()

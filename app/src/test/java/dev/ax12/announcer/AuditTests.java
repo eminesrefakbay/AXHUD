@@ -175,6 +175,34 @@ public class AuditTests {
         check(read("app/src/main/java/dev/ax12/announcer/RulesActivity.kt").contains("unknownNames"), "the rule editor warns about unknown names");
         check(read("app/src/main/java/dev/ax12/announcer/LinkState.java").contains("synchronized void reset"), "LinkState is safe to reset from another thread");
 
+        // ---------- second pass ----------
+        {
+            LinkLoss.Fix f = new LinkLoss.Fix(36.8, 34.6, 50, 40, 30, 90, 12, 10_000);
+            String note = PositionNote.build("disarmed", "2026-01-01 10:00:00", "", f, false, 0, 0, 17_000);
+            CraftFinder.Choice c = CraftFinder.choose(99_000, new HashMap<String, Double>(), null, note);
+            check(c.primary != null && c.primary.kind == CraftFinder.Kind.SAVED && c.primary.ageAtSaveMs == 7000, "Find craft knows how old a saved position was when the note was written");
+            String old = PositionNote.build("x", "t", "", f, false, 0, 0);
+            CraftFinder.Choice c2 = CraftFinder.choose(99_000, new HashMap<String, Double>(), null, old);
+            check(c2.primary != null && c2.primary.ageAtSaveMs == -1, "an old note without the age says nothing about it");
+        }
+        String fl = read("app/src/main/java/dev/ax12/announcer/FlightLogger.java");
+        check(fl.contains("lastSync") && fl.contains("getFD().sync(); lastSync = now"), "the log is synced to the card every 5 seconds");
+        check(main.contains("checkLog()") && main.contains("warningBar.setLogStopped(stopped)") && read("app/src/main/java/dev/ax12/announcer/WarningBar.kt").contains("LOG STOPPED"), "a log that stops in flight is shown on the bar and spoken");
+        check(read("app/src/main/java/dev/ax12/announcer/FindCraft.kt").contains("ageAtSaveMs"), "Find craft shows the age of a saved position");
+
+        check(read("app/src/main/java/dev/ax12/announcer/VideoRecorder.kt").contains("it was kept") && !read("app/src/main/java/dev/ax12/announcer/VideoRecorder.kt").contains("out?.delete()"), "a recording whose end failed is kept and reported, not deleted");
+        check(read("app/src/main/java/dev/ax12/announcer/MapPage.kt").contains("CardStyle.fitText(t, 10, 13)"), "the map buttons shrink a long label to fit");
+        check(read("app/src/main/java/dev/ax12/announcer/FlightExtras.kt").contains("it.topMargin = dp(8)") && read("app/src/main/java/dev/ax12/announcer/FlightExtras.kt").contains("dp(if (on) 140 else 72)"), "the window chip sits in the top strip, left of the MENU button");
+        check(main.contains("\"checkOpacity\", 2"), "the pre-flight card is opaque by default");
+        {
+            RuleParser.Result r = RuleParser.parse("cell ~ \"$low\" -> a\nfm ~ \"RTH\" -> b\nvbat < 3 -> c\n", java.util.Collections.<String, Double>emptyMap());
+            List<String> bad = RuleParser.textOnNumber(r, java.util.Collections.singleton("fm"));
+            check(bad.equals(Arrays.asList("cell")), "a text test on a number is found, a text test on fm is not: " + bad);
+        }
+        check(read("app/src/main/res/values/styles.xml").contains("AxNightDialog") && read("app/src/main/java/dev/ax12/announcer/Sunlight.kt").contains("R.style.AxNightDialog"), "dialogs have a night style");
+        check(read("app/src/main/java/dev/ax12/announcer/Look.kt").contains("fun squareSwitch") && read("app/src/main/java/dev/ax12/announcer/RulesPanel.kt").contains("Look.squareSwitch"), "the rule switches follow the accent colour and the night mode");
+        check(main.contains("columnHeader(") && !main.contains("head.text = tr(\"Name"), "the table titles of packs and battery profiles stand over their columns");
+        check(read("app/src/main/java/dev/ax12/announcer/WindowChip.kt").contains("Theme.night"), "the window chip is dim red at night");
         System.out.println("AuditTests: checks=" + checks + " fails=" + failures);
         if (failures > 0) System.exit(1);
     }

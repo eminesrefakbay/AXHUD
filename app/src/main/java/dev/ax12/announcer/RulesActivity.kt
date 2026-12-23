@@ -59,7 +59,11 @@ class RulesActivity : Activity() {
         return if (result.errors.isEmpty()) {
             info.setTextColor(CardStyle.TITLE)
             val unknown = RuleParser.unknownNames(result, VariableCatalog.known())
-            if (unknown.isEmpty()) {
+            val textOnNumber = RuleParser.textOnNumber(result, setOf("fm"))
+            if (textOnNumber.isNotEmpty()) {
+                info.setTextColor(0xFFFFD54F.toInt())
+                info.text = tr("OK: {0} rules. Text test on a number (the rule will never fire): {1}", result.rules.size, textOnNumber.joinToString(", "))
+            } else if (unknown.isEmpty()) {
                 info.text = tr("OK: {0} rules", result.rules.size)
             } else {
                 info.setTextColor(0xFFFFD54F.toInt())

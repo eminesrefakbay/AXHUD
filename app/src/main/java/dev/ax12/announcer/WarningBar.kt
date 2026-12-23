@@ -31,6 +31,10 @@ class WarningBar(private val bar: TextView) {
     private val normalTypeface = Fonts.text(500, bar.typeface)
 
     private var feedLost = false
+    private var logStopped = false
+
+    /** The flight log stopped writing during the flight (card pulled or full): a critical line until the next flight. */
+    fun setLogStopped(on: Boolean) { logStopped = on; lastShown = ""; lastLevel = -1 }
 
     /** The radio feed has stopped (see MainActivity.checkFeed): a critical line that no rule can switch off. */
     fun setFeedLost(on: Boolean) { feedLost = on; lastShown = ""; lastLevel = -1 }
@@ -59,8 +63,8 @@ class WarningBar(private val bar: TextView) {
         val m = model
         val e = engine
         if (!enabled || m == null || e == null) {
-            bar.visibility = if (enabled && feedLost) View.VISIBLE else View.GONE
-            if (!(enabled && feedLost)) return
+            bar.visibility = if (enabled && (feedLost || logStopped)) View.VISIBLE else View.GONE
+            if (!(enabled && (feedLost || logStopped))) return
         }
         val items = if (m != null && e != null) {
             m.setNow(nowMs)
@@ -72,6 +76,10 @@ class WarningBar(private val bar: TextView) {
         if (feedLost) {
             parts.add(I18n.t("NO DATA FROM THE RADIO"))
             worst = 2
+        }
+        if (logStopped) {
+            parts.add(I18n.t("LOG STOPPED"))
+            if (worst < 1) worst = 1
         }
         if (items != null) for (it in items) {
             parts.add(it.text)

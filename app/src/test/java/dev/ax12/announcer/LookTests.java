@@ -78,7 +78,7 @@ public class LookTests {
         Matcher cm = Pattern.compile("val (\\w+): Int (?:=|get\\(\\) =) (?:Theme\\.c\\()?0x([0-9A-Fa-f]{8})\\.toInt\\(\\)").matcher(card);
         Map<String, Long> colors = new HashMap<String, Long>();
         while (cm.find()) colors.put(cm.group(1), Long.parseLong(cm.group(2), 16));
-        check(alpha(colors.get("SEE_THROUGH")) <= 0xA0 && alpha(colors.get("SEE_THROUGH")) >= 0x40, "the backdrop of Settings, About and the rules lets the video through (alpha 0x" + Long.toHexString(colors.get("SEE_THROUGH") >> 24) + ")");
+        check(alpha(colors.get("SEE_THROUGH")) <= 0xE0 && alpha(colors.get("SEE_THROUGH")) >= 0xB0, "the backdrop of Settings, About and the rules only hints at what is behind it (dark enough to hide the dashboard) (alpha 0x" + Long.toHexString(colors.get("SEE_THROUGH") >> 24) + ")");
         check(alpha(colors.get("BLOCK")) >= 0xB0, "text blocks on that backdrop stay dark enough to read");
         check(alpha(colors.get("MENU")) <= 0xD0 && alpha(colors.get("MENU")) >= 0x80, "the MENU box lets the video through");
         for (String f : new String[]{"SettingsPanel.kt", "AboutPanel.kt", "RulesPanel.kt"}) {

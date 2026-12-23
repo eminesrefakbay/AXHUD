@@ -32,9 +32,11 @@ object Sunlight {
         return SunlightPalette.map(color)
     }
 
-    fun dialogTheme(): Int = if (on) android.R.style.Theme_Material_Light_Dialog_Alert else 0
+    fun dialogTheme(): Int = if (on) android.R.style.Theme_Material_Light_Dialog_Alert else if (Theme.night) R.style.AxNightDialog else 0
 
     /** A dialog builder that follows the theme (the system dialogs are dark otherwise). */
     fun builder(context: Context): AlertDialog.Builder =
-        if (on) AlertDialog.Builder(context, android.R.style.Theme_Material_Light_Dialog_Alert) else AlertDialog.Builder(context)
+        if (on) AlertDialog.Builder(context, android.R.style.Theme_Material_Light_Dialog_Alert)
+        else if (Theme.night) AlertDialog.Builder(context, R.style.AxNightDialog)
+        else AlertDialog.Builder(context)
 }

@@ -136,12 +136,17 @@ public final class CraftFinder {
         public final long ageMs;
         /** The time written in the saved note, for a SAVED position. */
         public final String savedAt;
+        /** For a SAVED position: how old the fix already was when the note was written (fix_age_s of the note); -1 when the note does not say. */
+        public final long ageAtSaveMs;
 
-        Spot(Kind kind, LinkLoss.Fix fix, long ageMs, String savedAt) {
+        Spot(Kind kind, LinkLoss.Fix fix, long ageMs, String savedAt) { this(kind, fix, ageMs, savedAt, -1); }
+
+        Spot(Kind kind, LinkLoss.Fix fix, long ageMs, String savedAt, long ageAtSaveMs) {
             this.kind = kind;
             this.fix = fix;
             this.ageMs = ageMs;
             this.savedAt = savedAt;
+            this.ageAtSaveMs = ageAtSaveMs;
         }
     }
 
@@ -209,7 +214,12 @@ public final class CraftFinder {
         LinkLoss.Fix saved = noteFix(noteText);
         if (saved != null) {
             String at = noteText == null ? null : PositionNote.parse(noteText).get("saved");
-            return new Choice(new Spot(Kind.SAVED, saved, -1, at), null, Double.NaN);
+            long ageAtSave = -1;
+            String ageText = noteText == null ? null : PositionNote.parse(noteText).get("fix_age_s");
+            if (ageText != null) {
+                try { ageAtSave = Math.max(0L, Long.parseLong(ageText.trim())) * 1000L; } catch (NumberFormatException e) { ageAtSave = -1; }
+            }
+            return new Choice(new Spot(Kind.SAVED, saved, -1, at, ageAtSave), null, Double.NaN);
         }
         return new Choice(null, null, Double.NaN);
     }

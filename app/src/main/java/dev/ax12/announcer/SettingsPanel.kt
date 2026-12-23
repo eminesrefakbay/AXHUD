@@ -446,25 +446,7 @@ class SettingsPanel(private val activity: Activity, private val host: SettingsHo
         target.addView(sw, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
 
-    /** The system switch is round; this one is a square thumb in a square track, to match everything else. */
-    private fun squareSwitch(sw: Switch) {
-        val d = activity.resources.displayMetrics.density
-        fun box(fill: Int, edge: Int, w: Float, h: Float): GradientDrawable {
-            val g = GradientDrawable()
-            g.setColor(fill)
-            g.setStroke((1f * d).toInt().coerceAtLeast(1), edge)
-            g.setSize((w * d).toInt(), (h * d).toInt())
-            return g
-        }
-        val thumb = StateListDrawable()
-        thumb.addState(intArrayOf(android.R.attr.state_checked), box(Sunlight.c(CardStyle.ACCENT), Sunlight.c(0xFFFFFFFF.toInt()), 22f, 22f))
-        thumb.addState(intArrayOf(), box(Sunlight.c(0xFFB0BEC5.toInt()), Sunlight.c(0xFF78909C.toInt()), 22f, 22f))
-        val track = StateListDrawable()
-        track.addState(intArrayOf(android.R.attr.state_checked), box(Sunlight.c(0x884FC3F7.toInt()), Sunlight.c(CardStyle.ACCENT), 46f, 26f))
-        track.addState(intArrayOf(), box(Sunlight.c(0x66263238), Sunlight.c(0xFF546E7A.toInt()), 46f, 26f))
-        sw.thumbDrawable = thumb
-        sw.trackDrawable = track
-    }
+    private fun squareSwitch(sw: Switch) = Look.squareSwitch(sw, activity.resources.displayMetrics.density)
 
     /** A switch for one overlay tile and, when it is on, its size, position and opacity. */
     private fun tileControls(tile: String, title: String, extra: () -> Unit) {

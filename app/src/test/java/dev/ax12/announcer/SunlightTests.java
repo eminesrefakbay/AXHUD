@@ -24,7 +24,7 @@ public class SunlightTests {
 
     public static void main(String[] args) throws Exception {
         // ---------- the contrast of every pair a panel draws ----------
-        int[] backs = {0xCC1A222C, 0xF21A222C, 0xD91A222C, 0xE6232C36, 0xBA1A222C, 0x8C1A222C, 0xF22C3844};
+        int[] backs = {0xE61A222C, 0xF21A222C, 0xD91A222C, 0xE6232C36, 0xBA1A222C, 0xD61A222C, 0xF22C3844};
         String[] names = {"block", "panel", "card", "row", "menu", "backdrop", "open header"};
         for (int i = 0; i < backs.length; i++) {
             readable(0xFFFFFFFF, backs[i], 12.0, "main text on the " + names[i]);
@@ -58,19 +58,19 @@ public class SunlightTests {
         check(SunlightPalette.contrast(SunlightPalette.BAR_CRITICAL, SunlightPalette.BAR_WARNING) >= 3.0 && SunlightPalette.contrast(SunlightPalette.BAR_INFO, SunlightPalette.BAR_WARNING) >= 5.0, "the levels can be told apart");
 
         // ---------- the table ----------
-        int[] dark = {0x8C1A222C, 0xCC1A222C, 0xBA1A222C, 0xF21A222C, 0xD91A222C, 0xE6232C36, 0xFFFFFFFF, 0xFFB0BEC5, 0xFF9CDCFE, 0xFF4FC3F7, 0xFF66BB6A, 0xFFFFB300, 0xFFEF5350, 0xFFE2E8EE, 0xFF90A4AE};
+        int[] dark = {0xD61A222C, 0xE61A222C, 0xBA1A222C, 0xF21A222C, 0xD91A222C, 0xE6232C36, 0xFFFFFFFF, 0xFFB0BEC5, 0xFF9CDCFE, 0xFF4FC3F7, 0xFF66BB6A, 0xFFFFB300, 0xFFEF5350, 0xFFE2E8EE, 0xFF90A4AE};
         boolean allKnown = true;
         for (int c : dark) if (!SunlightPalette.known(c)) allKnown = false;
         check(allKnown, "every colour of CardStyle and of the panels has its own light colour");
-        check(SunlightPalette.map(0xFFFFFFFF) == 0xFF0B141B && SunlightPalette.map(0xCC1A222C) == 0xFFFFFFFF, "white text becomes near black, the dark block becomes white");
+        check(SunlightPalette.map(0xFFFFFFFF) == 0xFF0B141B && SunlightPalette.map(0xE61A222C) == 0xFFFFFFFF, "white text becomes near black, the dark block becomes white");
         // light backgrounds are light, dark text is dark
-        for (int c : new int[]{0xCC1A222C, 0xF21A222C, 0xD91A222C, 0xE6232C36, 0xBA1A222C, 0x8C1A222C, 0xF22C3844, 0xFF11161C}) {
+        for (int c : new int[]{0xE61A222C, 0xF21A222C, 0xD91A222C, 0xE6232C36, 0xBA1A222C, 0xD61A222C, 0xF22C3844, 0xFF11161C}) {
             int m = SunlightPalette.over(SunlightPalette.map(c), 0xFFFFFFFF);
             check(SunlightPalette.luminance(m) > 0.6, "the backdrop " + hex(c) + " is light: " + SunlightPalette.luminance(m));
         }
         for (int c : new int[]{0xFFFFFFFF, 0xFFDDE3E8, 0xFFB0BEC5, 0xFFBDBDBD, 0xFF9CDCFE, 0xFFE2E8EE}) check(SunlightPalette.luminance(SunlightPalette.map(c)) < 0.12, "the text " + hex(c) + " is dark");
-        check((SunlightPalette.map(0xCC1A222C) >>> 24) == 0xFF && (SunlightPalette.map(0xF21A222C) >>> 24) == 0xFF, "blocks and panels are fully solid");
-        check((SunlightPalette.map(0x8C1A222C) >>> 24) >= 0xF0 && (SunlightPalette.map(0xBA1A222C) >>> 24) >= 0xF0 && (SunlightPalette.map(0xD91A222C) >>> 24) >= 0xF0, "the see-through ones become nearly solid");
+        check((SunlightPalette.map(0xE61A222C) >>> 24) == 0xFF && (SunlightPalette.map(0xF21A222C) >>> 24) == 0xFF, "blocks and panels are fully solid");
+        check((SunlightPalette.map(0xD61A222C) >>> 24) >= 0xF0 && (SunlightPalette.map(0xBA1A222C) >>> 24) >= 0xF0 && (SunlightPalette.map(0xD91A222C) >>> 24) >= 0xF0, "the see-through ones become nearly solid");
 
         // ---------- a colour that is not in the table ----------
         int unknownLight = 0xFFEEEEEE, unknownDark = 0xFF202830, unknownRed = 0xFFFF5252;

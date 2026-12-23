@@ -1210,3 +1210,7 @@ No data from the radio	没有来自遥控器的数据
 Radio data is back	遥控器数据已恢复
 OK: {0} rules. Not a known variable (the rule will never fire): {1}	正常: {0} 条规则。不是已知变量（该规则永远不会触发）: {1}
 Speech is not working: Android's text-to-speech did not start. Check Android Settings, Text-to-speech output. The warning bar still works.	语音不可用：Android 文字转语音未能启动。请检查 Android 设置中的文字转语音输出。警告栏仍然有效。
+LOG STOPPED	记录已停止
+Log stopped	记录已停止
+The position was already {0} old then	当时该位置已经是 {0} 前的
+OK: {0} rules. Text test on a number (the rule will never fire): {1}	正常: {0} 条规则。对数字使用了文本比较（该规则永远不会触发）: {1}

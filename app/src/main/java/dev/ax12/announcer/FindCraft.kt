@@ -175,7 +175,8 @@ class FindCraft(
             headView?.text = when (prim.kind) {
                 CraftFinder.Kind.LIVE -> tr("Live position from the aircraft")
                 CraftFinder.Kind.LAST_FLIGHT -> tr("Last position received, {0} ago", ApprovalWindow.clock(prim.ageMs / 1000.0))
-                else -> tr("Saved position from an earlier flight") + (if (prim.savedAt != null) sep + tr("Saved {0}", prim.savedAt) else "")
+                else -> tr("Saved position from an earlier flight") + (if (prim.savedAt != null) sep + tr("Saved {0}", prim.savedAt) else "") +
+                    (if (prim.ageAtSaveMs >= 2000) sep + tr("The position was already {0} old then", ApprovalWindow.clock(prim.ageAtSaveMs / 1000.0)) else "")
             }
             coordsView?.text = GeoMath.coords(f.lat, f.lon)
             val parts = ArrayList<String>()

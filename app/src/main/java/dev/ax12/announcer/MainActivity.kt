@@ -1085,6 +1085,19 @@ class MainActivity : Activity() {
     private var mapCleanShown = false
     private var lastSampleAt = 0L                          // when the last live sample of the radio was processed (0 = none since the screen came on)
     private var feedLost = false
+    private var logStopped = false
+
+    /** The flight log stopped while armed (the writer failed): say so on the bar and by voice once; it clears with the next flight. */
+    private fun checkLog() {
+        val stopped = flightStats.armed() && !flightLogger.problem().isNullOrEmpty()
+        if (stopped == logStopped) return
+        logStopped = stopped
+        warningBar.setLogStopped(stopped)
+        if (stopped && replay == null) {
+            speaker.say(I18n.tIn(Lang.speechCode(this), "Log stopped"), false)
+            Diagnostics.event("logger", flightLogger.problem() ?: "log stopped", "warn")
+        }
+    }
 
     /**
      * The radio feed has stopped: the SDK or its thread hung, so cards and rules would keep the last values and look alive. After
@@ -1178,6 +1191,7 @@ class MainActivity : Activity() {
                     status.text = sb.toString().trim() + "\n" + link.name + ": " + sample.info + "\n" + camera.statusLine() + "\n" + camera.videoStats()
                 }
             }
+            checkLog()
             checkFeed(now, replay == null && !testVisible && !waitingForSdk && sdkRunning)
             if (liveSampleUpdated && replay == null) {
                 if (sticksEnabled) sticksView.update(latestNumbers)
@@ -1704,7 +1718,7 @@ class MainActivity : Activity() {
         fader.setOpacity(radarView, alpha[Prefs.int(this, "radarOpacity", 1).coerceIn(0, 2)])
         layoutTile(radarView, "radar") { placeTile(radarView, Prefs.int(this, "radarPos", defaultTilePosition("radar")).coerceIn(0, 4)) }
         checkView.setTextSp(floatArrayOf(13f, 16f, 20f)[Prefs.int(this, "checkSize", 1).coerceIn(0, 2)])
-        fader.setOpacity(checkView, alpha[Prefs.int(this, "checkOpacity", 1).coerceIn(0, 2)])
+        fader.setOpacity(checkView, alpha[Prefs.int(this, "checkOpacity", 2).coerceIn(0, 2)])
         layoutTile(checkView, "check") { placeTile(checkView, Prefs.int(this, "checkPos", defaultTilePosition("check")).coerceIn(0, 4)) }
     }
 
@@ -3311,15 +3325,41 @@ class MainActivity : Activity() {
         }
     }
 
+    /**
+     * The column titles of a table of fields. The translated header text has its words separated by runs of spaces; each word becomes
+     * a label of the same width as its column (0 = the column that takes the rest), so the titles stand over their fields.
+     * @param endDp the width of the column at the right end with no title (the X buttons)
+     */
+    private fun columnHeader(text: String, widthsDp: IntArray, endDp: Int): LinearLayout {
+        val row = LinearLayout(this)
+        row.orientation = LinearLayout.HORIZONTAL
+        val parts = text.trim().split(Regex("\\s{2,}"))
+        if (parts.size != widthsDp.size) {                         // a translation that does not fit the columns: one plain line
+            val t = TextView(this)
+            t.text = text.trim().replace(Regex("\\s{2,}"), "   ")
+            t.textSize = 11f
+            row.addView(t)
+            return row
+        }
+        for (i in parts.indices) {
+            val t = TextView(this)
+            t.text = parts[i]
+            t.textSize = 11f
+            t.maxLines = 1
+            val lp = if (widthsDp[i] == 0) LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                     else LinearLayout.LayoutParams(dp(widthsDp[i]), ViewGroup.LayoutParams.WRAP_CONTENT)
+            row.addView(t, lp)
+        }
+        row.addView(View(this), LinearLayout.LayoutParams(dp(endDp), 1))
+        return row
+    }
+
     private fun editPacks() {
         val profiles = Battery.profiles(this)
         val body = LinearLayout(this)
         body.orientation = LinearLayout.VERTICAL
         body.setPadding(dp(16), dp(8), dp(16), dp(8))
-        val head = TextView(this)
-        head.text = tr("Name                    Battery profile              mAh")
-        head.textSize = 11f
-        body.addView(head)
+        body.addView(columnHeader(tr("Name                    Battery profile              mAh"), intArrayOf(0, 110, 76), 48))
         class Row(val box: LinearLayout, val name: EditText, val profile: Button, val mah: EditText)
         val rows = ArrayList<Row>()
         val list = LinearLayout(this)
@@ -3341,7 +3381,7 @@ class MainActivity : Activity() {
                 val i = names.indexOfFirst { it.equals(prof.text.toString(), ignoreCase = true) }
                 prof.text = names[(i + 1) % names.size]            // the next profile
             }
-            line.addView(prof)
+            line.addView(prof, LinearLayout.LayoutParams(dp(110), ViewGroup.LayoutParams.WRAP_CONTENT))
             val mah = EditText(this)
             mah.inputType = android.text.InputType.TYPE_CLASS_NUMBER
             mah.setSingleLine(true)
@@ -3353,7 +3393,7 @@ class MainActivity : Activity() {
                 list.removeView(line)
                 rows.removeAll { it.box === line }
             }
-            line.addView(del)
+            line.addView(del, LinearLayout.LayoutParams(dp(48), ViewGroup.LayoutParams.WRAP_CONTENT))
             list.addView(line)
             rows.add(Row(line, name, prof, mah))
         }
@@ -3672,10 +3712,7 @@ class MainActivity : Activity() {
         val body = LinearLayout(this)
         body.orientation = LinearLayout.VERTICAL
         body.setPadding(dp(16), dp(8), dp(16), dp(8))
-        val head = TextView(this)
-        head.text = tr("Name                  Cells    Full    Low    Critical")
-        head.textSize = 11f
-        body.addView(head)
+        body.addView(columnHeader(tr("Name                  Cells    Full    Low    Critical"), intArrayOf(0, 48, 64, 64, 64), 48))
         class Row(val box: LinearLayout, val name: EditText, val cells: EditText, val full: EditText, val low: EditText, val crit: EditText)
         val rows = ArrayList<Row>()
         val list = LinearLayout(this)
@@ -3708,7 +3745,7 @@ class MainActivity : Activity() {
                 list.removeView(line)
                 rows.removeAll { it.box === line }
             }
-            line.addView(del)
+            line.addView(del, LinearLayout.LayoutParams(dp(48), ViewGroup.LayoutParams.WRAP_CONTENT))
             list.addView(line)
             rows.add(Row(line, name, cells, full, low, crit))
         }

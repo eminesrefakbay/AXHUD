@@ -332,7 +332,7 @@ public final class FlightLogger {
         }
 
         @Override public void run() {
-            long lastFlush = System.currentTimeMillis();
+            long lastFlush = System.currentTimeMillis(), lastSync = lastFlush;
             try {
                 while (true) {
                     String s = queue.poll(300, TimeUnit.MILLISECONDS);
@@ -341,6 +341,7 @@ public final class FlightLogger {
                     else if (closing) break;                    // closing and nothing left to write
                     long now = System.currentTimeMillis();
                     if (now - lastFlush >= 1000) { out.flush(); lastFlush = now; }
+                    if (now - lastSync >= 5000) { out.flush(); stream.getFD().sync(); lastSync = now; }   // a power cut costs at most the last 5 seconds of the log
                 }
                 writeFooter();
                 out.flush();

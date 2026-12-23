@@ -196,4 +196,18 @@ public final class RuleParser {
         }
         return new java.util.ArrayList<String>(out);
     }
+
+    /**
+     * Names compared with text ("contains", is, is not) that are not text variables. A number never matches a text test, so such a rule can never
+     * fire: cell contains "$low" looks like a battery warning and does nothing. (Text variables: fm, and the ones the radio sends as text.)
+     */
+    public static java.util.List<String> textOnNumber(Result r, java.util.Collection<String> textNames) {
+        java.util.LinkedHashSet<String> out = new java.util.LinkedHashSet<String>();
+        for (Rule rule : r.rules) {
+            for (java.util.List<Rule.Atom> g : rule.orGroups) {
+                for (Rule.Atom a : g) if (a.isText() && !textNames.contains(a.name)) out.add(a.name);
+            }
+        }
+        return new java.util.ArrayList<String>(out);
+    }
 }

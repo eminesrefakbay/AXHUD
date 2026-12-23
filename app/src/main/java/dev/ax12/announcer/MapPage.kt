@@ -77,6 +77,7 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
         t.setTypeface(null, Typeface.BOLD)
         t.setTextColor(Color.WHITE)
         t.gravity = Gravity.CENTER
+        CardStyle.fitText(t, 10, 13)                 // a long label shrinks to fit; it used to be cut off and the button came out shorter
         t.maxLines = 1
         t.minHeight = dp(SMALL_BUTTON_DP)
         t.setPadding(dp(12), 0, dp(12), 0)

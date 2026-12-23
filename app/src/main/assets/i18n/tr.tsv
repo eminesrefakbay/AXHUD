@@ -1210,3 +1210,7 @@ No data from the radio	Radyodan veri gelmiyor
 Radio data is back	Radyo verisi geri geldi
 OK: {0} rules. Not a known variable (the rule will never fire): {1}	Tamam: {0} kural. Bilinmeyen değişken (kural hiç çalışmaz): {1}
 Speech is not working: Android's text-to-speech did not start. Check Android Settings, Text-to-speech output. The warning bar still works.	Konuşma çalışmıyor: Android metinden sese motoru başlamadı. Android Ayarlar, Metinden sese çıkışı bölümüne bakın. Uyarı çubuğu çalışmaya devam eder.
+LOG STOPPED	KAYIT DURDU
+Log stopped	Kayıt durdu
+The position was already {0} old then	Konum o zaman zaten {0} eskiydi
+OK: {0} rules. Text test on a number (the rule will never fire): {1}	Tamam: {0} kural. Sayıya metin testi uygulanmış (kural hiç çalışmaz): {1}

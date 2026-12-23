@@ -220,6 +220,7 @@ class RulesPanel(
         summary.alpha = if (item.kind == RuleText.Kind.RULE) 1f else 0.4f
 
         val sw = Switch(activity)
+        Look.squareSwitch(sw, activity.resources.displayMetrics.density)
         sw.isChecked = item.kind == RuleText.Kind.RULE
         sw.setOnCheckedChangeListener { _, checked ->
             RuleText.setEnabled(item, checked)

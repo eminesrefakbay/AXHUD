@@ -23,8 +23,8 @@ public final class SunlightPalette {
 
     static {
         // backdrops and blocks: nearly solid light, so that the video behind cannot spoil the text
-        p(0x8C1A222CL, 0xF2EEF2F5L);       // the backdrop of Settings, About and the rules
-        p(0xCC1A222CL, 0xFFFFFFFFL);       // a block of text or rows on it
+        p(0xD61A222CL, 0xF2EEF2F5L);       // the backdrop of Settings, About and the rules
+        p(0xE61A222CL, 0xFFFFFFFFL);       // a block of text or rows on it
         p(0xBA1A222CL, 0xFAFFFFFFL);       // the MENU box
         p(0xF21A222CL, 0xFFFFFFFFL);       // panels that are read closely
         p(0xD91A222CL, 0xF2FFFFFFL);       // cards
