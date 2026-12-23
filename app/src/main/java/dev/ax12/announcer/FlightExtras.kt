@@ -12,6 +12,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
+import android.os.SystemClock
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -201,11 +202,12 @@ class FlightExtras(
         val fix = loss.lastFix()
         if (armed && !loss.isLost() && fix != null && now - lastNoteAt >= 5000) {
             lastNoteAt = now
-            saveNote("in flight", fix, wallMs)
+            saveNote("in flight", fix, wallMs, now)
         }
         updateCard(now)
         reserve(now, armed, numbers)
         landing(now, wallMs, armed, numbers)
+        if (wasArmed && !armed && !loss.isLost() && fix != null) saveNote("disarmed", fix, wallMs, now)      // the newest position when the motors stop
         if (armed && !wasArmed) armedEdge = true
         wasArmed = armed
     }
@@ -214,7 +216,7 @@ class FlightExtras(
 
     private fun onLost(wallMs: Long) {
         val fix = loss.fixAtLoss()
-        saveNote("link lost", fix, wallMs)
+        saveNote("link lost", fix, wallMs, SystemClock.elapsedRealtime())
         if (Prefs.bool(activity, "lossSpeech", true)) {
             speaker.say(PositionNote.speech(code(), fix, stats.hasHome(), stats.homeLat(), stats.homeLon()), true)
         }
@@ -233,16 +235,20 @@ class FlightExtras(
         }
     }
 
-    private fun saveNote(reason: String, fix: LinkLoss.Fix?, wallMs: Long) {
+    private fun saveNote(reason: String, fix: LinkLoss.Fix?, wallMs: Long, nowMs: Long) {
         val text = PositionNote.build(
             reason, SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date(wallMs)), aircraft(), fix,
-            stats.hasHome(), stats.homeLat(), stats.homeLon()
+            stats.hasHome(), stats.homeLat(), stats.homeLon(), nowMs
         )
         val file = noteFile()
         io.execute {
             try {
                 val tmp = File(file.parentFile, file.name + ".tmp")
-                tmp.writeText(text, Charsets.UTF_8)
+                java.io.FileOutputStream(tmp).use { out ->
+                    out.write(text.toByteArray(Charsets.UTF_8))
+                    out.flush()
+                    out.fd.sync()                                  // on the card before the rename: a power cut leaves the old note or the new one, never half
+                }
                 if (!tmp.renameTo(file)) {
                     file.writeText(text, Charsets.UTF_8)
                     tmp.delete()

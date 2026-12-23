@@ -154,7 +154,7 @@ public final class BatteryProfiles {
      */
     public static void addDerived(Map<String, Double> numbers, int cells) {
         Double v = numbers.get("vbat");
-        if (v != null && cells > 0 && v >= MIN_V * cells) numbers.put("cell", v / cells);
+        if (v != null && cells > 0 && v >= 1.0 * cells) numbers.put("cell", v / cells);
     }
 
     public static String limitsText(Profile p) {

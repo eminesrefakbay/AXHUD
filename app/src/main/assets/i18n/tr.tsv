@@ -1205,3 +1205,8 @@ Forest	Orman
 Plum	Erik
 Pick a background color	Arka plan rengi seç
 The background of boxes, buttons and tiles: five presets (slate is the original), or any dark color from the picker. The video still shows through as before. Not used by the sunlight theme or the night mode.	Kutuların, düğmelerin ve kutucukların arka planı: beş hazır renk (arduvaz orijinaldir) veya renk seçiciden istediğin koyu renk. Video eskisi gibi arkadan görünür. Güneş ışığı temasında ve gece modunda kullanılmaz.
+NO DATA FROM THE RADIO	RADYODAN VERİ GELMİYOR
+No data from the radio	Radyodan veri gelmiyor
+Radio data is back	Radyo verisi geri geldi
+OK: {0} rules. Not a known variable (the rule will never fire): {1}	Tamam: {0} kural. Bilinmeyen değişken (kural hiç çalışmaz): {1}
+Speech is not working: Android's text-to-speech did not start. Check Android Settings, Text-to-speech output. The warning bar still works.	Konuşma çalışmıyor: Android metinden sese motoru başlamadı. Android Ayarlar, Metinden sese çıkışı bölümüne bakın. Uyarı çubuğu çalışmaya devam eder.

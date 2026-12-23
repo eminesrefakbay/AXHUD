@@ -57,10 +57,12 @@ public class BatteryTests {
         check(near(n.get("cell"), 3.6), "21.6 V on 6 cells is 3.6 V per cell");
         n = new HashMap<String, Double>(); n.put("vbat", 0.0); BatteryProfiles.addDerived(n, 6);
         check(!n.containsKey("cell"), "a flight controller on USB (0 V) has no cell value");
+        n = new HashMap<String, Double>(); n.put("vbat", 5.9); BatteryProfiles.addDerived(n, 6);
+        check(!n.containsKey("cell"), "below 1 V per cell is not a connected pack");
+        n = new HashMap<String, Double>(); n.put("vbat", 6.0); BatteryProfiles.addDerived(n, 6);
+        check(n.containsKey("cell"), "exactly 1 V per cell counts");
         n = new HashMap<String, Double>(); n.put("vbat", 14.9); BatteryProfiles.addDerived(n, 6);
-        check(!n.containsKey("cell"), "below 2.5 V per cell is not a connected pack");
-        n = new HashMap<String, Double>(); n.put("vbat", 15.0); BatteryProfiles.addDerived(n, 6);
-        check(n.containsKey("cell"), "exactly 2.5 V per cell counts");
+        check(near(n.get("cell"), 14.9 / 6), "a pack sagging below 2.5 V per cell still has its cell value, so a critical rule keeps working");
         n = new HashMap<String, Double>(); BatteryProfiles.addDerived(n, 6);
         check(n.isEmpty(), "no battery value, no cell value");
         n = new HashMap<String, Double>(); n.put("vbat", 16.8); BatteryProfiles.addDerived(n, 4);

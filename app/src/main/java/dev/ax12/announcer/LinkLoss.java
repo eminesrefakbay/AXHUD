@@ -18,6 +18,7 @@ public final class LinkLoss {
     public static final long BACK_AFTER_MS = 1000;
     public static final long SETTLE_MS = 1000;
     public static final int MIN_SATS = 5;
+    public static final double STALE_LINK_S = 3.0;
 
     /** One GPS position with what was known about the flight at that moment. */
     public static final class Fix {
@@ -47,8 +48,10 @@ public final class LinkLoss {
 
     /** Good unless telemetry says it is lost or the uplink quality is zero; with neither known, the link is taken as good. */
     public static boolean linkGood(Map<String, Double> v) {
-        Double tlm = v.get("tlm"), lq = v.get("up_lq");
-        return !((tlm != null && tlm < 0.5) || (lq != null && lq <= 0));
+        Double tlm = v.get("tlm"), lq = v.get("up_lq"), age = v.get("link_age");
+        // link_age keeps growing after the link statistics stop (the values themselves expire after 5 s and then count as "missing", which
+        // used to read as a good link): more than 3 s without a link statistics frame is a bad link
+        return !((tlm != null && tlm < 0.5) || (lq != null && lq <= 0) || (age != null && age > STALE_LINK_S));
     }
 
     private static Fix fixOf(long nowMs, Map<String, Double> v) {

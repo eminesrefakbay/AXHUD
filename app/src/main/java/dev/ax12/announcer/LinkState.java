@@ -23,10 +23,10 @@ public final class LinkState {
     private boolean configured;
     private long badSince = -1, goodSince = -1;
 
-    public State state() { return state; }
+    public synchronized State state() { return state; }
 
     /** The number the rules see as link_state: 0 stopped, 1 starting, 2 connected, 3 telemetry lost, 4 recovering. */
-    public int code() { return state.ordinal(); }
+    public synchronized int code() { return state.ordinal(); }
 
     public static String label(State s) {
         switch (s) {
@@ -38,7 +38,7 @@ public final class LinkState {
         }
     }
 
-    public void reset() {
+    public synchronized void reset() {
         state = State.STOPPED;
         configured = false;
         badSince = goodSince = -1;
@@ -51,7 +51,7 @@ public final class LinkState {
      * @param linkAgeS  seconds since the last link statistics frame, or null if none has arrived yet
      * @return the state after this reading
      */
-    public State update(long nowMs, boolean started, boolean cfgReady, Double tlm, Double linkAgeS) {
+    public synchronized State update(long nowMs, boolean started, boolean cfgReady, Double tlm, Double linkAgeS) {
         if (!started) {
             reset();
             return state;

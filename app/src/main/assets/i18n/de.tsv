@@ -1205,3 +1205,8 @@ Forest	Wald
 Plum	Pflaume
 Pick a background color	Hintergrundfarbe wählen
 The background of boxes, buttons and tiles: five presets (slate is the original), or any dark color from the picker. The video still shows through as before. Not used by the sunlight theme or the night mode.	Der Hintergrund von Kästen, Schaltflächen und Kacheln: fünf Vorgaben (Schiefer ist das Original) oder jede dunkle Farbe aus der Farbwahl. Das Video scheint wie bisher durch. Wird vom Sonnenlicht-Design und vom Nachtmodus nicht verwendet.
+NO DATA FROM THE RADIO	KEINE DATEN VOM FUNKGERÄT
+No data from the radio	Keine Daten vom Funkgerät
+Radio data is back	Die Daten vom Funkgerät sind wieder da
+OK: {0} rules. Not a known variable (the rule will never fire): {1}	OK: {0} Regeln. Keine bekannte Variable (die Regel löst nie aus): {1}
+Speech is not working: Android's text-to-speech did not start. Check Android Settings, Text-to-speech output. The warning bar still works.	Die Sprachausgabe funktioniert nicht: Die Android-Sprachausgabe wurde nicht gestartet. Prüfe Android-Einstellungen, Sprachausgabe. Die Warnleiste funktioniert weiter.

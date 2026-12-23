@@ -144,34 +144,48 @@ public final class RuleEngine {
         }
     }
 
-    /** @return null if a needed value is missing. */
+    /**
+     * Three-valued: a missing variable makes only its own atom "unknown". An AND group with one known false atom is false whatever the
+     * rest; an OR with one true group is true whatever the rest (so "cell < 3.3 or bat_age > 5" still fires when the battery is gone).
+     * @return null only when the answer really depends on a missing value.
+     */
     private Boolean evaluate(Rule r, State s, Map<String, Double> values, Map<String, String> texts) {
-        boolean anyGroup = false;
+        boolean anyTrue = false, anyUnknown = false;
         for (int g = 0; g < r.orGroups.size(); g++) {
             List<Rule.Atom> atoms = r.orGroups.get(g);
-            boolean all = true;
+            boolean groupFalse = false, groupUnknown = false;
             for (int k = 0; k < atoms.size(); k++) {
                 Rule.Atom a = atoms.get(k);
                 boolean on;
                 if (a.isText()) {
                     String t = texts.get(a.name);
-                    if (t == null) return null;
+                    if (t == null) { groupUnknown = true; continue; }
                     on = textState(a, t);
                 } else {
                     Double v = values.get(a.name);
-                    if (v == null) return null;
+                    if (v == null || v.isNaN()) { groupUnknown = true; continue; }
                     on = atomState(a, s.atomOn[g][k], v.doubleValue() / a.divisor);
                 }
                 s.atomOn[g][k] = on;
-                if (!on) all = false;
+                if (!on) groupFalse = true;
             }
-            if (all) anyGroup = true;
+            if (groupFalse) continue;                 // this group is false for sure
+            if (groupUnknown) anyUnknown = true;
+            else anyTrue = true;
         }
-        return anyGroup;
+        if (anyTrue) return Boolean.TRUE;
+        return anyUnknown ? null : Boolean.FALSE;
     }
 
+    /** ch1, raw3, lv12: written without a regular expression, because it runs for every atom 20 times a second. */
     private static boolean isChannelLike(String name) {
-        return name.matches("(ch|raw|lv)\\d+");
+        int i = name.startsWith("ch") || name.startsWith("lv") ? 2 : name.startsWith("raw") ? 3 : -1;
+        if (i < 0 || i >= name.length()) return false;
+        for (int k = i; k < name.length(); k++) {
+            char c = name.charAt(k);
+            if (c < '0' || c > '9') return false;
+        }
+        return true;
     }
 
     private boolean textState(Rule.Atom a, String t) {

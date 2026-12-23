@@ -22,6 +22,11 @@ public final class PositionNote {
 
     /** The file: "key: value" lines, easy to read and to open in any text viewer. */
     public static String build(String reason, String wallText, String aircraft, LinkLoss.Fix f, boolean homeSet, double homeLat, double homeLon) {
+        return build(reason, wallText, aircraft, f, homeSet, homeLat, homeLon, -1);
+    }
+
+    /** @param nowMs the app clock now (the clock of Fix.atMs), to write how old the position is; negative leaves the line out. */
+    public static String build(String reason, String wallText, String aircraft, LinkLoss.Fix f, boolean homeSet, double homeLat, double homeLon, long nowMs) {
         StringBuilder sb = new StringBuilder();
         sb.append("# AX-HUD last known position. This file holds a GPS position.\n");
         put(sb, "reason", reason);
@@ -34,6 +39,7 @@ public final class PositionNote {
         put(sb, "lat", String.format(Locale.US, "%.6f", f.lat));
         put(sb, "lon", String.format(Locale.US, "%.6f", f.lon));
         put(sb, "coords", GeoMath.coords(f.lat, f.lon));
+        if (nowMs >= 0 && f.atMs >= 0) put(sb, "fix_age_s", Long.toString(Math.max(0, (nowMs - f.atMs) / 1000)));   // "saved" is when the file was written, this is how old the position was then
         if (!Double.isNaN(f.height)) put(sb, "height_m", n0(f.height));
         if (!Double.isNaN(f.gpsAlt)) put(sb, "gps_alt_m", n0(f.gpsAlt));
         if (!Double.isNaN(f.speedKmh)) put(sb, "speed_kmh", n0(f.speedKmh));

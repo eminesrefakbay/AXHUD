@@ -267,6 +267,7 @@ Recording now
 Replay
 Summary
 Delete this log? It cannot be brought back.
+Speech is not working: Android's text-to-speech did not start. Check Android Settings, Text-to-speech output. The warning bar still works.
 MENU
 Diagnostics
 Warning rules
@@ -308,6 +309,8 @@ SDK start failed ({0})
 Sound rules: {0} error(s). Open the rules editor.
 Pre-flight checks: {0} error(s). Open Settings, then the checks.
 Warning rules: {0} error(s). Open Settings, then the warning rules.
+No data from the radio
+Radio data is back
 The SDK is starting in the background...
 No data from the radio yet...
 Test channels are on - the radio is not being read\n
@@ -689,6 +692,7 @@ And / or allowed.  ! = urgent.  @10 = repeat every 10 s.  Settings: hysteresis =
 Check
 Sample
 OK: {0} rules
+OK: {0} rules. Not a known variable (the rule will never fire): {1}
 The file is empty.
 The file is too large to be a rules file.
 This does not look like a text file.
@@ -1205,3 +1209,4 @@ No value now
 Pick a channel or value
 Recording is not possible: {0}
 Recording stopped: storage almost full
+NO DATA FROM THE RADIO

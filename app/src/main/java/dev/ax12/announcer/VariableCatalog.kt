@@ -93,6 +93,13 @@ object VariableCatalog {
         return out
     }
 
+    /** Every name a rule can use, including the derived ones that are not in the picker list (such as cell). */
+    fun known(): Set<String> {
+        val out = HashSet<String>(fixed)
+        out.addAll(help.keys)
+        return out
+    }
+
     fun names(live: Collection<String>): List<String> {
         val out = ArrayList<String>(fixed)
         for (n in live.sorted()) if (!out.contains(n)) out.add(n)

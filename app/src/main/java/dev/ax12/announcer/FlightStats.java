@@ -39,6 +39,8 @@ public final class FlightStats {
     private double homeLat, homeLon;
     private boolean homeAltSet;
     private double homeAlt;
+    private int homeSats;                                   // satellites at the fix that home came from
+    private boolean resumed;                                // armed again in the air: the flight goes on, nothing was reset
 
     // ---- latest and extremes
     private double speedNow = Double.NaN, heightNow = Double.NaN, currentNow = Double.NaN, distNow = Double.NaN;
@@ -63,6 +65,8 @@ public final class FlightStats {
     public boolean armed() { return armed; }
     public boolean hasFlight() { return hasFlight; }
     public boolean hasHome() { return homeSet; }
+    /** True when the last arming was a re-arm in the air, so home, the track and the maximums were kept. */
+    public boolean resumed() { return resumed; }
     public long armedMs(long nowMs) { return !hasFlight ? 0 : (armed ? nowMs - armedAtMs : disarmedAtMs - armedAtMs); }
 
     public double speedNow() { return speedNow; }
@@ -128,9 +132,17 @@ public final class FlightStats {
                 pending = false;
                 armed = want;
                 if (armed) {
-                    reset();
-                    hasFlight = true;
-                    armedAtMs = nowMs;
+                    if (inTheAir(nowMs)) {
+                        // armed again a moment after a disarm, far from home or high up: a switch bump or a re-arm after a crash-flip.
+                        // Home, the track and the maximums are what the pilot needs; wiping them would lose the way back.
+                        resumed = true;
+                        armedAtMs += nowMs - disarmedAtMs;
+                    } else {
+                        resumed = false;
+                        reset();
+                        hasFlight = true;
+                        armedAtMs = nowMs;
+                    }
                 } else {
                     disarmedAtMs = nowMs;
                 }
@@ -148,10 +160,26 @@ public final class FlightStats {
             else if (course != null) heading = course;
         }
         boolean fix = lat != null && lon != null && (sats == null || sats >= 5) && !(lat == 0.0 && lon == 0.0);
+        int satsNow = sats == null ? 5 : (int) Math.round(sats);
+        // "still at the launch point" is judged from THIS reading against the current home, not from the last one: the first reading after
+        // take-off must not be taken as the new home
+        boolean onTheGround = false;
+        if (fix && homeSet) {
+            double dy = (lat - homeLat) * 111320.0;
+            double dx = MapTiles.lonDelta(lon - homeLon) * 111320.0 * Math.cos(Math.toRadians(homeLat));
+            onTheGround = Math.hypot(dx, dy) < HOME_REFINE_RADIUS_M && (alt == null || !homeAltSet || alt - homeAlt < HOME_REFINE_HEIGHT_M);
+        }
         if (fix && !homeSet) {
             homeSet = true;
             homeLat = lat;
             homeLon = lon;
+            homeSats = satsNow;
+        } else if (fix && homeSet && onTheGround && satsNow > homeSats) {
+            // still standing at the launch point and the GPS now has more satellites: the better fix is home (the first one can be metres off)
+            homeLat = lat;
+            homeLon = lon;
+            homeSats = satsNow;
+            if (alt != null) homeAlt = alt;
         }
         if (alt != null && !homeAltSet && (sats == null || sats >= 5)) {
             homeAltSet = true;
@@ -179,6 +207,15 @@ public final class FlightStats {
         totals.update(nowMs, spd == null ? Double.NaN : spd, vbat == null ? Double.NaN : vbat, cur == null ? Double.NaN : cur, capa == null ? Double.NaN : capa);
         if (lq != null) minLq = min(minLq, lq);
         if (vbat != null && vbat > 6.0) minCell = min(minCell, vbat / cells);
+    }
+
+    private static final double HOME_REFINE_RADIUS_M = 15.0, HOME_REFINE_HEIGHT_M = 3.0;
+    private static final long REARM_WINDOW_MS = 120_000L;
+
+    /** A disarm that ended less than two minutes ago with the aircraft away from home (over 30 m) or above 5 m. */
+    private boolean inTheAir(long nowMs) {
+        if (!hasFlight || !homeSet || nowMs - disarmedAtMs > REARM_WINDOW_MS) return false;
+        return (!Double.isNaN(distNow) && distNow > 30.0) || (!Double.isNaN(heightNow) && heightNow > 5.0);
     }
 
     private void addTrailPoint(double x, double y) {

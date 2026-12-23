@@ -30,6 +30,11 @@ class WarningBar(private val bar: TextView) {
     private val normalTextPx = bar.textSize
     private val normalTypeface = Fonts.text(500, bar.typeface)
 
+    private var feedLost = false
+
+    /** The radio feed has stopped (see MainActivity.checkFeed): a critical line that no rule can switch off. */
+    fun setFeedLost(on: Boolean) { feedLost = on; lastShown = ""; lastLevel = -1 }
+
     /** Draws the bar again in the current style (the theme was switched). */
     fun restyle() { lastLevel = -1 }
 
@@ -54,15 +59,21 @@ class WarningBar(private val bar: TextView) {
         val m = model
         val e = engine
         if (!enabled || m == null || e == null) {
-            bar.visibility = View.GONE
-            return
+            bar.visibility = if (enabled && feedLost) View.VISIBLE else View.GONE
+            if (!(enabled && feedLost)) return
         }
-        m.setNow(nowMs)
-        e.update(numbers, texts, nowMs)
-        val items = m.items(numbers, texts)
+        val items = if (m != null && e != null) {
+            m.setNow(nowMs)
+            e.update(numbers, texts, nowMs)
+            m.items(numbers, texts)
+        } else null
         val parts = ArrayList<String>()
         var worst = -1
-        for (it in items) {
+        if (feedLost) {
+            parts.add(I18n.t("NO DATA FROM THE RADIO"))
+            worst = 2
+        }
+        if (items != null) for (it in items) {
             parts.add(it.text)
             if (it.level.ordinal > worst) worst = it.level.ordinal
         }

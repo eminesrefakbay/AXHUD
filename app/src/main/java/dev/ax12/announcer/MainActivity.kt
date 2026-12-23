@@ -174,6 +174,8 @@ class MainActivity : Activity() {
         const val HOLD_OPENED_MS = 40_000L      // a file picker, the rules editor, the browser: a little longer, but never for ever
         const val SCREENSHOT_PERMISSION_REQUEST = 2
         const val TRACKER_PERMISSION_REQUEST = 3
+        const val FEED_STALE_MS = 2000L          // no radio sample for this long: the feed has stopped
+        const val MAX_PENDING_SAMPLES = 200      // about 10 s of samples; more means the UI thread stalled
     }
 
     private val sdkLinkHolder = lazy { if (AxSdkJni.loaded) AxSdkRadioLink(applicationContext) else null }
@@ -237,6 +239,10 @@ class MainActivity : Activity() {
 
         speaker = Speaker(this)
         speaker.setLanguage(Lang.locale(Lang.speechCode(this)))
+        speaker.onFailed = {
+            Diagnostics.event("speech", "the speech engine could not be started", "warn")
+            Toasts.make(this, tr("Speech is not working: Android's text-to-speech did not start. Check Android Settings, Text-to-speech output. The warning bar still works."), Toast.LENGTH_LONG).show()
+        }
         camera = CameraPreview(this, texture, findViewById<SurfaceView>(R.id.surface))
 
         buildTestPanel()
@@ -754,6 +760,9 @@ class MainActivity : Activity() {
         reloadChecks()
         reloadLogConfig()
         startSdk()
+        lastSampleAt = 0L                                // the watchdog starts again with the first sample
+        feedLost = false
+        warningBar.setFeedLost(false)
         trackerOn = Prefs.bool(this, "trkOn", false)
         startTracker()
         synchronized(pollLock) {
@@ -1062,7 +1071,10 @@ class MainActivity : Activity() {
                 if (pollEnabled && generation == pollGeneration) {
                     val frame = PollFrame(link, sample, waitingForSdk, useFake, SystemClock.elapsedRealtime())
                     latestPoll.set(frame)
-                    if (sample != null) pendingSamples.add(frame)
+                    if (sample != null) {
+                        pendingSamples.add(frame)
+                        while (pendingSamples.size > MAX_PENDING_SAMPLES) pendingSamples.poll()       // a long UI stall: keep the newest, never a backlog
+                    }
                     pollHandler.postDelayed(this, 50)
                 }
             }
@@ -1071,6 +1083,21 @@ class MainActivity : Activity() {
 
     /** 20 times a second: NO VIDEO panel, then the rules, statistics, logs and debug panels from the samples the radio thread queued. */
     private var mapCleanShown = false
+    private var lastSampleAt = 0L                          // when the last live sample of the radio was processed (0 = none since the screen came on)
+    private var feedLost = false
+
+    /**
+     * The radio feed has stopped: the SDK or its thread hung, so cards and rules would keep the last values and look alive. After
+     * FEED_STALE_MS without a sample the warning bar says so, and the pilot hears it once (and once more when the data is back).
+     */
+    private fun checkFeed(now: Long, liveFeed: Boolean) {
+        val lost = liveFeed && lastSampleAt != 0L && now - lastSampleAt > FEED_STALE_MS
+        if (lost == feedLost) return
+        feedLost = lost
+        warningBar.setFeedLost(lost)
+        if (replay == null) speaker.say(if (lost) I18n.tIn(Lang.speechCode(this), "No data from the radio") else I18n.tIn(Lang.speechCode(this), "Radio data is back"), lost)
+        Diagnostics.event("link", if (lost) "no sample from the radio for " + FEED_STALE_MS + " ms" else "radio samples are back", if (lost) "warn" else "info")
+    }
     private fun mapClean(): Boolean = mapPageOn && (replay == null || replayOnMap)       // a replay on the map page is as clean as the live one
 
     private val tick = object : Runnable {
@@ -1110,6 +1137,7 @@ class MainActivity : Activity() {
                 val link = frame.link
                 val scaler = if (frame.useFake || frame.waitingForSdk) fakeScaler else sdkScaler
                 lastProcessedPoll = frame
+                if (!frame.useFake && !frame.waitingForSdk) lastSampleAt = sampleNow
                 liveSampleUpdated = true
                 if (scaler.observe(sample.raw)) {                    // the radio's unit became clear: start again
                     engine?.reset()
@@ -1150,6 +1178,7 @@ class MainActivity : Activity() {
                     status.text = sb.toString().trim() + "\n" + link.name + ": " + sample.info + "\n" + camera.statusLine() + "\n" + camera.videoStats()
                 }
             }
+            checkFeed(now, replay == null && !testVisible && !waitingForSdk && sdkRunning)
             if (liveSampleUpdated && replay == null) {
                 if (sticksEnabled) sticksView.update(latestNumbers)
                 dashboard.updateFast(latestNumbers, latestTexts)

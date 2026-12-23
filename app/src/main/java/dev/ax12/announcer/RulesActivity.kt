@@ -58,7 +58,13 @@ class RulesActivity : Activity() {
         val result = RuleParser.parse(edit.text.toString())
         return if (result.errors.isEmpty()) {
             info.setTextColor(CardStyle.TITLE)
-            info.text = tr("OK: {0} rules", result.rules.size)
+            val unknown = RuleParser.unknownNames(result, VariableCatalog.known())
+            if (unknown.isEmpty()) {
+                info.text = tr("OK: {0} rules", result.rules.size)
+            } else {
+                info.setTextColor(0xFFFFD54F.toInt())
+                info.text = tr("OK: {0} rules. Not a known variable (the rule will never fire): {1}", result.rules.size, unknown.joinToString(", "))
+            }
             true
         } else {
             info.setTextColor(0xFFFF8A80.toInt())

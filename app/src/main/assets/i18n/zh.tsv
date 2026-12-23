@@ -1205,3 +1205,8 @@ Forest	森林绿
 Plum	梅紫
 Pick a background color	选择背景色
 The background of boxes, buttons and tiles: five presets (slate is the original), or any dark color from the picker. The video still shows through as before. Not used by the sunlight theme or the night mode.	方框、按钮和图块的背景：五种预设（石板灰为原始色），或取色器中的任意深色。视频仍像以前一样透出。阳光主题和夜间模式不使用它。
+NO DATA FROM THE RADIO	没有来自遥控器的数据
+No data from the radio	没有来自遥控器的数据
+Radio data is back	遥控器数据已恢复
+OK: {0} rules. Not a known variable (the rule will never fire): {1}	正常: {0} 条规则。不是已知变量（该规则永远不会触发）: {1}
+Speech is not working: Android's text-to-speech did not start. Check Android Settings, Text-to-speech output. The warning bar still works.	语音不可用：Android 文字转语音未能启动。请检查 Android 设置中的文字转语音输出。警告栏仍然有效。

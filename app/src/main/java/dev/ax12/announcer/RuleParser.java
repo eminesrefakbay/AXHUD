@@ -182,4 +182,18 @@ public final class RuleParser {
             res.errors.add(I18n.t("Line {0}: bad value for {1} ({2})", lineNo, name, value));
         }
     }
+
+    /**
+     * Names used in the rules that are in neither list: a typo such as "cel" never fires and gives no error. Text variables (fm) are in the
+     * known list too. The names come back in the order they first appear, without repeats.
+     */
+    public static java.util.List<String> unknownNames(Result r, java.util.Collection<String> known) {
+        java.util.LinkedHashSet<String> out = new java.util.LinkedHashSet<String>();
+        for (Rule rule : r.rules) {
+            for (java.util.List<Rule.Atom> g : rule.orGroups) {
+                for (Rule.Atom a : g) if (!known.contains(a.name)) out.add(a.name);
+            }
+        }
+        return new java.util.ArrayList<String>(out);
+    }
 }
