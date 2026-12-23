@@ -143,27 +143,17 @@ object CardStyle {
         sleekPaint.shader = null
     }
 
-    /** The edge of a sleek panel: a fine line, a light line along the top (where the light falls) and a dark one along the bottom. */
+    /** The edge of a sleek panel: one fine line, lit along the top (where the light falls) and fading to a darker line at the bottom. No second line inside it. */
     private fun drawSleekEdge(canvas: Canvas, rect: RectF, edge: Paint, density: Float) {
         val body = sleekArea(rect, density)
         val r = ShapeGeometry.sleekRadius(body.width(), body.height(), density)
+        val color = edge.color
+        edge.shader = LinearGradient(0f, body.top, 0f, body.bottom, ShapeGeometry.mix(color, 0xFFFFFFFF.toInt(), 0.45f), ShapeGeometry.mix(color, 0xFF000000.toInt(), 0.35f), Shader.TileMode.CLAMP)
         val a = edge.alpha
-        edge.alpha = (a * 0.7f).toInt()
+        edge.alpha = (a * 0.8f).toInt()
         canvas.drawRoundRect(body, r, r, edge)
         edge.alpha = a
-        val w = maxOf(1f, density * 0.8f)
-        sleekPaint.shader = null
-        sleekPaint.style = Paint.Style.STROKE
-        sleekPaint.strokeWidth = w
-        sleekPaint.strokeCap = Paint.Cap.ROUND
-        val inset = r * 0.7f
-        if (body.width() > inset * 2f) {
-            sleekPaint.color = 0x5AFFFFFF
-            canvas.drawLine(body.left + inset, body.top + edge.strokeWidth + w, body.right - inset, body.top + edge.strokeWidth + w, sleekPaint)
-            sleekPaint.color = 0x50000000
-            canvas.drawLine(body.left + inset, body.bottom - edge.strokeWidth - w, body.right - inset, body.bottom - edge.strokeWidth - w, sleekPaint)
-        }
-        sleekPaint.style = Paint.Style.FILL
+        edge.shader = null
     }
 
     /** What is drawn after this is cut to the shape (a bar that runs along an edge, the sky and ground of the horizon). */
