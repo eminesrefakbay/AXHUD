@@ -1,7 +1,0 @@
-# SHA-256 of the SDK files the build copies into the APK, from the SDK commit pinned as SDK_COMMIT in .github/workflows/build.yml.
-# When SDK_COMMIT changes, check the new files, then update this list (cd sdk-src/lib/arm64-v8a && sha256sum <the five files>).
-77c40b678587f8aff08337e1b555aa6cc04148e3df8cf6feeb1df98194a428af  librmAxSdk1.20261207.so
-94307dd63303fef0e0c129b44c90e229b5cae86418e15472ee6115ce30e8c9b7  libQt6Core_arm64-v8a.so
-049edd9ba87884f774cab9e8b4dae00125b24aa43f74982d729b608ef97482b2  libQt6Network_arm64-v8a.so
-4b42926e785465dafed989074bf95ea21f35e23a1bfbf5bbcf3e00ce02e371bf  libQt6SerialPort_arm64-v8a.so
-ee2641549e073c07b83f84dafda8004b2c812ddbf53917769e19d95b540bcdf8  libQt6Concurrent_arm64-v8a.so
