@@ -89,7 +89,7 @@ public class SunlightTests {
         String act = read("MainActivity.kt");
         check(act.contains("Sunlight.on = Prefs.bool(this, \"sunlight\", false)") && act.indexOf("Sunlight.on = Prefs.bool") < act.indexOf("mainMenu = MainMenu("), "the theme is read before any screen is built");
         int sl = act.indexOf("private fun setSunlight(on: Boolean)");
-        String setter = sl > 0 ? act.substring(sl, sl + 500) : "";
+        String setter = sl > 0 ? act.substring(sl, sl + 900) : "";
         check(setter.contains("Prefs.setBool(this, \"sunlight\", on)") && setter.contains("dashboard.applyTheme()") && setter.contains("warningBar.restyle()") && setter.contains("settingsPanel.skin()"), "switching keeps the choice and restyles the dashboard, the warning bar and the open settings");
         check(act.contains("{ Sunlight.on },\n            { toggleSunlight() },") && act.contains("override fun setSunlightOn(on: Boolean) = this@MainActivity.setSunlight(on)"), "the MENU tile and the setting use the same switch");
         for (String f : new String[]{"SettingsPanel.kt", "RulesPanel.kt", "AboutPanel.kt", "LogViewerPanel.kt", "InfoPanel.kt", "WelcomeGuide.kt"}) {

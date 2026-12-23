@@ -407,6 +407,11 @@ No events yet.
 What did you do, and what happened? Positions and addresses are removed from the note automatically.
 Describe the problem (optional)
 OK
+Hue
+Saturation
+Brightness
+Pick a color
+Use this color
 An https address with {z}, {x} and {y} in it, for example {0}. A key in the address is saved in the settings backup. Check the terms of the tile server you use.
 Tile address
 Credit to show on the map
@@ -767,6 +772,11 @@ No settings found in this file.
 . {0} lines were ignored (unknown or invalid)
 . {0} rule lines have problems and will not work
 Search settings
+Sky blue
+Green
+Amber
+Violet
+Coral
 Size
 Position
 Opacity
@@ -788,7 +798,10 @@ The screen and the voice can use different languages. Your rules keep their own 
 Display
 Sunlight theme
 Shape
-The shape of cards, tiles and rows: two cut corners (the default), four cut corners, corner brackets, soft corners or plain rectangles. Warnings keep a solid fill.
+The accent color of titles, captions, switches and selected rows: five presets, or any color from the picker (the last square). The screen is built again with it.
+Night mode (dim red)
+Everything in dim red, and the video too, so the screen does not spoil your eyes' adaptation to the dark. Warnings are told apart by brightness: good is dim, warning is stronger, bad is brightest. It replaces the sunlight theme while it is on.
+The shape of cards, tiles and rows: sleek with lit edges (the default), two cut corners, four cut corners, corner brackets, soft corners or plain rectangles. Warnings keep a solid fill.
 Dark text on light backgrounds for the menu, the settings, the other screens and the dashboard, and stronger warnings. In direct sun this reads better than light on dark. The MENU has a Sunlight tile as a quick switch.
 Always show the MENU button
 Off: the button hides and appears when you touch the screen.

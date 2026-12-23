@@ -74,10 +74,10 @@ class LayoutEditor(private val activity: Activity, private val host: Host) : Fra
         isClickable = true
         elevation = 20f * density
         scrim.color = 0x55000000
-        frame.color = 0xFF4FC3F7.toInt()
+        frame.color = CardStyle.ACCENT
         frame.style = Paint.Style.STROKE
         frame.strokeWidth = 2f * density
-        chip.color = 0xFF4FC3F7.toInt()
+        chip.color = CardStyle.ACCENT
         chipText.color = 0xFF10202A.toInt()
         chipText.textSize = 12f * density
         chipText.isFakeBoldText = true

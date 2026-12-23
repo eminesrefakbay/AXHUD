@@ -7,7 +7,7 @@ package dev.ax12.announcer
 
 /** The shape style in use (see [ShapeGeometry]); read when the app starts and set when the choice in Settings changes. */
 object Shapes {
-    @JvmField var style: Int = ShapeGeometry.CHAMFER2
+    @JvmField var style: Int = ShapeGeometry.DEFAULT
 
     /** The names for the setting, in the order of the styles. */
     fun label(i: Int): String = when (ShapeGeometry.clampStyle(i)) {

@@ -451,7 +451,7 @@ class RulesPanel(
                 view.addView(lineB)
 
                 nowText.textSize = 12f
-                nowText.setTextColor(Sunlight.c(0xFF9CDCFE.toInt()))
+                nowText.setTextColor(Sunlight.c(CardStyle.TITLE))
                 view.addView(nowText)
 
                 updateKeyboard()
@@ -661,7 +661,7 @@ class RulesPanel(
             tools.addView(detect)
             detectInfo = TextView(activity)
             detectInfo.textSize = 12f
-            detectInfo.setTextColor(Sunlight.c(0xFF9CDCFE.toInt()))
+            detectInfo.setTextColor(Sunlight.c(CardStyle.TITLE))
             tools.addView(detectInfo)
             body.addView(tools)
 

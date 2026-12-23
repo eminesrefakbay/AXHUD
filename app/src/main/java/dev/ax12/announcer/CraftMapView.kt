@@ -49,7 +49,22 @@ class CraftMapView(context: Context) : View(context) {
     private var otherLat = Double.NaN
     private var otherLon = Double.NaN
     private var zoom = -1
-    private val tileSize = 256f * 1.5f
+    private val baseTile = 256f * 1.5f
+    private var pinch = 1f                       // between 0.75 and 1.5 while two fingers zoom: the tiles are drawn that much bigger
+    private var viewLat = Double.NaN             // the middle of what is shown: the craft until the map is moved
+    private var viewLon = Double.NaN
+    private var follow = true
+    private val tileSize: Float get() = baseTile * pinch
+    private var lastX = 0f
+    private var lastY = 0f
+    private var dragging = false
+    private val buttons = Array(3) { RectF() }   // zoom in, zoom out, back to the craft
+    private val scaler = android.view.ScaleGestureDetector(context, object : android.view.ScaleGestureDetector.SimpleOnScaleGestureListener() {
+        override fun onScale(d: android.view.ScaleGestureDetector): Boolean {
+            zoomBy(d.scaleFactor)
+            return true
+        }
+    })
 
     init {
         ground.color = 0xFF1B2620.toInt()
@@ -66,12 +81,86 @@ class CraftMapView(context: Context) : View(context) {
         val moved = craftLat.isNaN() != lat.isNaN() || (!craftLat.isNaN() && (Math.abs(craftLat - lat) > 2e-6 || Math.abs(craftLon - lon) > 2e-6))
         val secondMoved = secondLat.isNaN() != otherLat.isNaN() || (!secondLat.isNaN() && (Math.abs(secondLat - otherLat) > 2e-6 || Math.abs(secondLon - otherLon) > 2e-6))
         if (!moved && !secondMoved) return
+        val first = lat.isNaN()
         lat = craftLat
         lon = craftLon
         otherLat = secondLat
         otherLon = secondLon
+        if (first || craftLat.isNaN()) zoom = -1                 // the zoom is chosen once; a moving craft does not reset what the person set
+        if (follow || viewLat.isNaN()) { viewLat = craftLat; viewLon = craftLon }
+        invalidate()
+    }
+
+    /** Zoom by a factor around the middle: whole steps change the tile zoom, what is left is drawn by stretching the tiles. */
+    private fun zoomBy(f: Float) {
+        if (zoom < 0) return
+        pinch *= f
+        val top = MapTiles.maxZoomOf(MapTiles.SATELLITE)
+        while (pinch >= 1.5f && zoom < top) { zoom++; pinch /= 2f }
+        while (pinch < 0.75f && zoom > MapTiles.MIN_ZOOM) { zoom--; pinch *= 2f }
+        pinch = pinch.coerceIn(0.75f, 1.5f)
+        invalidate()
+    }
+
+    private fun step(up: Boolean) {
+        if (zoom < 0) return
+        val top = MapTiles.maxZoomOf(MapTiles.SATELLITE)
+        if (up && zoom < top) zoom++ else if (!up && zoom > MapTiles.MIN_ZOOM) zoom--
+        pinch = 1f
+        invalidate()
+    }
+
+    private fun home() {
+        follow = true
+        viewLat = lat
+        viewLon = lon
+        pinch = 1f
         zoom = -1
         invalidate()
+    }
+
+    private fun layoutButtons() {
+        val size = 40f * density
+        val gap = 8f * density
+        var y = gap
+        for (b in buttons) { b.set(width - gap - size, y, width - gap, y + size); y += size + gap }
+    }
+
+    override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
+        if (lat.isNaN()) return false
+        parent?.requestDisallowInterceptTouchEvent(true)          // the page scrolls, the map must not let it
+        scaler.onTouchEvent(e)
+        when (e.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> {
+                lastX = e.x; lastY = e.y
+                dragging = true
+                layoutButtons()
+                for (i in buttons.indices) if (buttons[i].contains(e.x, e.y)) {
+                    dragging = false
+                    when (i) { 0 -> step(true); 1 -> step(false); else -> home() }
+                    return true
+                }
+            }
+            android.view.MotionEvent.ACTION_MOVE -> if (dragging && e.pointerCount == 1 && !scaler.isInProgress && zoom >= 0) {
+                val dx = e.x - lastX
+                val dy = e.y - lastY
+                lastX = e.x; lastY = e.y
+                val fx = MapTiles.lonToX(viewLon, zoom) - dx / tileSize
+                val fy = MapTiles.latToY(viewLat, zoom) - dy / tileSize
+                viewLon = MapTiles.xToLon(fx, zoom)
+                viewLat = MapTiles.yToLat(fy.coerceIn(0.0, (1 shl zoom).toDouble()), zoom).coerceIn(-85.0, 85.0)
+                follow = false
+                invalidate()
+            }
+            android.view.MotionEvent.ACTION_POINTER_DOWN -> dragging = false
+            android.view.MotionEvent.ACTION_POINTER_UP -> {
+                val i = if (e.actionIndex == 0) 1 else 0
+                lastX = e.getX(i); lastY = e.getY(i)
+                dragging = e.pointerCount > 2
+            }
+            android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> dragging = false
+        }
+        return true
     }
 
     fun close() {
@@ -156,8 +245,9 @@ class CraftMapView(context: Context) : View(context) {
             return
         }
         val z = zoom
-        val fx = MapTiles.lonToX(lon, z)
-        val fy = MapTiles.latToY(lat, z)
+        if (viewLat.isNaN()) { viewLat = lat; viewLon = lon }
+        val fx = MapTiles.lonToX(viewLon, z)
+        val fy = MapTiles.latToY(viewLat, z)
         val x0 = Math.floor(fx - (w / 2f) / tileSize).toInt()
         val x1 = Math.floor(fx + (w / 2f) / tileSize).toInt()
         val y0 = Math.floor(fy - (h / 2f) / tileSize).toInt()
@@ -176,9 +266,12 @@ class CraftMapView(context: Context) : View(context) {
             val oy = (h / 2f + (MapTiles.latToY(otherLat, z) - fy) * tileSize).toFloat()
             if (ox > 0 && ox < w && oy > 0 && oy < h) marker(c, ox, oy, 0xFFFFB300.toInt(), 7f)
         }
-        marker(c, w / 2f, h / 2f, 0xFFFF4D4D.toInt(), 11f)
+        val cx = (w / 2f + (MapTiles.lonToX(lon, z) - fx) * tileSize).toFloat()
+        val cy = (h / 2f + (MapTiles.latToY(lat, z) - fy) * tileSize).toFloat()
+        if (cx > 0 && cx < w && cy > 0 && cy < h) marker(c, cx, cy, 0xFFFF4D4D.toInt(), 11f)
+        drawButtons(c)
         // the scale: how many metres a bar of 80 dp is
-        val perPx = MapTiles.tileMeters(lat, z) / tileSize
+        val perPx = MapTiles.tileMeters(viewLat, z) / tileSize
         val metres = perPx * 80f * density
         val nice = niceMetres(metres)
         val barPx = (nice / perPx).toFloat()
@@ -193,6 +286,29 @@ class CraftMapView(context: Context) : View(context) {
         val tw = text.measureText(credit) + 16f * density
         c.drawRect(w / 2 - tw / 2, h - 20f * density, w / 2 + tw / 2, h, shade)
         c.drawText(credit, w / 2, h - 6f * density, text)
+    }
+
+    /** Zoom in, zoom out and back to the craft: three square buttons on the right. */
+    private fun drawButtons(c: Canvas) {
+        layoutButtons()
+        for (i in buttons.indices) {
+            val b = buttons[i]
+            c.drawRect(b, shade)
+            stroke.strokeWidth = 2.5f * density
+            val mx = b.centerX()
+            val my = b.centerY()
+            val a = 9f * density
+            when (i) {
+                0 -> { c.drawLine(mx - a, my, mx + a, my, stroke); c.drawLine(mx, my - a, mx, my + a, stroke) }
+                1 -> c.drawLine(mx - a, my, mx + a, my, stroke)
+                else -> {
+                    stroke.strokeWidth = 2f * density
+                    c.drawCircle(mx, my, a * 0.7f, stroke)
+                    c.drawLine(mx - a * 1.2f, my, mx - a * 0.4f, my, stroke); c.drawLine(mx + a * 0.4f, my, mx + a * 1.2f, my, stroke)
+                    c.drawLine(mx, my - a * 1.2f, mx, my - a * 0.4f, stroke); c.drawLine(mx, my + a * 0.4f, mx, my + a * 1.2f, stroke)
+                }
+            }
+        }
     }
 
     private fun niceMetres(m: Double): Double {

@@ -83,29 +83,70 @@ double msSince(std::chrono::steady_clock::time_point t0) {
     return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
 }
 
-// The serial devices (/dev/tty...) this process has open, by file descriptor: after shutdown() there should be none. If the SDK leaves one open,
-// another app cannot use the port until this process ends.
-std::string openSerialDevices() {
+// What this process still holds after shutdown(), for the bug report: the devices it has open (/dev/..., apart from the ones every Android
+// process has), any serial lock files (LCK..*) in the places the Qt serial library keeps them, and the number of threads. If the SDK leaves
+// the serial device open, another app cannot use the radio link until this process ends.
+bool commonDevice(const char* p) {
+    static const char* const prefixes[] = {"/dev/null", "/dev/zero", "/dev/random", "/dev/urandom", "/dev/binder", "/dev/hwbinder", "/dev/vndbinder",
+                                           "/dev/ashmem", "/dev/__properties__", "/dev/ion", "/dev/dma_heap", "/dev/kgsl", "/dev/mali", "/dev/dri",
+                                           "/dev/event", "/dev/input", "/dev/pmsg", "/dev/socket", "/dev/log"};
+    for (const char* x : prefixes) if (std::strncmp(p, x, std::strlen(x)) == 0) return true;
+    return false;
+}
+
+std::string lockFilesIn(const std::string& dir) {
     std::string out;
-    DIR* d = opendir("/proc/self/fd");
-    if (d == nullptr) return "unknown";
+    DIR* d = opendir(dir.c_str());
+    if (d == nullptr) return out;
     while (const dirent* e = readdir(d)) {
-        if (e->d_name[0] == '.') continue;
-        char link[256];
-        const std::string path = std::string("/proc/self/fd/") + e->d_name;
-        const ssize_t n = readlink(path.c_str(), link, sizeof(link) - 1);
-        if (n <= 0) continue;
-        link[n] = 0;
-        if (std::strncmp(link, "/dev/tty", 8) == 0) {
-            if (!out.empty()) out += ", ";
-            out += link;
-            out += " (fd ";
-            out += e->d_name;
-            out += ")";
-        }
+        if (std::strncmp(e->d_name, "LCK", 3) != 0) continue;
+        if (!out.empty()) out += ", ";
+        out += dir + "/" + e->d_name;
     }
     closedir(d);
-    return out.empty() ? "none" : out;
+    return out;
+}
+
+std::string stillHeld() {
+    std::string devices, other;
+    int fds = 0;
+    DIR* d = opendir("/proc/self/fd");
+    if (d != nullptr) {
+        while (const dirent* e = readdir(d)) {
+            if (e->d_name[0] == '.') continue;
+            ++fds;
+            char link[256];
+            const std::string path = std::string("/proc/self/fd/") + e->d_name;
+            const ssize_t n = readlink(path.c_str(), link, sizeof(link) - 1);
+            if (n <= 0) continue;
+            link[n] = 0;
+            if (std::strncmp(link, "/dev/", 5) == 0 && !commonDevice(link)) {
+                if (!devices.empty()) devices += ", ";
+                devices += link;
+                devices += " (fd ";
+                devices += e->d_name;
+                devices += ")";
+            } else if (std::strstr(link, "LCK") != nullptr || std::strstr(link, ".lock") != nullptr) {
+                if (!other.empty()) other += ", ";
+                other += link;
+            }
+        }
+        closedir(d);
+    }
+    int threads = 0;
+    if (DIR* t = opendir("/proc/self/task")) {
+        while (const dirent* e = readdir(t)) if (e->d_name[0] != '.') ++threads;
+        closedir(t);
+    }
+    std::string locks;
+    const char* tmp = std::getenv("TMPDIR");
+    for (const std::string& dir : {std::string(tmp != nullptr ? tmp : ""), std::string("/tmp"), std::string("/var/lock"), std::string("/data/local/tmp")}) {
+        if (dir.empty()) continue;
+        const std::string l = lockFilesIn(dir);
+        if (!l.empty()) locks += (locks.empty() ? "" : ", ") + l;
+    }
+    return "devices open afterwards: " + (devices.empty() ? std::string("none") : devices) + "; lock files: " + (locks.empty() ? std::string("none") : locks)
+        + (other.empty() ? std::string() : "; lock files open: " + other) + "; threads: " + std::to_string(threads) + ", open files: " + std::to_string(fds);
 }
 
 void logLine(double ms, const char* what) {
@@ -431,7 +472,7 @@ void stop() {
     rmaxSdk::shutdown();
     const double totalMs = msSince(t0);
     const std::string report = "link stopped: worker joined after " + std::to_string(static_cast<int>(joinMs)) + " ms, SDK shutdown took "
-        + std::to_string(static_cast<int>(totalMs - joinMs)) + " ms, serial devices still open afterwards: " + openSerialDevices();
+        + std::to_string(static_cast<int>(totalMs - joinMs)) + " ms, " + stillHeld();
     std::lock_guard<std::mutex> lock(s.m);
     s.stopReport = report;
     s.snap.v[kSnapState] = 0;

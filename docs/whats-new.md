@@ -4,7 +4,7 @@
 
 ## What's new
 
-**1.17.7 (22 December 2026): Find craft, a full-screen menu, replay on the map page, and no freezes without video**
+**1.17.7 (22 December 2026): colour themes with a picker and a dim-red night mode, a Find craft map you can drag and zoom, a three-dash MENU button, Sleek as the default look; Find craft, a full-screen menu, replay on the map page, and no freezes without video**
 
 * **Sleek look.** *Settings > Display > Shape > Sleek, lit edges* gives every card, tile, row and button rounded corners, a lit top edge and a soft lift: a quiet 3D look. The default look is unchanged.
 * **Find craft.** A new MENU tile shows the position to look at (copy it, or open it in a maps app) on a map of the satellite tiles you have saved, and a hot-or-cold bar of the radio signal, with an optional beep. The MENU is now full screen and see-through: twelve tiles in four columns and three rows, with a new *Warning rules* tile. See [Find craft](screens-and-pages.md#find-craft-where-it-was-and-hot-or-cold).

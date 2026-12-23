@@ -16,7 +16,7 @@
 
 ## Menu and settings
 
-The MENU button opens an in-screen panel (not a popup window: a popup takes the keyboard focus and Android then
+The MENU button (three dashes, one above the other) opens an in-screen panel (not a popup window: a popup takes the keyboard focus and Android then
 shows its navigation buttons). Dialogs are shown full-screen safe in the same way. The MENU button hides itself and comes back for a few seconds whenever you touch the screen (Settings can keep it
 always visible), and it hides while a panel is open so it never covers a panel's own buttons. The menu holds only the daily items: **Sound rules**, **Mute speech** and **Settings**.
 **Settings** holds the rest: the MENU button option, video (camera, rotate, fit or fill), speech (on/off, test),
@@ -90,7 +90,7 @@ move the setup to another radio.
 ## Looks: shapes, fonts, see-through panels, icons
 
 * **Shapes.** Cards, tiles, rows, buttons and the warning bar take the shape style chosen in *Settings > Display > Shape* (see "Shapes"):
-  two cut corners by default, or four cut corners, corner brackets, soft corners, the sleek look or plain rectangles. The stick boxes, the switches (a
+  the sleek look by default, or two cut corners, four cut corners, corner brackets, soft corners or plain rectangles. The stick boxes, the switches (a
   square thumb in a square track), the layout editor's frames and the big text pages stay plain rectangles. The radar is a square card;
   only its range rings stay round.
 * **Settings rows: label and value.** A setting that cycles through values is one row: the label on the left, the value on the right
@@ -159,12 +159,12 @@ fonts that have Turkish and German letters, so a number such as `126.4` takes li
 
 *Settings > Display > Shape* (tap to cycle) chooses the shape of cards, tiles and rows; it is kept and is part of the settings backup.
 
-* **Chamfer, two corners (the default):** the top-left and bottom-right corners are cut at 45 degrees, as on aviation and sci-fi displays; it
+* **Chamfer, two corners (the old default):** the top-left and bottom-right corners are cut at 45 degrees, as on aviation and sci-fi displays; it
   suits the narrow Teko numbers and costs the text no room.
 * **Chamfer, four corners:** all four corners cut a little.
 * **Corner brackets:** a quiet fill, a faint edge and bright accent brackets at the corners.
 * **Soft corners:** rounded.
-* **Sleek, lit edges:** rounded corners (about a fifth of the short side, 6 to 12 dp), a fine edge with a light line along the top and a dark one along the bottom, a body that is a little lighter at the top and darker at the bottom, and a soft shadow under it: a quiet 3D look. The shadow is a strip of 1.5 dp inside the panel, so nothing is cut off at its edge. It is drawn the same way on every card, tile, row and button, and it is the last in the cycle, so a choice stored by an earlier version keeps its number.
+* **Sleek, lit edges (the default):** rounded corners (about a fifth of the short side, 6 to 12 dp), one fine edge that is lit along the top and fades darker toward the bottom, a body that is a little lighter at the top and darker at the bottom, and a soft shadow under it: a quiet 3D look. The shadow is a strip of 1.5 dp inside the panel, so nothing is cut off at its edge. It is drawn the same way on every card, tile, row and button, and it is the last in the cycle, so a choice stored by an earlier version keeps its number. A new install starts with it; a shape you chose yourself stays.
 * **Plain rectangles:** sharp, as before.
 
 It applies to the MENU tiles and box, the settings rows and headers, the cards of the dashboard and of the video (statistics, radar, charts,
@@ -172,6 +172,12 @@ checklist, compass, horizon, value cards), the banners and the warning bar. **Wa
 cut at two corners instead, because brackets would leave them nearly empty. The stick boxes stay plain rectangles (they are measuring
 displays), and so do the switches and the big text pages. The corner geometry is plain Java with tests; the style is read each time a view
 draws, so a change shows at once.
+
+## Colour theme and night mode
+
+*Settings > Display* has a row of six squares: five preset accent colours (sky blue, the original; green; amber; violet; coral) and a sixth square, **+**, that opens a colour picker with hue, saturation and brightness. The accent colour is the colour of titles, tile captions, switches, selected rows and the edge of the cards. The choice is kept and is part of the settings backup, and the screen is built again with it (as for a new language). Data colours (the lines of the charts, the manoeuvre colours of the replay and the 3D view) keep their own colours so they can still be told apart. With the sunlight theme on, a chosen accent is shown as a darker tone of the same hue.
+
+**Night mode (dim red)** turns every colour of the panels, the menu and the cards into a dim red of the same lightness, so the screen does not spoil the eyes' adaptation to the dark. The video is turned into a dim red picture as well (a colour matrix on the video layer, which costs no extra copy; it does not apply to the SurfaceView of the video latency lab). Warnings are told apart by brightness, as there is only one colour: good is dim, warning is stronger and bad is the brightest. The night mode and the sunlight theme exclude each other: turning one on turns the other off. A few drawn parts (such as the sky of the horizon) may keep a colour; tell me where in the issue tracker.
 
 ## Chinese
 

@@ -57,7 +57,7 @@ class RulesActivity : Activity() {
     private fun check(): Boolean {
         val result = RuleParser.parse(edit.text.toString())
         return if (result.errors.isEmpty()) {
-            info.setTextColor(0xFF9CDCFE.toInt())
+            info.setTextColor(CardStyle.TITLE)
             info.text = tr("OK: {0} rules", result.rules.size)
             true
         } else {

@@ -539,7 +539,7 @@ The screen and the voice can use different languages. Your rules keep their own 
 Display	Anzeige
 Sunlight theme	Sonnenlicht-Design
 Shape	Form
-The shape of cards, tiles and rows: two cut corners (the default), four cut corners, corner brackets, soft corners or plain rectangles. Warnings keep a solid fill.	Die Form von Karten, Kacheln und Zeilen: zwei abgeschrägte Ecken (Standard), vier abgeschrägte Ecken, Eckklammern, weiche Ecken oder schlichte Rechtecke. Warnungen behalten eine volle Füllung.
+The shape of cards, tiles and rows: sleek with lit edges (the default), two cut corners, four cut corners, corner brackets, soft corners or plain rectangles. Warnings keep a solid fill.	Die Form von Karten, Kacheln und Zeilen: schlank mit beleuchteten Kanten (Standard), zwei abgeschrägte Ecken, vier abgeschrägte Ecken, Eckklammern, weiche Ecken oder schlichte Rechtecke. Warnungen behalten eine volle Füllung.
 Dark text on light backgrounds for the menu, the settings, the other screens and the dashboard, and stronger warnings. In direct sun this reads better than light on dark. The MENU has a Sunlight tile as a quick switch.	Dunkle Schrift auf hellem Grund für das Menü, die Einstellungen, die anderen Bildschirme und das Dashboard, dazu kräftigere Warnungen. In direkter Sonne ist das besser lesbar als helle Schrift auf dunklem Grund. Das MENÜ hat eine Kachel Sonnenlicht als Schnellschalter.
 Always show the MENU button	MENÜ-Taste immer anzeigen
 Off: the button hides and appears when you touch the screen.	Aus: Die Taste verschwindet und erscheint bei Berührung des Bildschirms.
@@ -1183,3 +1183,16 @@ No position is known yet.	Noch keine Position bekannt.
 No position yet	Noch keine Position
 No saved satellite map for this place. Choose Satellite and use Download area on the map page before you fly.	Für diesen Ort ist keine Satellitenkarte gespeichert. Wähle vor dem Flug auf der Kartenseite Satellit und nutze Bereich laden.
 Sleek, lit edges	Schlank, beleuchtete Kanten
+Hue	Farbton
+Saturation	Sättigung
+Brightness	Helligkeit
+Pick a color	Farbe wählen
+Use this color	Diese Farbe verwenden
+Sky blue	Himmelblau
+Green	Grün
+Amber	Bernstein
+Violet	Violett
+Coral	Koralle
+The accent color of titles, captions, switches and selected rows: five presets, or any color from the picker (the last square). The screen is built again with it.	Die Akzentfarbe von Titeln, Beschriftungen, Schaltern und gewählten Zeilen: fünf Vorgaben oder jede Farbe aus der Farbwahl (das letzte Quadrat). Der Bildschirm wird damit neu aufgebaut.
+Night mode (dim red)	Nachtmodus (gedimmtes Rot)
+Everything in dim red, and the video too, so the screen does not spoil your eyes' adaptation to the dark. Warnings are told apart by brightness: good is dim, warning is stronger, bad is brightest. It replaces the sunlight theme while it is on.	Alles in gedimmtem Rot, auch das Video, damit der Bildschirm die Dunkelanpassung der Augen nicht stört. Warnungen unterscheiden sich in der Helligkeit: gut ist gedimmt, Warnung stärker, schlecht am hellsten. Solange er an ist, ersetzt er das Sonnenlicht-Design.

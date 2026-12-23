@@ -211,13 +211,19 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         pollThread = HandlerThread("radio-poll").also { it.start() }
         pollHandler = Handler(pollThread.looper)
+        Theme.load(Prefs.int(this, "themePreset", 0), Prefs.int(this, "themeCustom", 0x4FC3F7), Prefs.bool(this, "nightMode", false))
         Sunlight.on = Prefs.bool(this, "sunlight", false)
-        Shapes.style = ShapeGeometry.clampStyle(Prefs.int(this, "shape", 0))
+        Shapes.style = ShapeGeometry.clampStyle(Prefs.int(this, "shape", ShapeGeometry.DEFAULT))
         StartupState.mark(StartupTimeline.SCREEN_CREATED)
         Icons.load(this)
         setContentView(R.layout.activity_main)
 
         texture = findViewById(R.id.texture)
+        if (Theme.night) {                           // the night mode: the video too is dim and red (a layer of the texture, so it costs no extra copy)
+            val nightPaint = android.graphics.Paint()
+            nightPaint.colorFilter = android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix(Theme.videoMatrix()))
+            texture.setLayerPaint(nightPaint)
+        }
         noFeed = findViewById(R.id.noFeed)
         noFeedDetail = findViewById(R.id.noFeedDetail)
         noVideo = NoVideoView(this)
@@ -233,7 +239,10 @@ class MainActivity : Activity() {
 
         buildTestPanel()
         menuButton = findViewById(R.id.menuButton)
-        menuButton.text = tr("MENU")
+        menuButton.text = ""
+        menuButton.background = MenuGlyph(resources.displayMetrics.density)         // three dashes, one above the other
+        menuButton.minimumWidth = dp(48)
+        menuButton.contentDescription = tr("MENU")
         menuButton.setOnClickListener { mainMenu.show() }
 
         val liveValues = object : LiveValues {
@@ -1431,6 +1440,17 @@ class MainActivity : Activity() {
             if (settingsPanel.isShowing) settingsPanel.skin()
         }
         override fun setSunlightOn(on: Boolean) = this@MainActivity.setSunlight(on)
+        override fun setThemePreset(i: Int) {
+            Prefs.setInt(this@MainActivity, "themePreset", Theme.clampPreset(i))
+            this@MainActivity.recreate()          // every screen is built again with the new colour
+        }
+        override fun pickThemeColor() = this@MainActivity.pickThemeColor()
+        override fun nightOn(): Boolean = Theme.night
+        override fun setNightOn(on: Boolean) {
+            Prefs.setBool(this@MainActivity, "nightMode", on)
+            if (on) Prefs.setBool(this@MainActivity, "sunlight", false)         // one or the other
+            this@MainActivity.recreate()
+        }
         override fun setMenuAlways(on: Boolean) {
             Prefs.setMenuAlways(this@MainActivity, on)
             applyMenuMode()
@@ -2231,6 +2251,49 @@ class MainActivity : Activity() {
 
     private fun toggleSunlight() = setSunlight(!Sunlight.on)
 
+    /** The colour picker: hue, saturation and brightness, with a swatch that shows the result. The screen is built again with the colour. */
+    private fun pickThemeColor() {
+        val hsv = FloatArray(3)
+        Color.colorToHSV(Theme.choice(Theme.CUSTOM, Theme.custom), hsv)
+        val body = LinearLayout(this)
+        body.orientation = LinearLayout.VERTICAL
+        body.setPadding(dp(16), dp(8), dp(16), dp(8))
+        val preview = View(this)
+        body.addView(preview, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)))
+        fun paint() { preview.setBackgroundColor(Color.HSVToColor(hsv)) }
+        fun slider(label: String, max: Int, start: Int, set: (Int) -> Unit) {
+            val t = TextView(this)
+            t.text = label
+            t.setPadding(0, dp(8), 0, 0)
+            body.addView(t)
+            val bar = SeekBar(this)
+            bar.max = max
+            bar.progress = start
+            bar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(s: SeekBar?, p: Int, fromUser: Boolean) { set(p); paint() }
+                override fun onStartTrackingTouch(s: SeekBar?) {}
+                override fun onStopTrackingTouch(s: SeekBar?) {}
+            })
+            body.addView(bar)
+        }
+        slider(tr("Hue"), 360, hsv[0].toInt()) { hsv[0] = it.toFloat() }
+        slider(tr("Saturation"), 100, (hsv[1] * 100).toInt()) { hsv[1] = it / 100f }
+        slider(tr("Brightness"), 100, (hsv[2] * 100).toInt()) { hsv[2] = it / 100f }
+        paint()
+        Immersive.show(
+            Sunlight.builder(this)
+                .setTitle(tr("Pick a color"))
+                .setView(body)
+                .setPositiveButton(tr("Use this color")) { _, _ ->
+                    Prefs.setInt(this, "themeCustom", Color.HSVToColor(hsv) and 0xFFFFFF)
+                    Prefs.setInt(this, "themePreset", Theme.CUSTOM)
+                    recreate()
+                }
+                .setNegativeButton(tr("Cancel"), null)
+                .create()
+        )
+    }
+
     /** Every view draws itself again (the shape style is read when a view draws). */
     private fun invalidateTree(v: View) {
         v.invalidate()
@@ -2239,10 +2302,17 @@ class MainActivity : Activity() {
 
     /** The sunlight theme on or off: kept, and shown at once on the dashboard, the warning bar and the screen that is open. */
     private fun setSunlight(on: Boolean) {
+        if (on && Theme.night) {                       // the night mode and the sunlight theme exclude each other
+            Prefs.setBool(this, "nightMode", false)
+            Prefs.setBool(this, "sunlight", true)
+            recreate()
+            return
+        }
         Sunlight.on = on
         Prefs.setBool(this, "sunlight", on)
         dashboard.applyTheme()
         warningBar.restyle()
+        menuButton.background = MenuGlyph(resources.displayMetrics.density)
         if (settingsPanel.isShowing) settingsPanel.skin()
     }
 
@@ -2493,7 +2563,7 @@ class MainActivity : Activity() {
                 head.text = if (i == 0) tr("Left of the sticks") else tr("Right of the sticks")
                 head.textSize = 14f
                 head.setTypeface(null, Typeface.BOLD)
-                head.setTextColor(0xFF9CDCFE.toInt())
+                head.setTextColor(CardStyle.TITLE)
                 head.setPadding(0, dp(12), 0, dp(2))
                 body.addView(head)
                 val cols = TextView(this)

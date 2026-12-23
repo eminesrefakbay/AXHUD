@@ -65,6 +65,10 @@ interface SettingsHost {
     fun sunlightOn(): Boolean
     fun shapeLabel(): String
     fun cycleShape()
+    fun setThemePreset(i: Int)
+    fun pickThemeColor()
+    fun nightOn(): Boolean
+    fun setNightOn(on: Boolean)
     // antenna tracker
     fun trackerOn(): Boolean
     fun setTrackerOn(on: Boolean)
@@ -343,7 +347,7 @@ class SettingsPanel(private val activity: Activity, private val host: SettingsHo
         t.text = title
         t.textSize = 14f
         t.setTypeface(null, Typeface.BOLD)
-        t.setTextColor(Sunlight.c(0xFF9CDCFE.toInt()))
+        t.setTextColor(Sunlight.c(CardStyle.TITLE))
         t.setPadding(0, dp(16), 0, dp(8))
         t.tag = SECTION_TAG
         target.addView(t)
@@ -368,6 +372,33 @@ class SettingsPanel(private val activity: Activity, private val host: SettingsHo
      * A setting that cycles through its values when tapped: the label on the left, the value on the right in blue. The row looks
      * like the buttons (the themed button's own background), is at least 48 dp tall, and both texts wrap when they are long.
      */
+    /** The five preset colours and a sixth square that opens the colour picker; the chosen one has a white frame. */
+    private fun themeRow() {
+        val row = LinearLayout(activity)
+        row.orientation = LinearLayout.HORIZONTAL
+        row.gravity = Gravity.CENTER_VERTICAL
+        row.setPadding(dp(8), dp(8), dp(8), dp(8))
+        val names = listOf(tr("Sky blue"), tr("Green"), tr("Amber"), tr("Violet"), tr("Coral"), tr("Pick a color"))
+        val density = activity.resources.displayMetrics.density
+        for (i in 0..Theme.CUSTOM) {
+            val chosen = Theme.preset == i
+            val fill = if (i == Theme.CUSTOM) Theme.choice(Theme.CUSTOM, Theme.custom) else Theme.PRESETS[i]
+            val swatch = TextView(activity)
+            swatch.gravity = Gravity.CENTER
+            swatch.contentDescription = names[i]
+            if (i == Theme.CUSTOM) {
+                swatch.text = "+"
+                swatch.textSize = 20f
+                swatch.setTextColor(if (Theme.lightness(fill) > 0.6f) 0xFF000000.toInt() else Color.WHITE)
+            }
+            swatch.background = FrameDrawable(fill or 0xFF000000.toInt(), if (chosen) Color.WHITE else 0xFF546E7A.toInt(), if (chosen) 3f * density else maxOf(1f, density), density, fill)
+            swatch.isClickable = true
+            swatch.setOnClickListener { if (i == Theme.CUSTOM) host.pickThemeColor() else host.setThemePreset(i) }
+            row.addView(swatch, LinearLayout.LayoutParams(dp(CardStyle.MIN_TOUCH_DP), dp(CardStyle.MIN_TOUCH_DP)).also { it.rightMargin = dp(8) })
+        }
+        target.addView(row)
+    }
+
     private fun valueRow(label: String, value: String, indent: Boolean = false, onClick: () -> Unit) {
         val row = LinearLayout(activity)
         row.orientation = LinearLayout.HORIZONTAL
@@ -573,7 +604,7 @@ class SettingsPanel(private val activity: Activity, private val host: SettingsHo
         t.text = text
         t.textSize = 13f
         t.setTypeface(null, Typeface.BOLD)
-        t.setTextColor(Sunlight.c(0xFF9CDCFE.toInt()))
+        t.setTextColor(Sunlight.c(CardStyle.TITLE))
         t.setPadding(dp(4), dp(12), 0, dp(4))
         list.addView(t)
     }
@@ -656,7 +687,11 @@ class SettingsPanel(private val activity: Activity, private val host: SettingsHo
             host.cycleShape()
             refresh()
         }
-        note(tr("The shape of cards, tiles and rows: two cut corners (the default), four cut corners, corner brackets, soft corners or plain rectangles. Warnings keep a solid fill."))
+        themeRow()
+        note(tr("The accent color of titles, captions, switches and selected rows: five presets, or any color from the picker (the last square). The screen is built again with it."))
+        toggle(tr("Night mode (dim red)"), host.nightOn()) { host.setNightOn(it) }
+        note(tr("Everything in dim red, and the video too, so the screen does not spoil your eyes' adaptation to the dark. Warnings are told apart by brightness: good is dim, warning is stronger, bad is brightest. It replaces the sunlight theme while it is on."))
+        note(tr("The shape of cards, tiles and rows: sleek with lit edges (the default), two cut corners, four cut corners, corner brackets, soft corners or plain rectangles. Warnings keep a solid fill."))
         note(tr("Dark text on light backgrounds for the menu, the settings, the other screens and the dashboard, and stronger warnings. In direct sun this reads better than light on dark. The MENU has a Sunlight tile as a quick switch."))
         toggle(tr("Always show the MENU button"), host.menuAlways()) { host.setMenuAlways(it) }
         note(tr("Off: the button hides and appears when you touch the screen."))

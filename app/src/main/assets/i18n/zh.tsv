@@ -539,7 +539,7 @@ The screen and the voice can use different languages. Your rules keep their own 
 Display	显示
 Sunlight theme	阳光主题
 Shape	形状
-The shape of cards, tiles and rows: two cut corners (the default), four cut corners, corner brackets, soft corners or plain rectangles. Warnings keep a solid fill.	卡片、图块和行的形状：两个切角（默认）、四个切角、角标框、圆角或直角矩形。警告始终保持实心填充。
+The shape of cards, tiles and rows: sleek with lit edges (the default), two cut corners, four cut corners, corner brackets, soft corners or plain rectangles. Warnings keep a solid fill.	卡片、图块和行的形状：亮边简约（默认）、两个切角、四个切角、角标框、圆角或直角矩形。警告始终保持实心填充。
 Dark text on light backgrounds for the menu, the settings, the other screens and the dashboard, and stronger warnings. In direct sun this reads better than light on dark. The MENU has a Sunlight tile as a quick switch.	菜单、设置、其他界面和仪表盘使用浅色背景上的深色文字，并加强警告显示。在强烈日光下，这比深色背景上的浅色文字更易读。菜单中的“阳光”图块可快速切换。
 Always show the MENU button	始终显示菜单按钮
 Off: the button hides and appears when you touch the screen.	关闭时: 按钮会隐藏, 触摸屏幕时出现。
@@ -1183,3 +1183,16 @@ No position is known yet.	尚无已知位置。
 No position yet	暂无位置
 No saved satellite map for this place. Choose Satellite and use Download area on the map page before you fly.	此处没有已保存的卫星地图。飞行前请在地图页面选择“卫星”并使用“下载地图...”。
 Sleek, lit edges	精致，亮边
+Hue	色相
+Saturation	饱和度
+Brightness	亮度
+Pick a color	选择颜色
+Use this color	使用此颜色
+Sky blue	天蓝
+Green	绿色
+Amber	琥珀
+Violet	紫罗兰
+Coral	珊瑚红
+The accent color of titles, captions, switches and selected rows: five presets, or any color from the picker (the last square). The screen is built again with it.	标题、说明文字、开关和所选行的强调色：五种预设，或取色器中的任意颜色（最后一个方块）。屏幕会用新颜色重新构建。
+Night mode (dim red)	夜间模式（暗红）
+Everything in dim red, and the video too, so the screen does not spoil your eyes' adaptation to the dark. Warnings are told apart by brightness: good is dim, warning is stronger, bad is brightest. It replaces the sunlight theme while it is on.	一切都是暗红色，视频也一样，这样屏幕不会破坏眼睛对黑暗的适应。警告靠亮度区分：正常最暗，警告较亮，危险最亮。开启时会取代阳光主题。

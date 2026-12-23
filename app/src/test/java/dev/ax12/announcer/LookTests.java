@@ -51,7 +51,7 @@ public class LookTests {
         // ---------- plain rectangles ----------
         String card = read(kt + "CardStyle.kt");
         check(!card.contains("RADIUS_DP") && !card.contains("cornerRadius") && card.contains("ShapeGeometry.radius("), "the card style has no fixed radius: rounded corners exist only as one of the shape styles (and Plain is one too)");
-        check(Integer.valueOf(0).equals(SettingsFile.defaultOf("shape")) && read(kt + "Shapes.kt").contains("@JvmField var style: Int = ShapeGeometry.CHAMFER2"), "the default shape is two cut corners, not rounded");
+        check(Integer.valueOf(ShapeGeometry.SLEEK).equals(SettingsFile.defaultOf("shape")) && read(kt + "Shapes.kt").contains("@JvmField var style: Int = ShapeGeometry.DEFAULT"), "the default shape is the sleek look");
         for (String f : new File(res + "drawable").list()) {
             if (f.endsWith(".xml")) check(!read(res + "drawable/" + f).contains("<corners"), "no rounded corners in the drawable " + f);
         }
@@ -75,7 +75,7 @@ public class LookTests {
         check(read(kt + "SettingsPanel.kt").contains("squareSwitch(sw)") && read(kt + "LayoutEditor.kt").contains("The square handle") == false, "switches are square");
 
         // ---------- see-through menu and panels ----------
-        Matcher cm = Pattern.compile("val (\\w+): Int = 0x([0-9A-Fa-f]{8})\\.toInt\\(\\)").matcher(card);
+        Matcher cm = Pattern.compile("val (\\w+): Int (?:=|get\\(\\) =) (?:Theme\\.c\\()?0x([0-9A-Fa-f]{8})\\.toInt\\(\\)").matcher(card);
         Map<String, Long> colors = new HashMap<String, Long>();
         while (cm.find()) colors.put(cm.group(1), Long.parseLong(cm.group(2), 16));
         check(alpha(colors.get("SEE_THROUGH")) <= 0xA0 && alpha(colors.get("SEE_THROUGH")) >= 0x40, "the backdrop of Settings, About and the rules lets the video through (alpha 0x" + Long.toHexString(colors.get("SEE_THROUGH") >> 24) + ")");

@@ -539,7 +539,7 @@ The screen and the voice can use different languages. Your rules keep their own 
 Display	Ekran
 Sunlight theme	Güneş ışığı teması
 Shape	Şekil
-The shape of cards, tiles and rows: two cut corners (the default), four cut corners, corner brackets, soft corners or plain rectangles. Warnings keep a solid fill.	Kartların, kutucukların ve satırların şekli: iki kesik köşe (varsayılan), dört kesik köşe, köşe ayraçları, yumuşak köşeler veya düz dikdörtgenler. Uyarılar dolu zeminini korur.
+The shape of cards, tiles and rows: sleek with lit edges (the default), two cut corners, four cut corners, corner brackets, soft corners or plain rectangles. Warnings keep a solid fill.	Kartların, kutucukların ve satırların şekli: ışıklı kenarlı zarif görünüm (varsayılan), iki kesik köşe, dört kesik köşe, köşe ayraçları, yumuşak köşeler veya düz dikdörtgenler. Uyarılar dolu zeminini korur.
 Dark text on light backgrounds for the menu, the settings, the other screens and the dashboard, and stronger warnings. In direct sun this reads better than light on dark. The MENU has a Sunlight tile as a quick switch.	Menü, ayarlar, diğer ekranlar ve pano için açık zemin üzerinde koyu yazı, ayrıca daha güçlü uyarılar. Doğrudan güneşte bu, koyu zeminde açık yazıdan daha iyi okunur. MENÜ'deki Güneş kutucuğu hızlı anahtardır.
 Always show the MENU button	MENÜ düğmesini her zaman göster
 Off: the button hides and appears when you touch the screen.	Kapalı: düğme gizlenir ve ekrana dokununca görünür.
@@ -1183,3 +1183,16 @@ No position is known yet.	Henüz bilinen bir konum yok.
 No position yet	Henüz konum yok
 No saved satellite map for this place. Choose Satellite and use Download area on the map page before you fly.	Bu yer için kayıtlı uydu haritası yok. Uçmadan önce harita sayfasında Uydu'yu seçin ve Alan indir'i kullanın.
 Sleek, lit edges	Zarif, ışıklı kenarlar
+Hue	Renk tonu
+Saturation	Doygunluk
+Brightness	Parlaklık
+Pick a color	Renk seç
+Use this color	Bu rengi kullan
+Sky blue	Gök mavisi
+Green	Yeşil
+Amber	Kehribar
+Violet	Mor
+Coral	Mercan
+The accent color of titles, captions, switches and selected rows: five presets, or any color from the picker (the last square). The screen is built again with it.	Başlıkların, alt yazıların, anahtarların ve seçili satırların vurgu rengi: beş hazır renk veya renk seçiciden istediğin renk (son kare). Ekran yeni renkle yeniden oluşturulur.
+Night mode (dim red)	Gece modu (soluk kırmızı)
+Everything in dim red, and the video too, so the screen does not spoil your eyes' adaptation to the dark. Warnings are told apart by brightness: good is dim, warning is stronger, bad is brightest. It replaces the sunlight theme while it is on.	Her şey soluk kırmızı, video da; böylece ekran gözlerinin karanlığa uyumunu bozmaz. Uyarılar parlaklıkla ayırt edilir: iyi soluk, uyarı daha güçlü, kötü en parlak. Açıkken güneş ışığı temasının yerine geçer.

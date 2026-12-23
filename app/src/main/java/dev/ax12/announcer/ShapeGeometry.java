@@ -19,9 +19,11 @@ public final class ShapeGeometry {
     public static final int PLAIN = 4;        // sharp rectangles
     public static final int SLEEK = 5;        // rounded, a lit top edge, a soft lift: the quiet 3D look
     public static final int COUNT = 6;
+    /** What a new install uses (and a stored value that makes no sense falls back to): the sleek look. A choice that was made keeps its number. */
+    public static final int DEFAULT = SLEEK;
 
     /** A stored value that makes no sense falls back to the default. */
-    public static int clampStyle(int v) { return v >= 0 && v < COUNT ? v : CHAMFER2; }
+    public static int clampStyle(int v) { return v >= 0 && v < COUNT ? v : DEFAULT; }
 
     private static float clamp(float v, float lo, float hi) { return Math.max(lo, Math.min(hi, v)); }
 

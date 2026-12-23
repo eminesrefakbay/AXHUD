@@ -176,7 +176,11 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
         if (useSurface) armSurface() else if (view.isAvailable) onCameraThread { openCamera() }
     }
 
+    /** When the screen asked the camera to stop; the bug report then shows how long the system took to really release it. */
+    @Volatile private var stopAskedAt = 0L
+
     fun stop() {
+        if (device != null) stopAskedAt = SystemClock.elapsedRealtime()
         running = false
         main.removeCallbacks(retry)
         restartAfterStop = false                  // a stop during a shutdown cancels a start that was waiting for it
@@ -296,6 +300,13 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
                     }
                     device = d
                     startSession(d)
+                }
+                override fun onClosed(d: CameraDevice) {
+                    val asked = stopAskedAt
+                    if (asked != 0L) {
+                        stopAskedAt = 0L
+                        Diagnostics.event("camera", "camera released by the system " + (SystemClock.elapsedRealtime() - asked) + " ms after the stop request")
+                    }
                 }
                 override fun onDisconnected(d: CameraDevice) {
                     opening = false
@@ -456,11 +467,14 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
     private fun closeCamera() {
         surfaceArmed = false
         opening = false
+        val t0 = SystemClock.elapsedRealtime()
+        val hadDevice = device != null
         try { session?.close() } catch (e: Exception) { }
         session = null
         recorder?.release()
         try { device?.close() } catch (e: Exception) { }
         device = null
+        if (hadDevice) Diagnostics.event("camera", "camera close calls returned after " + (SystemClock.elapsedRealtime() - t0) + " ms")
     }
 
     /** The SurfaceView version of the same: the view itself is sized, centred and turned (a SurfaceView has no texture matrix). */

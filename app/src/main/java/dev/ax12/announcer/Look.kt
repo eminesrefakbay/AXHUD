@@ -26,7 +26,7 @@ object Look {
 object ShapeSkin {
     fun apply(view: View?) {
         if (view == null) return
-        if (view is Button && view !is CompoundButton) style(view)
+        if (view is Button && view !is CompoundButton && view.background !is MenuGlyph) style(view)         // the MENU button draws its own three dashes
         if (view is ViewGroup) for (i in 0 until view.childCount) apply(view.getChildAt(i))
     }
 

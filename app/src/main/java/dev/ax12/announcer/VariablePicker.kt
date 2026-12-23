@@ -58,7 +58,7 @@ object VariablePicker {
                     h.text = row.header
                     h.textSize = 13f
                     h.setTypeface(null, Typeface.BOLD)
-                    h.setTextColor(Sunlight.c(0xFF9CDCFE.toInt()))
+                    h.setTextColor(Sunlight.c(CardStyle.TITLE))
                     h.setPadding(dp(12), dp(14), dp(12), dp(4))
                     return h
                 }

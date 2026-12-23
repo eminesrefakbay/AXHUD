@@ -17,8 +17,8 @@ public class ShapeTests {
 
     public static void main(String[] args) throws Exception {
         // ---------- the styles ----------
-        check(ShapeGeometry.COUNT == 6 && ShapeGeometry.SLEEK == 5 && ShapeGeometry.CHAMFER2 == 0 && ShapeGeometry.clampStyle(0) == ShapeGeometry.CHAMFER2, "six styles, the default is two cut corners, the sleek one is the last (a stored choice keeps its number)");
-        check(ShapeGeometry.clampStyle(-1) == 0 && ShapeGeometry.clampStyle(6) == 0 && ShapeGeometry.clampStyle(99) == 0 && ShapeGeometry.clampStyle(5) == 5 && ShapeGeometry.clampStyle(4) == 4 && ShapeGeometry.clampStyle(3) == 3, "a stored value that makes no sense falls back to the default");
+        check(ShapeGeometry.COUNT == 6 && ShapeGeometry.SLEEK == 5 && ShapeGeometry.CHAMFER2 == 0 && ShapeGeometry.clampStyle(0) == ShapeGeometry.CHAMFER2 && ShapeGeometry.DEFAULT == ShapeGeometry.SLEEK, "six styles, the default is the sleek one, two cut corners keep number 0 (a stored choice keeps its number)");
+        check(ShapeGeometry.clampStyle(-1) == 5 && ShapeGeometry.clampStyle(6) == 5 && ShapeGeometry.clampStyle(99) == 5 && ShapeGeometry.clampStyle(0) == 0 && ShapeGeometry.clampStyle(5) == 5 && ShapeGeometry.clampStyle(4) == 4 && ShapeGeometry.clampStyle(3) == 3, "a stored value that makes no sense falls back to the default");
         check(ShapeGeometry.cutsCorners(ShapeGeometry.CHAMFER2) && ShapeGeometry.cutsCorners(ShapeGeometry.CHAMFER4) && !ShapeGeometry.cutsCorners(ShapeGeometry.SOFT) && !ShapeGeometry.cutsCorners(ShapeGeometry.SLEEK) && !ShapeGeometry.cutsCorners(ShapeGeometry.PLAIN) && !ShapeGeometry.cutsCorners(ShapeGeometry.BRACKETS), "which styles cut corners");
 
         // ---------- sizes ----------
@@ -76,10 +76,10 @@ public class ShapeTests {
         check(read("HorizonView.kt").contains("CardStyle.clipFrame(canvas, rect, density)") && read("ValueTileView.kt").contains("CardStyle.clipFrame(canvas, rect, density)"), "what fills the card is cut to its shape");
         check(!read("SticksView.kt").contains("CardStyle.drawFill("), "the stick boxes stay plain rectangles");
         check(wb.contains("FrameDrawable(") && wb.contains("true)") && !wb.contains("GradientDrawable"), "the warning bar is a solid frame");
-        check(act.contains("Shapes.style = ShapeGeometry.clampStyle(Prefs.int(this, \"shape\", 0))") && act.indexOf("Shapes.style = ShapeGeometry.clampStyle") < act.indexOf("mainMenu = MainMenu("), "the style is read before any screen is built");
+        check(act.contains("Shapes.style = ShapeGeometry.clampStyle(Prefs.int(this, \"shape\", ShapeGeometry.DEFAULT))") && act.indexOf("Shapes.style = ShapeGeometry.clampStyle") < act.indexOf("mainMenu = MainMenu("), "the style is read before any screen is built");
         check(act.contains("override fun cycleShape()") && act.contains("override fun shapeLabel()") && act.contains("Prefs.setInt(this@MainActivity, \"shape\""), "the setting is kept");
         check(sp.contains("valueRow(tr(\"Shape\"), host.shapeLabel())") && sp.contains("host.cycleShape()"), "Settings > Display has the Shape row");
-        check(SettingsFile.isKnown("shape") && Integer.valueOf(0).equals(SettingsFile.defaultOf("shape")), "the choice is part of the backup, the default is two cut corners");
+        check(SettingsFile.isKnown("shape") && Integer.valueOf(ShapeGeometry.SLEEK).equals(SettingsFile.defaultOf("shape")), "the choice is part of the backup, the default is the sleek look");
         boolean named = true;
         for (int i = 0; i < ShapeGeometry.COUNT; i++) if (!read("Shapes.kt").contains("ShapeGeometry." + new String[]{"CHAMFER2", "CHAMFER4", "BRACKETS", "SOFT", "PLAIN", "SLEEK"}[i] + " ->") && i != 4) named = false;
         check(named && read("Shapes.kt").contains("else -> tr(\"Plain rectangles\")"), "every style has a name");
