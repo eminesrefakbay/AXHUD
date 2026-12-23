@@ -104,6 +104,7 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
         chip(heightChip)
         val chips = LinearLayout(activity)
         chips.orientation = LinearLayout.HORIZONTAL
+        chips.isBaselineAligned = false                 // buttons with a shrunk label would be moved down to line up their text
         chips.addView(homeChip, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).also { it.rightMargin = dp(12) })
         chips.addView(heightChip)
         controls.addView(chips, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.START).also { it.leftMargin = dp(24); it.topMargin = dp(24) })
@@ -111,6 +112,7 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
         typeButton = button(map.typeName()) { it.text = map.cycleType() }
         val row1 = LinearLayout(activity)
         row1.orientation = LinearLayout.HORIZONTAL
+        row1.isBaselineAligned = false                 // buttons with a shrunk label would be moved down to line up their text
         val gap = { LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).also { p -> p.rightMargin = dp(8) } }       // every button of a row gets an equal share, so no label is squeezed
         row1.addView(typeButton, gap())
         row1.addView(button(tr("Save this area for offline")) {
@@ -120,6 +122,7 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
         row1.addView(button(tr("Download area...")) { openDownload() }, gap())
         val row2 = LinearLayout(activity)
         row2.orientation = LinearLayout.HORIZONTAL
+        row2.isBaselineAligned = false                 // buttons with a shrunk label would be moved down to line up their text
         row2.addView(button(tr("Follow aircraft")) { map.followAircraft() }, gap())
         row2.addView(button(tr("Show home")) { map.showHome() }, gap())
         row2.addView(button(tr("Range rings")) { map.toggleRings() }, gap())

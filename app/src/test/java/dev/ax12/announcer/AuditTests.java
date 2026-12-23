@@ -203,6 +203,7 @@ public class AuditTests {
         check(read("app/src/main/java/dev/ax12/announcer/Look.kt").contains("fun squareSwitch") && read("app/src/main/java/dev/ax12/announcer/RulesPanel.kt").contains("Look.squareSwitch"), "the rule switches follow the accent colour and the night mode");
         check(main.contains("columnHeader(") && !main.contains("head.text = tr(\"Name"), "the table titles of packs and battery profiles stand over their columns");
         check(read("app/src/main/java/dev/ax12/announcer/WindowChip.kt").contains("Theme.night"), "the window chip is dim red at night");
+        check(read("app/src/main/java/dev/ax12/announcer/MapPage.kt").contains("row1.isBaselineAligned = false") && read("app/src/main/java/dev/ax12/announcer/MapPage.kt").contains("row2.isBaselineAligned = false"), "the map button rows are not baseline aligned (a shrunk label moved its button down)");
         System.out.println("AuditTests: checks=" + checks + " fails=" + failures);
         if (failures > 0) System.exit(1);
     }
