@@ -6,7 +6,7 @@
 
 """Writes a software bill of materials (CycloneDX 1.5, JSON) for a release: AX-HUD itself, the RadioMaster SDK and Qt libraries that are copied
 into the APK (with the SHA-256 of every file and the SDK commit they come from), the Kotlin standard library and the fonts.
-usage: python3 tools/make_sbom.py --version 1.17.7 --sdk-repo URL --sdk-commit SHA --libs app/src/main/jniLibs/arm64-v8a --out dist/ax-hud.sbom.cdx.json
+usage: python3 tools/make_sbom.py --version 1.17.8 --sdk-repo URL --sdk-commit SHA --libs app/src/main/jniLibs/arm64-v8a --out dist/ax-hud.sbom.cdx.json
 The list of components is the one in THIRD_PARTY_NOTICES.md; the hashes are read from the files, so the file says what the build really used."""
 import argparse, datetime, hashlib, json, os, re, sys, uuid
 
