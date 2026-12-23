@@ -18,10 +18,10 @@ object Sunlight {
     @JvmField var on = false
 
     /** The colour for the panels: unchanged in the dark style, the light counterpart in the sunlight style, the dim red in the night mode. */
-    fun c(color: Int): Int = if (Theme.night) Theme.nightColor(color) else if (on) onLight(color) else color
+    fun c(color: Int): Int = if (Theme.night) Theme.nightColor(color) else if (on) onLight(color) else Theme.surfaceColor(color)
 
     /** The same for a view that decides for itself (a dashboard card). */
-    fun cIf(light: Boolean, color: Int): Int = if (Theme.night) Theme.nightColor(color) else if (light) onLight(color) else color
+    fun cIf(light: Boolean, color: Int): Int = if (Theme.night) Theme.nightColor(color) else if (light) onLight(color) else Theme.surfaceColor(color)
 
     /** The light counterpart of a colour; the accent and the title colour of a chosen theme are the same hue, darkened, as the table has none for them. */
     private fun onLight(color: Int): Int {

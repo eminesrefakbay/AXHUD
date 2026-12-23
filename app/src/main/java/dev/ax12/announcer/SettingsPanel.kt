@@ -67,6 +67,8 @@ interface SettingsHost {
     fun cycleShape()
     fun setThemePreset(i: Int)
     fun pickThemeColor()
+    fun setSurfacePreset(i: Int)
+    fun pickSurfaceColor()
     fun nightOn(): Boolean
     fun setNightOn(on: Boolean)
     // antenna tracker
@@ -372,17 +374,20 @@ class SettingsPanel(private val activity: Activity, private val host: SettingsHo
      * A setting that cycles through its values when tapped: the label on the left, the value on the right in blue. The row looks
      * like the buttons (the themed button's own background), is at least 48 dp tall, and both texts wrap when they are long.
      */
-    /** The five preset colours and a sixth square that opens the colour picker; the chosen one has a white frame. */
-    private fun themeRow() {
+    /** The five preset colors and a sixth square that opens the color picker; the chosen one has a white frame. [background]: the row of the box backgrounds. */
+    private fun themeRow(background: Boolean) {
         val row = LinearLayout(activity)
         row.orientation = LinearLayout.HORIZONTAL
         row.gravity = Gravity.CENTER_VERTICAL
         row.setPadding(dp(8), dp(8), dp(8), dp(8))
-        val names = listOf(tr("Sky blue"), tr("Green"), tr("Amber"), tr("Violet"), tr("Coral"), tr("Pick a color"))
+        val names = if (background) listOf(tr("Slate"), tr("Charcoal"), tr("Navy"), tr("Forest"), tr("Plum"), tr("Pick a background color"))
+                    else listOf(tr("Sky blue"), tr("Green"), tr("Amber"), tr("Violet"), tr("Coral"), tr("Pick a color"))
         val density = activity.resources.displayMetrics.density
+        val selected = if (background) Theme.surfacePreset else Theme.preset
         for (i in 0..Theme.CUSTOM) {
-            val chosen = Theme.preset == i
-            val fill = if (i == Theme.CUSTOM) Theme.choice(Theme.CUSTOM, Theme.custom) else Theme.PRESETS[i]
+            val chosen = selected == i
+            val rgb = if (background) Theme.surfaceBase(i, Theme.surfaceCustom) else Theme.choice(i, Theme.custom) and 0xFFFFFF
+            val fill = rgb or 0xFF000000.toInt()
             val swatch = TextView(activity)
             swatch.gravity = Gravity.CENTER
             swatch.contentDescription = names[i]
@@ -391,9 +396,12 @@ class SettingsPanel(private val activity: Activity, private val host: SettingsHo
                 swatch.textSize = 20f
                 swatch.setTextColor(if (Theme.lightness(fill) > 0.6f) 0xFF000000.toInt() else Color.WHITE)
             }
-            swatch.background = FrameDrawable(fill or 0xFF000000.toInt(), if (chosen) Color.WHITE else 0xFF546E7A.toInt(), if (chosen) 3f * density else maxOf(1f, density), density, fill)
+            swatch.background = FrameDrawable(fill, if (chosen) Color.WHITE else 0xFF546E7A.toInt(), if (chosen) 3f * density else maxOf(1f, density), density, fill)
             swatch.isClickable = true
-            swatch.setOnClickListener { if (i == Theme.CUSTOM) host.pickThemeColor() else host.setThemePreset(i) }
+            swatch.setOnClickListener {
+                if (background) { if (i == Theme.CUSTOM) host.pickSurfaceColor() else host.setSurfacePreset(i) }
+                else { if (i == Theme.CUSTOM) host.pickThemeColor() else host.setThemePreset(i) }
+            }
             row.addView(swatch, LinearLayout.LayoutParams(dp(CardStyle.MIN_TOUCH_DP), dp(CardStyle.MIN_TOUCH_DP)).also { it.rightMargin = dp(8) })
         }
         target.addView(row)
@@ -687,8 +695,12 @@ class SettingsPanel(private val activity: Activity, private val host: SettingsHo
             host.cycleShape()
             refresh()
         }
-        themeRow()
+        note(tr("Accent color"))
+        themeRow(false)
         note(tr("The accent color of titles, captions, switches and selected rows: five presets, or any color from the picker (the last square). The screen is built again with it."))
+        note(tr("Background color"))
+        themeRow(true)
+        note(tr("The background of boxes, buttons and tiles: five presets (slate is the original), or any dark color from the picker. The video still shows through as before. Not used by the sunlight theme or the night mode."))
         toggle(tr("Night mode (dim red)"), host.nightOn()) { host.setNightOn(it) }
         note(tr("Everything in dim red, and the video too, so the screen does not spoil your eyes' adaptation to the dark. Warnings are told apart by brightness: good is dim, warning is stronger, bad is brightest. It replaces the sunlight theme while it is on."))
         note(tr("The shape of cards, tiles and rows: sleek with lit edges (the default), two cut corners, four cut corners, corner brackets, soft corners or plain rectangles. Warnings keep a solid fill."))

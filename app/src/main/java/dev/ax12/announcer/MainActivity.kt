@@ -212,7 +212,9 @@ class MainActivity : Activity() {
         pollThread = HandlerThread("radio-poll").also { it.start() }
         pollHandler = Handler(pollThread.looper)
         Theme.load(Prefs.int(this, "themePreset", 0), Prefs.int(this, "themeCustom", 0x4FC3F7), Prefs.bool(this, "nightMode", false))
+        Theme.loadSurface(Prefs.int(this, "bgPreset", 0), Prefs.int(this, "bgCustom", 0x1A222C))
         Sunlight.on = Prefs.bool(this, "sunlight", false)
+        Theme.light = Sunlight.on
         Shapes.style = ShapeGeometry.clampStyle(Prefs.int(this, "shape", ShapeGeometry.DEFAULT))
         StartupState.mark(StartupTimeline.SCREEN_CREATED)
         Icons.load(this)
@@ -1444,7 +1446,12 @@ class MainActivity : Activity() {
             Prefs.setInt(this@MainActivity, "themePreset", Theme.clampPreset(i))
             this@MainActivity.recreate()          // every screen is built again with the new colour
         }
-        override fun pickThemeColor() = this@MainActivity.pickThemeColor()
+        override fun pickThemeColor() = this@MainActivity.pickThemeColor(false)
+        override fun setSurfacePreset(i: Int) {
+            Prefs.setInt(this@MainActivity, "bgPreset", Theme.clampPreset(i))
+            this@MainActivity.recreate()
+        }
+        override fun pickSurfaceColor() = this@MainActivity.pickThemeColor(true)
         override fun nightOn(): Boolean = Theme.night
         override fun setNightOn(on: Boolean) {
             Prefs.setBool(this@MainActivity, "nightMode", on)
@@ -2252,9 +2259,11 @@ class MainActivity : Activity() {
     private fun toggleSunlight() = setSunlight(!Sunlight.on)
 
     /** The colour picker: hue, saturation and brightness, with a swatch that shows the result. The screen is built again with the colour. */
-    private fun pickThemeColor() {
+    private fun pickThemeColor(background: Boolean) {
         val hsv = FloatArray(3)
-        Color.colorToHSV(Theme.choice(Theme.CUSTOM, Theme.custom), hsv)
+        Color.colorToHSV(0xFF000000.toInt() or (if (background) Theme.surfaceBase(Theme.CUSTOM, Theme.surfaceCustom) else Theme.custom), hsv)
+        val maxBrightness = if (background) (Theme.SURFACE_MAX_BRIGHTNESS * 100).toInt() else 100         // white text must stay readable on a background
+        hsv[2] = minOf(hsv[2], maxBrightness / 100f)
         val body = LinearLayout(this)
         body.orientation = LinearLayout.VERTICAL
         body.setPadding(dp(16), dp(8), dp(16), dp(8))
@@ -2278,15 +2287,20 @@ class MainActivity : Activity() {
         }
         slider(tr("Hue"), 360, hsv[0].toInt()) { hsv[0] = it.toFloat() }
         slider(tr("Saturation"), 100, (hsv[1] * 100).toInt()) { hsv[1] = it / 100f }
-        slider(tr("Brightness"), 100, (hsv[2] * 100).toInt()) { hsv[2] = it / 100f }
+        slider(tr("Brightness"), maxBrightness, (hsv[2] * 100).toInt()) { hsv[2] = it / 100f }
         paint()
         Immersive.show(
             Sunlight.builder(this)
-                .setTitle(tr("Pick a color"))
+                .setTitle(if (background) tr("Pick a background color") else tr("Pick a color"))
                 .setView(body)
                 .setPositiveButton(tr("Use this color")) { _, _ ->
-                    Prefs.setInt(this, "themeCustom", Color.HSVToColor(hsv) and 0xFFFFFF)
-                    Prefs.setInt(this, "themePreset", Theme.CUSTOM)
+                    if (background) {
+                        Prefs.setInt(this, "bgCustom", Color.HSVToColor(hsv) and 0xFFFFFF)
+                        Prefs.setInt(this, "bgPreset", Theme.CUSTOM)
+                    } else {
+                        Prefs.setInt(this, "themeCustom", Color.HSVToColor(hsv) and 0xFFFFFF)
+                        Prefs.setInt(this, "themePreset", Theme.CUSTOM)
+                    }
                     recreate()
                 }
                 .setNegativeButton(tr("Cancel"), null)
@@ -2309,6 +2323,7 @@ class MainActivity : Activity() {
             return
         }
         Sunlight.on = on
+        Theme.light = on
         Prefs.setBool(this, "sunlight", on)
         dashboard.applyTheme()
         warningBar.restyle()

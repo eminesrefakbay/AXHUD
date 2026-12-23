@@ -34,6 +34,52 @@ public final class Theme {
     public static volatile int custom = 0x4FC3F7;          // 24 bits, the picked colour
     public static volatile boolean night = false;
 
+    /** The backgrounds of boxes, buttons and tiles: five presets (slate, the original; charcoal; navy; forest; plum) or a dark colour from the picker. */
+    public static final int[] SURFACES = {0x1A222C, 0x1C1C1E, 0x14213D, 0x12261B, 0x2A1A33};
+    public static final int SURFACE_DEFAULT = 0x1A222C;
+    /** The darkest-family colours of the panels, measured from the original slate: a tile is a little lighter, a pressed tile much lighter. */
+    private static final int[] FAMILY = {0x1A222C, 0x232C36, 0x2C3844, 0x4F6272, 0x11161C, 0x0B1016};
+    /** How bright a picked background may be (the white text must stay readable on it). */
+    public static final float SURFACE_MAX_BRIGHTNESS = 0.35f;
+
+    public static volatile int surfacePreset = 0;
+    public static volatile int surfaceCustom = 0x1A222C;
+    /** Whether the light (sunlight) style is on: the backgrounds are then the light table's, not these. Set by the screen. */
+    public static volatile boolean light = false;
+
+    public static void loadSurface(int presetValue, int customRgb) {
+        surfacePreset = clampPreset(presetValue);
+        surfaceCustom = customRgb & 0xFFFFFF;
+    }
+
+    /** The slate or the chosen background, as 24 bits. */
+    public static int surfaceBase() { return surfaceBase(surfacePreset, surfaceCustom); }
+
+    public static int surfaceBase(int presetValue, int customRgb) {
+        int p = clampPreset(presetValue);
+        return p == CUSTOM ? (customRgb & 0xFFFFFF) : SURFACES[p];
+    }
+
+    /**
+     * A colour of the dark style with the chosen background: the colours of the slate family keep their alpha and their distance from the
+     * slate (a tile is a little lighter than a card, a pressed tile much lighter), moved onto the chosen background. Other colours stay.
+     */
+    public static int surfaceColor(int argb) {
+        int base = surfaceBase();
+        if (base == SURFACE_DEFAULT || light || night) return argb;
+        int rgb = argb & 0xFFFFFF;
+        boolean member = false;
+        for (int f : FAMILY) if (f == rgb) { member = true; break; }
+        if (!member) return argb;
+        int out = argb & 0xFF000000;
+        for (int shift = 16; shift >= 0; shift -= 8) {
+            int d = ((rgb >> shift) & 255) - ((SURFACE_DEFAULT >> shift) & 255);
+            int v = Math.max(0, Math.min(255, ((base >> shift) & 255) + d));
+            out |= v << shift;
+        }
+        return out;
+    }
+
     public static void load(int presetValue, int customRgb, boolean nightOn) {
         preset = clampPreset(presetValue);
         custom = customRgb & 0xFFFFFF;
@@ -66,7 +112,7 @@ public final class Theme {
     public static int titleOnLight(int accent) { return ShapeGeometry.mix(accent, 0xFF000000, 0.6f); }
 
     /** A colour of the dark style: unchanged, or its dim red in the night mode. */
-    public static int c(int color) { return night ? nightColor(color) : color; }
+    public static int c(int color) { return night ? nightColor(color) : surfaceColor(color); }
 
     /** The lightness of a colour, 0 to 1. */
     public static float lightness(int argb) {

@@ -1196,3 +1196,12 @@ Coral	珊瑚红
 The accent color of titles, captions, switches and selected rows: five presets, or any color from the picker (the last square). The screen is built again with it.	标题、说明文字、开关和所选行的强调色：五种预设，或取色器中的任意颜色（最后一个方块）。屏幕会用新颜色重新构建。
 Night mode (dim red)	夜间模式（暗红）
 Everything in dim red, and the video too, so the screen does not spoil your eyes' adaptation to the dark. Warnings are told apart by brightness: good is dim, warning is stronger, bad is brightest. It replaces the sunlight theme while it is on.	一切都是暗红色，视频也一样，这样屏幕不会破坏眼睛对黑暗的适应。警告靠亮度区分：正常最暗，警告较亮，危险最亮。开启时会取代阳光主题。
+Accent color	强调色
+Background color	背景色
+Slate	石板灰
+Charcoal	炭黑
+Navy	藏青
+Forest	森林绿
+Plum	梅紫
+Pick a background color	选择背景色
+The background of boxes, buttons and tiles: five presets (slate is the original), or any dark color from the picker. The video still shows through as before. Not used by the sunlight theme or the night mode.	方框、按钮和图块的背景：五种预设（石板灰为原始色），或取色器中的任意深色。视频仍像以前一样透出。阳光主题和夜间模式不使用它。

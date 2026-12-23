@@ -1196,3 +1196,12 @@ Coral	Koralle
 The accent color of titles, captions, switches and selected rows: five presets, or any color from the picker (the last square). The screen is built again with it.	Die Akzentfarbe von Titeln, Beschriftungen, Schaltern und gewählten Zeilen: fünf Vorgaben oder jede Farbe aus der Farbwahl (das letzte Quadrat). Der Bildschirm wird damit neu aufgebaut.
 Night mode (dim red)	Nachtmodus (gedimmtes Rot)
 Everything in dim red, and the video too, so the screen does not spoil your eyes' adaptation to the dark. Warnings are told apart by brightness: good is dim, warning is stronger, bad is brightest. It replaces the sunlight theme while it is on.	Alles in gedimmtem Rot, auch das Video, damit der Bildschirm die Dunkelanpassung der Augen nicht stört. Warnungen unterscheiden sich in der Helligkeit: gut ist gedimmt, Warnung stärker, schlecht am hellsten. Solange er an ist, ersetzt er das Sonnenlicht-Design.
+Accent color	Akzentfarbe
+Background color	Hintergrundfarbe
+Slate	Schiefer
+Charcoal	Anthrazit
+Navy	Marineblau
+Forest	Wald
+Plum	Pflaume
+Pick a background color	Hintergrundfarbe wählen
+The background of boxes, buttons and tiles: five presets (slate is the original), or any dark color from the picker. The video still shows through as before. Not used by the sunlight theme or the night mode.	Der Hintergrund von Kästen, Schaltflächen und Kacheln: fünf Vorgaben (Schiefer ist das Original) oder jede dunkle Farbe aus der Farbwahl. Das Video scheint wie bisher durch. Wird vom Sonnenlicht-Design und vom Nachtmodus nicht verwendet.

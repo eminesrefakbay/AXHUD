@@ -1196,3 +1196,12 @@ Coral	Mercan
 The accent color of titles, captions, switches and selected rows: five presets, or any color from the picker (the last square). The screen is built again with it.	Başlıkların, alt yazıların, anahtarların ve seçili satırların vurgu rengi: beş hazır renk veya renk seçiciden istediğin renk (son kare). Ekran yeni renkle yeniden oluşturulur.
 Night mode (dim red)	Gece modu (soluk kırmızı)
 Everything in dim red, and the video too, so the screen does not spoil your eyes' adaptation to the dark. Warnings are told apart by brightness: good is dim, warning is stronger, bad is brightest. It replaces the sunlight theme while it is on.	Her şey soluk kırmızı, video da; böylece ekran gözlerinin karanlığa uyumunu bozmaz. Uyarılar parlaklıkla ayırt edilir: iyi soluk, uyarı daha güçlü, kötü en parlak. Açıkken güneş ışığı temasının yerine geçer.
+Accent color	Vurgu rengi
+Background color	Arka plan rengi
+Slate	Arduvaz
+Charcoal	Kömür
+Navy	Lacivert
+Forest	Orman
+Plum	Erik
+Pick a background color	Arka plan rengi seç
+The background of boxes, buttons and tiles: five presets (slate is the original), or any dark color from the picker. The video still shows through as before. Not used by the sunlight theme or the night mode.	Kutuların, düğmelerin ve kutucukların arka planı: beş hazır renk (arduvaz orijinaldir) veya renk seçiciden istediğin koyu renk. Video eskisi gibi arkadan görünür. Güneş ışığı temasında ve gece modunda kullanılmaz.
