@@ -400,13 +400,13 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
                 }
             }
             var asked = false
-            if (mode != 0) {
+            if (mode != 0 && Build.VERSION.SDK_INT >= 28) {
                 // The session type of a SessionConfiguration is handed to the camera as its operation mode, so a vendor mode can be tried
                 // without a hidden API. A mode the framework or the camera does not take falls back to the normal session.
                 try {
                     val outs = ArrayList<android.hardware.camera2.params.OutputConfiguration>()
                     for (t in targets) outs.add(android.hardware.camera2.params.OutputConfiguration(t))
-                    d.createCaptureSession(android.hardware.camera2.params.SessionConfiguration(mode, outs, { r -> handler.post(r) }, cb))
+                    d.createCaptureSession(android.hardware.camera2.params.SessionConfiguration(mode, outs, { r -> handler?.post(r) }, cb))
                     asked = true
                 } catch (e: Exception) {
                     modeFailed = true
