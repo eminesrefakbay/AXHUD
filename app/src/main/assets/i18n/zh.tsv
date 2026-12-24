@@ -546,7 +546,6 @@ Off: the button hides and appears when you touch the screen.	关闭时: 按钮�
 Start-up splash screen (animated, about 3 seconds)	启动画面 (动画, 约 3 秒)
 Active aircraft	当前飞行器
 Manage the aircraft (add, rename, delete)...	管理飞行器 (添加、重命名、删除)...
-Each aircraft keeps its own rules, warning rules, checks, battery profiles and packs, channel bars, stick mapping and arm switch. Overlay looks, language and updates are shared.	每个飞行器都保存自己的规则、警告规则、检查项、电池配置和电池包、通道条、摇杆映射以及解锁开关。叠加层外观、语言和更新是共用的。
 Active battery profile	当前电池配置
 Edit the packs of this aircraft...	编辑此飞行器的电池包...
 Edit the battery profiles (cells and voltage limits)...	编辑电池配置 (节数和电压限值)...
@@ -1216,3 +1215,8 @@ The position was already {0} old then	当时该位置已经是 {0} 前的
 OK: {0} rules. Text test on a number (the rule will never fire): {1}	正常: {0} 条规则。对数字使用了文本比较（该规则永远不会触发）: {1}
 Camera session mode (experimental)	相机会话模式（实验）
 Gives the camera session another operation mode, to try for a shorter pipeline inside the camera. Most modes are refused: the app then uses the normal session and writes the result to the diagnostics. Hidden maker modes can make the camera unstable; if the video stops, set this back to Off.	为相机会话选择另一种运行模式，尝试缩短相机内部的处理流程。大多数模式会被拒绝：此时应用会改用普通会话，并把结果写入诊断记录。厂商的隐藏模式可能使相机不稳定；如果视频停止，请把它改回关闭。
+VTOL	VTOL
+What kind of aircraft?	是什么类型的飞行器？
+Not while the aircraft is armed.	飞行器解锁时不能切换。
+Show the aircraft name on the video screen	在视频画面上显示飞行器名称
+Each aircraft keeps its own rules, warning rules, checks, battery profiles and packs, channel bars, stick mapping and arm switch, and its kind (quad, plane or VTOL), 3D model, FPV tilt, horizon and reticle, and which cards are on. The look of the app, the language and updates are shared.	每架飞行器各自保存自己的规则、警告规则、检查项、电池配置和电池组、通道条、摇杆映射和解锁开关，还有它的类型（四轴、飞机或 VTOL）、3D 模型、FPV 倾角、地平仪和准星，以及开启了哪些卡片。应用的外观、语言和更新则是共用的。

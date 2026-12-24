@@ -17,6 +17,9 @@ Open the page
 Thanks
 Thank you, RadioMaster, for publishing the AX SDK that makes this app possible.
 AX-HUD is an independent project. It is not affiliated with, endorsed by or supported by RadioMaster. RadioMaster and AX12 are names of their owners.
+Plane
+VTOL
+Quad
 Give the aircraft a name.
 There is already an aircraft with this name: {0}.
 That aircraft does not exist.
@@ -270,6 +273,7 @@ Summary
 Delete this log? It cannot be brought back.
 Speech is not working: Android's text-to-speech did not start. Check Android Settings, Text-to-speech output. The warning bar still works.
 MENU
+Not while the aircraft is armed.
 Diagnostics
 Warning rules
 Pre-flight checks
@@ -506,6 +510,7 @@ Aircraft {0}
 At most {0} aircraft.
 Add: copy of the current
 Add: starting settings
+What kind of aircraft?
 Aircraft
 Name                    Battery profile              mAh
 Add pack
@@ -634,8 +639,6 @@ Chase
 Orbit
 Pilot
 FPV
-Quad
-Plane
 Speed
 Height
 Pause
@@ -835,7 +838,8 @@ The 3D replay lays a map on the ground: a street map from OpenStreetMap, a terra
 Tap the top edge three times, away from MENU, to save a screenshot to Pictures/AX-HUD.
 Active aircraft
 Manage the aircraft (add, rename, delete)...
-Each aircraft keeps its own rules, warning rules, checks, battery profiles and packs, channel bars, stick mapping and arm switch. Overlay looks, language and updates are shared.
+Each aircraft keeps its own rules, warning rules, checks, battery profiles and packs, channel bars, stick mapping and arm switch, and its kind (quad, plane or VTOL), 3D model, FPV tilt, horizon and reticle, and which cards are on. The look of the app, the language and updates are shared.
+Show the aircraft name on the video screen
 Change the layout with the aircraft
 On: the place and size of the cards and the dashboard tiles belong to the aircraft too. Off: the layout stays as it is when you switch, and only the rules, the battery and the rest change.
 Active battery profile

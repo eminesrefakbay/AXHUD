@@ -6,6 +6,7 @@
 
 **1.17.8 (23 December 2026): colour themes and night mode, Sleek as the default look, a Find craft map you can drag and zoom, and a hardening pass (data watchdog, rules, speech, home, last position)**
 
+* **More per aircraft.** Each aircraft now also keeps its kind (Quad, Plane or VTOL), its 3D model, FPV tilt, horizon and reticle, the return reserve, and which cards are on with their opacity. A new aircraft can start as a Quad, a Plane or a VTOL, and with more than one aircraft its name shows on the video screen: tap it to switch (not while armed).
 * **Colour themes and night mode.** Five accent colours and a picker, five box and button background colours and a picker, and a dim-red night mode for the panels, the cards and the video. Sleek is the default look, the MENU button is three dashes, and the Find craft map can be dragged and zoomed.
 * **Layout fixes.** Settings and rule panels are more solid, the pre-flight card is opaque, the window chip no longer covers a card, and the Map page buttons line up.
 * **Hardening.** A watchdog says NO DATA FROM THE RADIO when the feed stops; rules cope with missing values (and the `cell` value stays below 2.5 V per cell); the rule editor warns about unknown variable names; speech tells you when it is dead and restarts; home improves while you stand at the launch point and a re-arm in the air keeps it; the last-position note is saved at disarm, synced, and carries the age of the fix.

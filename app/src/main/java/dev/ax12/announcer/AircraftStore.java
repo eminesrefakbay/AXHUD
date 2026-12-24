@@ -26,11 +26,19 @@ public final class AircraftStore {
     public static final int MAX_NAME = 16;
     private static final Pattern ID = Pattern.compile("[a-z0-9]{1,8}");
 
-    /** What belongs to an aircraft: rules, battery, packs, channel names, stick mapping, arm switch. Looks and language are shared. */
+    /** What belongs to an aircraft: rules, battery, packs, channel bars, stick mapping, arm switch, the look of the flight and the cards. The app's look, language and updates are shared. */
     private static final String[] BASE_KEYS = {
         "rules", "warnRules", "checkRules", "batProfiles", "batActive", "packs", "packActive", "barsConfig",
         "stickMode", "stickRoll", "stickPitch", "stickThrottle", "stickYaw", "stickInvert",
-        "armCh", "armHigh", "armLow", "currentLimit"
+        "armCh", "armHigh", "armLow", "currentLimit", "reserveCfg",
+        // the look of the flight and the kind of aircraft (Quad, Plane, VTOL)
+        "acType", "replayModel", "fpvTilt", "horizonInvPitch", "horizonInvRoll", "shape"
+    };
+    /** Which cards are on and how opaque: they go with the layout (the "layout with the aircraft" switch). */
+    private static final String[] PANEL_KEYS = {
+        "sticksOn", "sticksOpacity", "barsOn", "warnBarOn", "warnBarPos", "statsOn", "statsOpacity", "radarOn", "radarOpacity",
+        "checkOn", "checkOpacity", "chartOn", "chartOpacity", "chartWindow", "chartSeries",
+        "reserveOn", "reserveSize", "reserveOpacity", "reserveHide", "reservePos"
     };
     /** The layout of the screen: where the cards are, how big, and the dashboard tiles. It goes with the aircraft unless the pilot switched that off. */
     private static final String[] LAYOUT_KEYS = layoutKeysList();
@@ -42,6 +50,7 @@ public final class AircraftStore {
         List<String> l = new ArrayList<String>();
         l.add("dashTiles");
         l.add("statsRows");
+        l.addAll(Arrays.asList(PANEL_KEYS));
         for (String tile : new String[]{"sticks", "stats", "radar", "check", "chart"}) {
             for (String suffix : new String[]{"X", "Y", "Scale", "Size", "Pos"}) l.add(tile + suffix);
         }

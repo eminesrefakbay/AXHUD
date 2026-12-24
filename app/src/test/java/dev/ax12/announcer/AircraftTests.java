@@ -67,13 +67,13 @@ public class AircraftTests {
         // ---------- the aircraft store ----------
         AircraftStore st = AircraftStore.createDefault();
         check(st.list().size() == 1 && st.active().name.equals("My aircraft") && st.activeId().equals("a1"), "one aircraft to start with");
-        check(AircraftStore.keys().length == 18 + 27 && AircraftStore.isAircraftKey("rules") && AircraftStore.isLayoutKey("radarX") && AircraftStore.isAircraftKey("chartScale") && !AircraftStore.isLayoutKey("rules") && AircraftStore.isAircraftKey("packs") && !AircraftStore.isAircraftKey("language") && !AircraftStore.isAircraftKey("sticksOn"), "what belongs to an aircraft");
+        check(AircraftStore.keys().length == 25 + 47 && AircraftStore.isAircraftKey("rules") && AircraftStore.isLayoutKey("radarX") && AircraftStore.isAircraftKey("chartScale") && !AircraftStore.isLayoutKey("rules") && AircraftStore.isAircraftKey("packs") && !AircraftStore.isAircraftKey("language") && !AircraftStore.isAircraftKey("mapOn") && AircraftStore.isAircraftKey("sticksOn") && AircraftStore.isLayoutKey("sticksOn") && !AircraftStore.isLayoutKey("fpvTilt") && AircraftStore.isAircraftKey("fpvTilt") && AircraftStore.isAircraftKey("replayModel") && AircraftStore.isAircraftKey("acType") && !AircraftStore.isLayoutKey("acType") && AircraftStore.isAircraftKey("reserveCfg"), "what belongs to an aircraft: the rules, the look of the flight and the cards");
         for (String k : AircraftStore.keys()) check(SettingsFile.isKnown(k), "aircraft setting is in the schema: " + k);
         AircraftStore.Aircraft b = st.add("XL9", settings("ch5 >= 1 -> xl9 armed\n", 1, "1|5|ARM|0\n"));
         check(b != null && b.id.equals("a2") && b.name.equals("XL9") && b.values.size() == 18, "a second aircraft");
         check(st.add("xl9", new HashMap<String, Object>()) == null && st.add("  ", new HashMap<String, Object>()) == null, "names must be new and not empty");
         check(st.validateName("xl9", null).contains("already") && st.validateName("xl9", "a2") == null && st.validateName("", null).contains("name"), "name messages: " + st.validateName("xl9", null));
-        Map<String, Object> mixed = new HashMap<String, Object>(); mixed.put("rules", "x"); mixed.put("language", "tr"); mixed.put("sticksOn", true);
+        Map<String, Object> mixed = new HashMap<String, Object>(); mixed.put("rules", "x"); mixed.put("language", "tr"); mixed.put("mapOn", true);
         AircraftStore.Aircraft c = st.add("Whoop", mixed);
         check(c != null && c.values.size() == 1 && c.values.containsKey("rules"), "only the settings of an aircraft are kept (language and looks are shared)");
         check(st.rename("a3", "Tiny whoop") == null && st.find("a3").name.equals("Tiny whoop") && st.rename("a3", "xl9").contains("already") && st.rename("zz", "X").contains("not exist"), "rename");
@@ -119,9 +119,9 @@ public class AircraftTests {
         check(sw.switchTo("a2", live).get("rules").equals("B edited\n"), "and come back with it");
         check(sw.switchTo("zz", live) == null && sw.activeId().equals("a2"), "an unknown aircraft changes nothing");
         // live settings the app has but an aircraft does not own are never saved into it
-        Map<String, Object> liveWithShared = new HashMap<String, Object>(live); liveWithShared.put("language", "de"); liveWithShared.put("sticksOn", true);
+        Map<String, Object> liveWithShared = new HashMap<String, Object>(live); liveWithShared.put("language", "de"); liveWithShared.put("mapOn", true);
         sw.syncActive(liveWithShared);
-        check(!sw.active().values.containsKey("language") && !sw.active().values.containsKey("sticksOn"), "shared settings are not saved per aircraft");
+        check(!sw.active().values.containsKey("language") && !sw.active().values.containsKey("mapOn"), "shared settings are not saved per aircraft");
         // an aircraft that has no value for a setting leaves the live one alone
         AircraftStore partial = AircraftStore.createDefault(); partial.add("Bare", new HashMap<String, Object>());
         check(partial.switchTo("a2", live).isEmpty(), "an aircraft without saved settings returns none");
@@ -136,6 +136,23 @@ public class AircraftTests {
         check(bs.ignored == 1 && !bs.values.containsKey("aircraftStore"), "a damaged aircraft store in a file is ignored, not half-loaded");
         check(SettingsFile.inspect("B\tfill\ttrue\nS\tpacks\tbad line\n").ignored == 1 && SettingsFile.inspect("B\tfill\ttrue\nS\tpacks\t\n").ignored == 0, "packs are checked, and no packs is fine");
         check(SettingsFile.inspect("B\tfill\ttrue\nS\taircraftActive\tA!\n").ignored == 1, "an aircraft id is checked");
+
+        // the kind of aircraft and the cards go with the aircraft; the cards follow the layout switch, the look and the kind always follow
+        AircraftStore kinds = AircraftStore.createDefault();
+        Map<String, Object> qv = new HashMap<String, Object>(); qv.put("acType", "quad"); qv.put("replayModel", 0); qv.put("fpvTilt", 25); qv.put("sticksOn", false); qv.put("radarOn", true);
+        kinds.active().values.putAll(qv);
+        Map<String, Object> pv = new HashMap<String, Object>(); pv.put("acType", "plane"); pv.put("replayModel", 1); pv.put("fpvTilt", 0); pv.put("sticksOn", true); pv.put("radarOn", false);
+        AircraftStore.Aircraft wing = kinds.add("Wing", pv);
+        check(wing != null && wing.values.get("acType").equals("plane") && wing.values.get("sticksOn").equals(true), "a new aircraft keeps its kind and its cards");
+        Map<String, Object> liveQ = new HashMap<String, Object>(qv);
+        Map<String, Object> toWing = kinds.switchTo(wing.id, liveQ, true);
+        check("plane".equals(toWing.get("acType")) && Integer.valueOf(1).equals(toWing.get("replayModel")) && Boolean.TRUE.equals(toWing.get("sticksOn")), "switching loads the kind, the model and the cards");
+        Map<String, Object> liveW = new HashMap<String, Object>(toWing);
+        Map<String, Object> backToQuad = kinds.switchTo("a1", liveW, false);
+        check("quad".equals(backToQuad.get("acType")) && Integer.valueOf(0).equals(backToQuad.get("replayModel")) && !backToQuad.containsKey("sticksOn") && !backToQuad.containsKey("radarOn"),
+            "with the layout switch off the cards stay as they are, but the kind and the 3D model still change (" + backToQuad.keySet() + ")");
+        check(SettingsFile.parseValue("S", "acType", "vtol") != null && SettingsFile.parseValue("S", "acType", "boat") == null && SettingsFile.isKnown("aircraftChip"), "the kind is quad, plane or vtol");
+        check(BackupGroups.groupOf("sticksOn") == BackupGroups.LAYOUTS && BackupGroups.groupOf("acType") == BackupGroups.SETTINGS && BackupGroups.groupOf("reserveOn") == BackupGroups.BATTERY, "backup groups of the new aircraft settings");
 
         System.out.println(checks + " checks, " + failures + " failures");
         System.exit(failures == 0 ? 0 : 1);

@@ -546,7 +546,6 @@ Off: the button hides and appears when you touch the screen.	Aus: Die Taste vers
 Start-up splash screen (animated, about 3 seconds)	Startbildschirm (animiert, etwa 3 Sekunden)
 Active aircraft	Aktives Fluggerät
 Manage the aircraft (add, rename, delete)...	Fluggeräte verwalten (hinzufügen, umbenennen, löschen)...
-Each aircraft keeps its own rules, warning rules, checks, battery profiles and packs, channel bars, stick mapping and arm switch. Overlay looks, language and updates are shared.	Jedes Fluggerät behält seine eigenen Regeln, Warnregeln, Checks, Akkuprofile und Akkus, Kanalbalken, Stick-Zuordnung und seinen Arm-Schalter. Aussehen der Einblendungen, Sprache und Updates sind gemeinsam.
 Active battery profile	Aktives Akkuprofil
 Edit the packs of this aircraft...	Akkus dieses Fluggeräts bearbeiten...
 Edit the battery profiles (cells and voltage limits)...	Akkuprofile bearbeiten (Zellen und Spannungsgrenzen)...
@@ -1216,3 +1215,8 @@ The position was already {0} old then	Die Position war damals schon {0} alt
 OK: {0} rules. Text test on a number (the rule will never fire): {1}	OK: {0} Regeln. Texttest auf eine Zahl (die Regel löst nie aus): {1}
 Camera session mode (experimental)	Kamera-Sitzungsmodus (experimentell)
 Gives the camera session another operation mode, to try for a shorter pipeline inside the camera. Most modes are refused: the app then uses the normal session and writes the result to the diagnostics. Hidden maker modes can make the camera unstable; if the video stops, set this back to Off.	Gibt der Kamerasitzung einen anderen Betriebsmodus, um eine kürzere Pipeline in der Kamera zu versuchen. Die meisten Modi werden abgelehnt: Die App nutzt dann die normale Sitzung und schreibt das Ergebnis in die Diagnose. Versteckte Herstellermodi können die Kamera instabil machen; wenn das Video stoppt, wieder auf Aus stellen.
+VTOL	VTOL
+What kind of aircraft?	Welche Art von Fluggerät?
+Not while the aircraft is armed.	Nicht, solange das Fluggerät scharf ist.
+Show the aircraft name on the video screen	Namen des Fluggeräts auf dem Videobild anzeigen
+Each aircraft keeps its own rules, warning rules, checks, battery profiles and packs, channel bars, stick mapping and arm switch, and its kind (quad, plane or VTOL), 3D model, FPV tilt, horizon and reticle, and which cards are on. The look of the app, the language and updates are shared.	Jedes Fluggerät behält seine eigenen Regeln, Warnregeln, Prüfungen, Akkuprofile und Packs, Kanalbalken, Steuerknüppel-Zuordnung und seinen Scharfschalter, dazu seine Art (Quad, Flugzeug oder VTOL), das 3D-Modell, die FPV-Neigung, den Horizont und das Fadenkreuz sowie welche Karten an sind. Das Aussehen der App, die Sprache und die Updates gelten für alle.

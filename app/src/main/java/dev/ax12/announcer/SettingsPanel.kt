@@ -184,6 +184,7 @@ interface SettingsHost {
     fun aircraftName(): String
     fun chooseAircraft()
     fun manageAircraft()
+    fun applyAircraftChip()
     fun editPacks()
     fun reserveOn(): Boolean
     fun setReserveOn(on: Boolean)
@@ -717,7 +718,11 @@ class SettingsPanel(private val activity: Activity, private val host: SettingsHo
         section(tr("Aircraft"))
         valueRow(tr("Active aircraft"), host.aircraftName()) { host.chooseAircraft() }
         action(tr("Manage the aircraft (add, rename, delete)...")) { host.manageAircraft() }
-        note(tr("Each aircraft keeps its own rules, warning rules, checks, battery profiles and packs, channel bars, stick mapping and arm switch. Overlay looks, language and updates are shared."))
+        note(tr("Each aircraft keeps its own rules, warning rules, checks, battery profiles and packs, channel bars, stick mapping and arm switch, and its kind (quad, plane or VTOL), 3D model, FPV tilt, horizon and reticle, and which cards are on. The look of the app, the language and updates are shared."))
+        toggle(tr("Show the aircraft name on the video screen"), Prefs.bool(activity, "aircraftChip", true)) {
+            Prefs.setBool(activity, "aircraftChip", it)
+            host.applyAircraftChip()
+        }
         toggle(tr("Change the layout with the aircraft"), host.layoutWithAircraft()) { host.setLayoutWithAircraft(it) }
         note(tr("On: the place and size of the cards and the dashboard tiles belong to the aircraft too. Off: the layout stays as it is when you switch, and only the rules, the battery and the rest change."))
 

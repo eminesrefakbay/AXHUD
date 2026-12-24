@@ -64,11 +64,18 @@ as before. The starting rules, warnings and checks use the new names; an existin
 ## Aircraft profiles and packs
 
 Each aircraft can have its own setup. *Settings > Aircraft and battery > Aircraft* (and the MENU's **Aircraft** item) switch between them; *Manage the
-aircraft* adds one (a copy of the current setup, or the starting settings), renames and deletes.
+aircraft* adds one (a copy of the current setup, or the starting settings of a kind: **Quad, Plane or VTOL**), renames, changes the kind and deletes.
+With more than one aircraft, its name shows on the video screen (top left); tap it to choose another one (not while armed). *Show the aircraft name on
+the video screen* turns it off.
 
-* **Per aircraft:** sound rules, warning rules, pre-flight checks, battery profiles and packs, aux channel bars (names),
-  stick mapping, arm switch and current limit.
-* **Shared by all:** overlay looks and places, language, speech language, camera and video settings, updates.
+* **Per aircraft:** sound rules, warning rules, pre-flight checks, battery profiles and packs, return reserve, aux channel bars (names),
+  stick mode and mapping, arm switch and current limit; **the kind** (Quad, Plane, VTOL), the 3D model, the FPV camera tilt, the horizon
+  inversion and the reticle; and **which cards are on** (sticks, bars, warning bar, statistics, radar, check, chart, return reserve) with
+  their opacity. The cards go with the layout switch below, so they stay as they are if you turn it off.
+* **The kind of a new aircraft** sets its starting look: a Plane and a VTOL are drawn as a plane and their FPV camera looks along the nose; a
+  Quad is drawn as a quad with the camera tilted up. The rules stay the general starting rules for every kind: a stall speed or a safe climb
+  rate belongs to your aircraft, so the app does not guess it. Edit the rules once for each aircraft.
+* **Shared by all:** the look of the app (colours, shape, night mode), language, speech language, camera and video settings, maps, logging, updates.
 * Switching saves what you changed on the aircraft you leave and loads the other one; nothing is lost on the way. The screens are
   rebuilt for a moment. Your existing setup becomes the first aircraft, "My aircraft".
 * The pre-flight checklist shows the aircraft and the pack under its title, so you see before arming that the right setup is loaded.

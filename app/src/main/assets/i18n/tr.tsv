@@ -546,7 +546,6 @@ Off: the button hides and appears when you touch the screen.	Kapalı: düğme gi
 Start-up splash screen (animated, about 3 seconds)	Açılış ekranı (hareketli, yaklaşık 3 saniye)
 Active aircraft	Etkin hava aracı
 Manage the aircraft (add, rename, delete)...	Hava araçlarını yönet (ekle, yeniden adlandır, sil)...
-Each aircraft keeps its own rules, warning rules, checks, battery profiles and packs, channel bars, stick mapping and arm switch. Overlay looks, language and updates are shared.	Her hava aracı kendi kurallarını, uyarı kurallarını, kontrollerini, batarya profillerini ve paketlerini, kanal çubuklarını, stick eşlemesini ve arm anahtarını saklar. Ekran katmanlarının görünümü, dil ve güncellemeler ortaktır.
 Active battery profile	Etkin batarya profili
 Edit the packs of this aircraft...	Bu hava aracının paketlerini düzenle...
 Edit the battery profiles (cells and voltage limits)...	Batarya profillerini düzenle (hücre sayısı ve voltaj sınırları)...
@@ -1216,3 +1215,8 @@ The position was already {0} old then	Konum o zaman zaten {0} eskiydi
 OK: {0} rules. Text test on a number (the rule will never fire): {1}	Tamam: {0} kural. Sayıya metin testi uygulanmış (kural hiç çalışmaz): {1}
 Camera session mode (experimental)	Kamera oturum modu (deneysel)
 Gives the camera session another operation mode, to try for a shorter pipeline inside the camera. Most modes are refused: the app then uses the normal session and writes the result to the diagnostics. Hidden maker modes can make the camera unstable; if the video stops, set this back to Off.	Kamera oturumuna başka bir çalışma modu verir; amaç kameranın içindeki işlem hattını kısaltmaktır. Çoğu mod reddedilir: uygulama bu durumda normal oturumu kullanır ve sonucu tanılama kaydına yazar. Üreticiye ait gizli modlar kamerayı kararsız yapabilir; video durursa bunu tekrar Kapalı yapın.
+VTOL	VTOL
+What kind of aircraft?	Ne tür bir hava aracı?
+Not while the aircraft is armed.	Hava aracı armlıyken değil.
+Show the aircraft name on the video screen	Hava aracının adını video ekranında göster
+Each aircraft keeps its own rules, warning rules, checks, battery profiles and packs, channel bars, stick mapping and arm switch, and its kind (quad, plane or VTOL), 3D model, FPV tilt, horizon and reticle, and which cards are on. The look of the app, the language and updates are shared.	Her hava aracı kendi kurallarını, uyarı kurallarını, kontrollerini, pil profillerini ve paketlerini, kanal çubuklarını, kumanda eşlemesini ve arm anahtarını; ayrıca türünü (quad, uçak veya VTOL), 3D modelini, FPV eğimini, yapay ufku, nişan işaretini ve hangi kartların açık olduğunu saklar. Uygulamanın görünümü, dil ve güncellemeler ortaktır.

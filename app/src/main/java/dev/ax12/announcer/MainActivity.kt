@@ -70,6 +70,17 @@ class MainActivity : Activity() {
     private var batteryCells = 6
     private var batteryName = ""
     private var aircraftName = ""
+    /** The aircraft in use, on the video screen (a tap chooses another one); shown when there is more than one aircraft. */
+    private var aircraftChip: TextView? = null
+    private var aircraftChipWanted = false
+
+    /** The chip steps aside while a warning shows at the top, on the dashboard and on the map page. */
+    private fun updateAircraftChip() {
+        val c = aircraftChip ?: return
+        val clash = warningText.visibility == View.VISIBLE && Prefs.int(this, "warnBarPos", 0) == 0
+        val v = if (aircraftChipWanted && !clash && !dashboardOn && !mapPageOn) View.VISIBLE else View.GONE
+        if (c.visibility != v) c.visibility = v
+    }
     private var splash: SplashOverlay? = null
     private val splashHide = Runnable { splash?.dismiss() }
     /** The first time (and after a guide update), once the splash and the permission dialog are out of the way. */
@@ -275,6 +286,22 @@ class MainActivity : Activity() {
         warningText.visibility = View.GONE
         frame.addView(warningText, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         warningBar = WarningBar(warningText)
+        val chip = TextView(this)
+        chip.textSize = 14f
+        chip.setTypeface(null, Typeface.BOLD)
+        chip.setPadding(dp(10), dp(6), dp(10), dp(6))
+        chip.background = CardStyle.panelBackground(resources.displayMetrics.density, 0xB3000000.toInt())
+        chip.elevation = dp(7).toFloat()
+        chip.visibility = View.GONE
+        chip.setOnClickListener {
+            if (flightStats.armed()) Toasts.make(this, tr("Not while the aircraft is armed."), Toast.LENGTH_SHORT).show()
+            else chooseAircraft()
+        }
+        frame.addView(chip, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.START).also {
+            it.topMargin = dp(8)
+            it.leftMargin = dp(8)
+        })
+        aircraftChip = chip
 
         statsView = FlightStatsView(this)
         statsView.visibility = View.GONE
@@ -1178,6 +1205,7 @@ class MainActivity : Activity() {
                 if (replay == null) {
                     engine?.update(numbers, sample.texts, sampleNow)
                     warningBar.update(numbers, sample.texts, sampleNow)
+                    updateAircraftChip()
                     checkEngine?.update(numbers, sample.texts, sampleNow)
                     if (sampleNow - lastTileUpdate >= 200) {
                         lastTileUpdate = sampleNow
@@ -1363,6 +1391,7 @@ class MainActivity : Activity() {
         override fun aircraftName(): String = this@MainActivity.aircraftName
         override fun chooseAircraft() = this@MainActivity.chooseAircraft()
         override fun manageAircraft() = this@MainActivity.manageAircraft()
+        override fun applyAircraftChip() = applyFlightConfig()
         override fun editPacks() = this@MainActivity.editPacks()
         override fun reserveOn(): Boolean = Prefs.bool(this@MainActivity, "reserveOn", false)
         override fun setReserveOn(on: Boolean) { Prefs.setBool(this@MainActivity, "reserveOn", on); extras.reload() }
@@ -1727,6 +1756,12 @@ class MainActivity : Activity() {
         batteryCells = profile.cells
         batteryName = Battery.label(this)
         aircraftName = Aircraft.activeName(this)
+        aircraftChip?.let {
+            it.text = aircraftName
+            it.setTextColor(if (Theme.night) Theme.nightColor(android.graphics.Color.WHITE) else android.graphics.Color.WHITE)
+        }
+        aircraftChipWanted = Prefs.bool(this, "aircraftChip", true) && Aircraft.store(this).list().size > 1
+        updateAircraftChip()
         flightStats.configure(
             Prefs.int(this, "armCh", 5).coerceIn(1, 16),
             Prefs.int(this, "armHigh", 1750).toDouble(),
@@ -3255,6 +3290,15 @@ class MainActivity : Activity() {
             name.filters = arrayOf(android.text.InputFilter.LengthFilter(AircraftStore.MAX_NAME))
             name.setText(a.name)
             line.addView(name, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            val typeBtn = Button(this)
+            fun typeNow(): String = (if (a.id == store.activeId()) Aircraft.typeOf(this) else (a.values["acType"] as? String)).let { if (it != null && Aircraft.TYPES.contains(it)) it else "quad" }
+            typeBtn.text = Aircraft.typeLabel(typeNow())
+            typeBtn.setOnClickListener {
+                val next = Aircraft.TYPES[(Aircraft.TYPES.indexOf(typeNow()) + 1) % Aircraft.TYPES.size]
+                Aircraft.retype(this, store, a.id, next)
+                typeBtn.text = Aircraft.typeLabel(next)
+            }
+            line.addView(typeBtn)
             if (a.id == store.activeId()) {
                 val inUse = TextView(this)
                 inUse.text = tr("In use")
@@ -3297,7 +3341,16 @@ class MainActivity : Activity() {
         body.addView(addCopy)
         val addNew = Button(this)
         addNew.text = tr("Add: starting settings")
-        addNew.setOnClickListener { addAircraft(Aircraft.startingValues(this)) }
+        addNew.setOnClickListener {
+            val labels = Array(Aircraft.TYPES.size) { Aircraft.typeLabel(Aircraft.TYPES[it]) }
+            Immersive.show(
+                Sunlight.builder(this)
+                    .setTitle(tr("What kind of aircraft?"))
+                    .setItems(labels) { _, which -> addAircraft(Aircraft.startingValues(this, Aircraft.TYPES[which])) }
+                    .setNegativeButton(tr("Cancel"), null)
+                    .create()
+            )
+        }
         body.addView(addNew)
         val scroll = ScrollView(this)
         scroll.addView(body)
