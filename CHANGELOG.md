@@ -2,6 +2,7 @@
 
 ## 1.17.8
 
+Disarming no longer waits for the slow sync of the log to the disk: the last rows and the end line are written to the file first, then the screen goes on while the sync finishes behind (a failure is still reported afterwards).
 Video latency lab: a new "Camera session mode (experimental)" row in Settings, Expert. It asks the camera for another session operation mode (the constrained high-speed mode or the first maker modes) to try for a shorter pipeline; a mode the camera refuses falls back to the normal session and the result is written to the diagnostics.
 Docs: the README has a Screenshots section (8 pictures in `docs/images/`, coordinates hidden).
 Hardening (second pass): a flight log that stops writing in flight (card pulled or full) now shows LOG STOPPED on the warning bar and is spoken once; the log is synced to the card every 5 seconds, not only at the end; Find craft says how old a saved position already was when its note was written; a video file whose end failed is kept and reported (Diagnostics) instead of deleted.

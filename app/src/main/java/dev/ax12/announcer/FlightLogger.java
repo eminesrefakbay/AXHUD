@@ -269,6 +269,8 @@ public final class FlightLogger {
         private volatile String footer;
         private volatile boolean closing;
         private volatile boolean finished;       // the file is closed and nothing more will be written or reported
+        /** Counted down when the last row and the footer are written to the file (before the slow sync to the disk): close() waits for this. */
+        private final java.util.concurrent.CountDownLatch flushed = new java.util.concurrent.CountDownLatch(1);
 
         Sink(File f, int capacity, boolean start) throws IOException { this(new FileOutputStream(f), capacity, start); }
 
@@ -302,7 +304,7 @@ public final class FlightLogger {
                 // still notices "closing" when it has caught up.
                 queue.offer(END, 150, TimeUnit.MILLISECONDS);
                 long left = Math.max(1, (deadline - System.nanoTime()) / 1_000_000L);
-                thread.join(left);
+                flushed.await(left, TimeUnit.MILLISECONDS);      // the rows and the footer are in the file; the sync to the disk goes on behind
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
@@ -345,11 +347,13 @@ public final class FlightLogger {
                 }
                 writeFooter();
                 out.flush();
+                flushed.countDown();
             } catch (IOException e) {
                 failure = I18n.t("The log file cannot be written");
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             } finally {
+                flushed.countDown();
                 closeOut();
                 finished = true;
             }
