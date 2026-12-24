@@ -1214,3 +1214,5 @@ LOG STOPPED	LOG GESTOPPT
 Log stopped	Log gestoppt
 The position was already {0} old then	Die Position war damals schon {0} alt
 OK: {0} rules. Text test on a number (the rule will never fire): {1}	OK: {0} Regeln. Texttest auf eine Zahl (die Regel löst nie aus): {1}
+Camera session mode (experimental)	Kamera-Sitzungsmodus (experimentell)
+Gives the camera session another operation mode, to try for a shorter pipeline inside the camera. Most modes are refused: the app then uses the normal session and writes the result to the diagnostics. Hidden maker modes can make the camera unstable; if the video stops, set this back to Off.	Gibt der Kamerasitzung einen anderen Betriebsmodus, um eine kürzere Pipeline in der Kamera zu versuchen. Die meisten Modi werden abgelehnt: Die App nutzt dann die normale Sitzung und schreibt das Ergebnis in die Diagnose. Versteckte Herstellermodi können die Kamera instabil machen; wenn das Video stoppt, wieder auf Aus stellen.

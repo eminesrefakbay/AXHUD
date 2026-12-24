@@ -168,6 +168,10 @@ public class AuditTests {
         check(main.contains("checkFeed(") && main.contains("FEED_STALE_MS") && main.contains("MAX_PENDING_SAMPLES"), "the feed watchdog and the sample limit are in the tick");
         check(main.contains("warningBar.setFeedLost(false)"), "the watchdog starts again when the screen comes back");
         check(read("app/src/main/java/dev/ax12/announcer/WarningBar.kt").contains("NO DATA FROM THE RADIO"), "the warning bar shows the lost feed");
+        String cam = read("app/src/main/java/dev/ax12/announcer/CameraPreview.kt");
+        check(cam.contains("SESSION_MODES") && cam.contains("modeFailed = true") && cam.contains("d.createCaptureSession(targets, cb, handler)"), "an experimental session mode that the camera refuses falls back to the normal session");
+        check(cam.contains("modeFailed = false"), "a new video start tries the chosen session mode again");
+        check(read("app/src/main/java/dev/ax12/announcer/SettingsFile.java").contains("\"latMode\""), "the session mode is in the settings backup");
         String sp = read("app/src/main/java/dev/ax12/announcer/Speaker.kt");
         check(sp.contains("synchronized(lock)") && sp.contains("onFailed") && sp.contains("MAX_ATTEMPTS") && sp.contains("MAX_WAIT_MS"), "the speaker is locked, retries, gives up loudly and drops old words");
         String fx = read("app/src/main/java/dev/ax12/announcer/FlightExtras.kt");

@@ -1214,3 +1214,5 @@ LOG STOPPED	KAYIT DURDU
 Log stopped	Kayıt durdu
 The position was already {0} old then	Konum o zaman zaten {0} eskiydi
 OK: {0} rules. Text test on a number (the rule will never fire): {1}	Tamam: {0} kural. Sayıya metin testi uygulanmış (kural hiç çalışmaz): {1}
+Camera session mode (experimental)	Kamera oturum modu (deneysel)
+Gives the camera session another operation mode, to try for a shorter pipeline inside the camera. Most modes are refused: the app then uses the normal session and writes the result to the diagnostics. Hidden maker modes can make the camera unstable; if the video stops, set this back to Off.	Kamera oturumuna başka bir çalışma modu verir; amaç kameranın içindeki işlem hattını kısaltmaktır. Çoğu mod reddedilir: uygulama bu durumda normal oturumu kullanır ve sonucu tanılama kaydına yazar. Üreticiye ait gizli modlar kamerayı kararsız yapabilir; video durursa bunu tekrar Kapalı yapın.

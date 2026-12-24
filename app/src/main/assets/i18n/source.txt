@@ -962,6 +962,8 @@ Recording preset (like the stock app)
 Picture processing off (noise reduction, sharpening, 3D noise reduction)
 Smaller video stream (1280x720 instead of 1920x1080)
 Show the video on a SurfaceView (like the stock app)
+Camera session mode (experimental)
+Gives the camera session another operation mode, to try for a shorter pipeline inside the camera. Most modes are refused: the app then uses the normal session and writes the result to the diagnostics. Hidden maker modes can make the camera unstable; if the video stops, set this back to Off.
 Video recording (test)
 Records the camera's picture to a file in the flight log folder. The recorder is a second stream of the camera, so measure the video delay with it on and off before you trust it in flight. Off is the normal behavior. The video is the clean camera picture; the instruments are drawn again from the log when you replay the flight.
 Recording

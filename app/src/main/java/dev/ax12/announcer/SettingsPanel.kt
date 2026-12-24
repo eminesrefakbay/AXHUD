@@ -994,6 +994,12 @@ class SettingsPanel(private val activity: Activity, private val host: SettingsHo
             Prefs.setBool(activity, "latSurface", it)
             host.restartVideo()
         }
+        valueRow(tr("Camera session mode (experimental)"), sessionModeLabel()) {
+            Prefs.setInt(activity, "latMode", (Prefs.int(activity, "latMode", 0) + 1) % CameraPreview.SESSION_MODES.size)
+            host.restartVideo()
+            refresh()
+        }
+        note(tr("Gives the camera session another operation mode, to try for a shorter pipeline inside the camera. Most modes are refused: the app then uses the normal session and writes the result to the diagnostics. Hidden maker modes can make the camera unstable; if the video stops, set this back to Off."))
 
         section(tr("Video recording (test)"))
         note(tr("Records the camera's picture to a file in the flight log folder. The recorder is a second stream of the camera, so measure the video delay with it on and off before you trust it in flight. Off is the normal behavior. The video is the clean camera picture; the instruments are drawn again from the log when you replay the flight."))
@@ -1020,6 +1026,7 @@ class SettingsPanel(private val activity: Activity, private val host: SettingsHo
             confirm(tr("Switch every expert setting back to its normal value? The video restarts; the serial link choice applies the next time the app starts."), tr("Switch back")) {
                 Prefs.setInt(activity, "sdkLink", SdkLink.DEFAULT)
                 for (k in arrayOf("latRecord", "latQuiet", "lat720", "latSurface")) Prefs.setBool(activity, k, false)
+                Prefs.setInt(activity, "latMode", 0)
                 Prefs.setInt(activity, "recMode", 0)
                 Prefs.setInt(activity, "recTurn", 270)
                 host.setVariablesOn(false)
@@ -1028,6 +1035,11 @@ class SettingsPanel(private val activity: Activity, private val host: SettingsHo
                 refresh()
             }
         }
+    }
+
+    private fun sessionModeLabel(): String {
+        val t = CameraPreview.sessionModeLabel(Prefs.int(activity, "latMode", 0))
+        return if (t.isEmpty()) tr("Off") else t
     }
 
     private fun recModeLabel(): String = when (Prefs.int(activity, "recMode", 0)) {

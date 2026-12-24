@@ -16,6 +16,7 @@ import android.hardware.camera2.CameraCaptureSession
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraDevice
 import android.hardware.camera2.CameraManager
+import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
@@ -68,6 +69,8 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
     /** The video recorder (Settings > Expert settings > Video recording): when it is on, the camera session gets its encoder as a second output. */
     var recorder: VideoRecorder? = null
     private var recorderFailed = false
+    /** The experimental session mode (Settings > Expert > Video latency lab) was refused: use the normal session from now on. */
+    private var modeFailed = false
 
     var rotation: Int = Prefs.rotation(activity)
         private set
@@ -249,6 +252,7 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
     fun restart() {
         main.removeCallbacks(retry)
         recorderFailed = false
+        modeFailed = false
         if (useSurface) closeCamera() else onCameraThread { closeCamera() }
         if (running) {
             applyMode()
@@ -360,22 +364,32 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
         try {
             val request = createRequest(d)
             for (t in targets) request.addTarget(t)
-            d.createCaptureSession(targets, object : CameraCaptureSession.StateCallback() {
+            val mode = if (modeFailed || Build.VERSION.SDK_INT < 28) 0 else SESSION_MODES[Prefs.int(activity, "latMode", 0).coerceIn(0, SESSION_MODES.size - 1)]
+            val cb = object : CameraCaptureSession.StateCallback() {
                 override fun onConfigured(s: CameraCaptureSession) {
                     if (!running) {
                         s.close()
                         return
                     }
                     session = s
+                    if (mode != 0) Diagnostics.event("camera", "session mode 0x" + Integer.toHexString(mode) + " accepted by the camera (" + s.javaClass.simpleName + ")")
                     try {
                         s.setRepeatingRequest(request.build(), if (useSurface) frameCounter else null, handler)
                         message = tr("Waiting for video...")
                     } catch (e: Exception) {
+                        if (mode != 0) {                                // e.g. a high-speed session needs bursts: give up this mode
+                            modeFailed = true
+                            Diagnostics.event("camera", "session mode 0x" + Integer.toHexString(mode) + " configured but cannot repeat a request: " + e.message)
+                        }
                         message = tr("Preview failed: {0}", e.message)
                         scheduleRetry()
                     }
                 }
                 override fun onConfigureFailed(s: CameraCaptureSession) {
+                    if (mode != 0) {
+                        modeFailed = true
+                        Diagnostics.event("camera", "session mode 0x" + Integer.toHexString(mode) + " refused by the camera; using the normal session")
+                    }
                     if (recSurface != null) {                       // the camera does not take a second stream: carry on without recording
                         recorderFailed = true
                         message = tr("The camera cannot record while it shows the picture")
@@ -384,7 +398,22 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
                     }
                     scheduleRetry()
                 }
-            }, handler)
+            }
+            var asked = false
+            if (mode != 0) {
+                // The session type of a SessionConfiguration is handed to the camera as its operation mode, so a vendor mode can be tried
+                // without a hidden API. A mode the framework or the camera does not take falls back to the normal session.
+                try {
+                    val outs = ArrayList<android.hardware.camera2.params.OutputConfiguration>()
+                    for (t in targets) outs.add(android.hardware.camera2.params.OutputConfiguration(t))
+                    d.createCaptureSession(android.hardware.camera2.params.SessionConfiguration(mode, outs, { r -> handler.post(r) }, cb))
+                    asked = true
+                } catch (e: Exception) {
+                    modeFailed = true
+                    Diagnostics.event("camera", "session mode 0x" + Integer.toHexString(mode) + " not possible: " + e.javaClass.simpleName + " " + e.message)
+                }
+            }
+            if (!asked) d.createCaptureSession(targets, cb, handler)
         } catch (e: Exception) {
             if (recSurface != null) recorderFailed = true
             message = tr("Session error: {0}", e.message)
@@ -528,5 +557,16 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
         }
         m.postRotate(rot.toFloat(), cx, cy)
         view.setTransform(m)
+    }
+
+    companion object {
+        /** The session modes the video latency lab can ask for: 0 = the normal session, 1 = the constrained high-speed mode,
+         *  then the first vendor modes (0x8000 and up are reserved for the camera maker). */
+        val SESSION_MODES = intArrayOf(0, 1, 0x8000, 0x8001, 0x8002, 0x8003, 0x8004, 0x8005)
+
+        fun sessionModeLabel(index: Int): String {
+            val m = SESSION_MODES[index.coerceIn(0, SESSION_MODES.size - 1)]
+            return if (m == 0) "" else if (m < 0x8000) m.toString() else "0x" + Integer.toHexString(m)
+        }
     }
 }

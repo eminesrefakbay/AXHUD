@@ -2,6 +2,7 @@
 
 ## 1.17.8
 
+Video latency lab: a new "Camera session mode (experimental)" row in Settings, Expert. It asks the camera for another session operation mode (the constrained high-speed mode or the first maker modes) to try for a shorter pipeline; a mode the camera refuses falls back to the normal session and the result is written to the diagnostics.
 Docs: the README has a Screenshots section (8 pictures in `docs/images/`, coordinates hidden).
 Hardening (second pass): a flight log that stops writing in flight (card pulled or full) now shows LOG STOPPED on the warning bar and is spoken once; the log is synced to the card every 5 seconds, not only at the end; Find craft says how old a saved position already was when its note was written; a video file whose end failed is kept and reported (Diagnostics) instead of deleted.
 Night mode and dialogs (from photos): dialogs get a dim red window and buttons at night; the switches in the rule lists use the accent colour (they were always light blue); the approval-window chip is dim red at night; the column titles of the Packs and Battery profiles dialogs stand over their fields. The rule editor warns when a text test (contains, is) is used on a number, such as `cell contains "$low"`, which can never fire.
