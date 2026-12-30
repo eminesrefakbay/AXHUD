@@ -2,6 +2,8 @@
 
 ## 1.17.8
 
+Welcome voice: the app says "Welcome to AX-HUD" once when it starts (in the speech language; not again when the screen is rebuilt). Settings, Speech has a switch ("Say a welcome when the app starts", on by default); it follows the Speech on switch, so a muted app stays silent.
+Sound rules follow the voice language: the starting rules (and only those) are spoken in the language of the voice, also when they were saved in another one, and the change applies at once when you cycle the speech language. The saved text is not changed, and words you wrote or edited yourself are spoken exactly as written.
 Per aircraft: the kind (Quad, Plane, VTOL), the 3D model, FPV tilt, horizon inversion, reticle, return reserve and the cards (on or off, opacity, bar position) now belong to the aircraft; a new aircraft starts from a kind; the aircraft name shows on the video screen with a one-tap switch (not while armed). Aircraft saved before keep what they have and take the new settings the first time you switch away from them.
 Disarming no longer waits for the slow sync of the log to the disk: the last rows and the end line are written to the file first, then the screen goes on while the sync finishes behind (a failure is still reported afterwards).
 Video latency lab: a new "Camera session mode (experimental)" row in Settings, Expert. It asks the camera for another session operation mode (the constrained high-speed mode or the first maker modes) to try for a shorter pipeline; a mode the camera refuses falls back to the normal session and the result is written to the diagnostics.

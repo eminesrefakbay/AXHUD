@@ -793,6 +793,9 @@ class SettingsPanel(private val activity: Activity, private val host: SettingsHo
 
         section(tr("Speech"))
         toggle(tr("Speech on"), host.speechOn()) { host.setSpeechOn(it) }
+        toggle(tr("Say a welcome when the app starts"), Prefs.bool(activity, "welcomeVoice", true)) {
+            Prefs.setBool(activity, "welcomeVoice", it)
+        }
         action(tr("Speak a test sentence")) { host.speakTest() }
     }
 

@@ -69,9 +69,16 @@ public final class RuleEngine {
         for (Rule r : rules) states.add(new State(r));
     }
 
+    private SpokenTranslator translator = SpokenTranslator.none();
+
+    /** The starting texts are spoken in the voice language (see SpokenTranslator); the rules themselves are not changed. */
+    public void setTranslator(SpokenTranslator t) {
+        translator = t != null ? t : SpokenTranslator.none();
+    }
+
     private void say(String text, boolean urgent) {
         if (out == null) return;
-        out.say(TextTemplate.expand(text, curValues, curTexts), urgent);
+        out.say(TextTemplate.expand(translator.map(text), curValues, curTexts), urgent);
     }
 
     /** Forget all state (use after reloading channels or a link loss) so the next reading is silent again. */

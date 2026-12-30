@@ -869,6 +869,7 @@ Rotate video
 Scale
 Fill (stretch)
 Speech on
+Say a welcome when the app starts
 Speak a test sentence
 OSD overlays (drawn over the video)
 Stick view: roll, pitch, yaw and throttle

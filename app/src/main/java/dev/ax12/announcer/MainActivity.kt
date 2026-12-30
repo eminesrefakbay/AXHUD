@@ -254,6 +254,10 @@ class MainActivity : Activity() {
             Diagnostics.event("speech", "the speech engine could not be started", "warn")
             Toasts.make(this, tr("Speech is not working: Android's text-to-speech did not start. Check Android Settings, Text-to-speech output. The warning bar still works."), Toast.LENGTH_LONG).show()
         }
+        if (!StartupState.welcomed && Prefs.bool(this, "welcomeVoice", true)) {      // once per start of the app, not each time the screen is rebuilt
+            StartupState.welcomed = true
+            speaker.say(I18n.tIn(Lang.speechCode(this), "Welcome to AX-HUD"), false)
+        }
         camera = CameraPreview(this, texture, findViewById<SurfaceView>(R.id.surface))
 
         buildTestPanel()
@@ -1049,6 +1053,7 @@ class MainActivity : Activity() {
     private fun reloadRules() {
         val parsed = RuleParser.parse(Prefs.rules(this), Battery.macros(this))
         engine = RuleEngine(parsed, speaker)          // a new engine starts silent
+        engine?.setTranslator(SpokenTranslator.forLanguage(Lang.speechCode(this)))   // starting texts follow the voice language
         sdkScaler = when (parsed.settings.scale) {
             "percent" -> ChannelScaler(false, ChannelScaler.Mode.PERCENT)
             "permille" -> ChannelScaler(false, ChannelScaler.Mode.PERMILLE)
@@ -1380,6 +1385,7 @@ class MainActivity : Activity() {
             val i = order.indexOf(Prefs.speechLanguage(this@MainActivity)).coerceAtLeast(0)
             Prefs.setSpeechLanguage(this@MainActivity, order[(i + 1) % order.size])
             speaker.setLanguage(Lang.locale(Lang.speechCode(this@MainActivity)))
+            engine?.setTranslator(SpokenTranslator.forLanguage(Lang.speechCode(this@MainActivity)))     // the rules speak the new language at once
             Toasts.make(this@MainActivity, if (speaker.languageOk()) tr("The voice now speaks {0}.", Lang.nativeName(Lang.speechCode(this@MainActivity))) else voiceMissingText(), Toast.LENGTH_LONG).show()
         }
         override fun exportRules() = this@MainActivity.exportRules()
