@@ -1236,7 +1236,7 @@ class MainActivity : Activity() {
             checkLog()
             checkFeed(now, replay == null && !testVisible && !waitingForSdk && sdkRunning)
             if (liveSampleUpdated && replay == null) {
-                if (sticksEnabled) sticksView.update(latestNumbers)
+                if (sticksEnabled) sticksView.update(latestNumbers, latestTexts)
                 dashboard.updateFast(latestNumbers, latestTexts)
             }
             if (varsVisible && now - lastVarsUpdate > 250) {
@@ -1968,7 +1968,7 @@ class MainActivity : Activity() {
         }
         BatteryProfiles.addDerived(m, replayCells)
         replayMapNumbers = m
-        if (sticksEnabled) sticksView.update(m)
+        if (sticksEnabled) sticksView.update(m, replayTexts)
         dashboard.updateFast(m, replayTexts)
         if (now - replayTilesLast >= 100) {
             replayTilesLast = now
@@ -2663,7 +2663,7 @@ class MainActivity : Activity() {
             StickLayout.axisName(layout, mode, false, false, roll, pitch, throttle, yaw)
         )
         val boxDp = intArrayOf(64, 96, 132)[Prefs.int(this, "sticksSize", 1).coerceIn(0, 2)]
-        sticksView.configure(layout, Prefs.int(this, "stickInvert", 0), names, boxDp)
+        sticksView.configure(layout, Prefs.int(this, "stickInvert", 0), names, boxDp, mode)
         sticksView.setBars(AuxBars.decode(Prefs.barsConfig(this)), Prefs.bool(this, "barsOn", true))
         fader.setOpacity(sticksView, floatArrayOf(0.35f, 0.65f, 0.95f)[Prefs.int(this, "sticksOpacity", 1).coerceIn(0, 2)])
         fader.set(sticksView, sticksEnabled)
@@ -2694,29 +2694,21 @@ class MainActivity : Activity() {
 
     /** Eight bars, four on each side of the sticks: on or off, which channel, and the name shown on the overlay. */
     private fun editChannelBars() {
-        val bars = AuxBars.decode(Prefs.barsConfig(this))
+        val bars = AuxBars.decode(Prefs.barsConfig(this)).toMutableList()       // working copies: the ranges and the flight mode flag live here
         val body = LinearLayout(this)
         body.orientation = LinearLayout.VERTICAL
         body.setPadding(dp(16), dp(8), dp(16), dp(8))
 
+        val cols = TextView(this)
+        cols.text = tr("On      Channel      Name on the stick card      States")
+        cols.textSize = 11f
+        cols.setPadding(0, dp(4), 0, 0)
+        body.addView(cols)
+
         val boxes = ArrayList<CheckBox>()
         val chans = ArrayList<EditText>()
         val nameFields = ArrayList<EditText>()
-        val reverseBoxes = ArrayList<CheckBox>()
         for (i in 0 until AuxBars.SLOTS) {
-            if (i == 0 || i == 4) {
-                val head = TextView(this)
-                head.text = if (i == 0) tr("Left of the sticks") else tr("Right of the sticks")
-                head.textSize = 14f
-                head.setTypeface(null, Typeface.BOLD)
-                head.setTextColor(CardStyle.TITLE)
-                head.setPadding(0, dp(12), 0, dp(2))
-                body.addView(head)
-                val cols = TextView(this)
-                cols.text = tr("On      Channel      Name on the overlay                 Reverse")
-                cols.textSize = 11f
-                body.addView(cols)
-            }
             val row = LinearLayout(this)
             row.orientation = LinearLayout.HORIZONTAL
             row.gravity = Gravity.CENTER_VERTICAL
@@ -2733,17 +2725,18 @@ class MainActivity : Activity() {
             name.setSingleLine(true)
             name.filters = arrayOf(android.text.InputFilter.LengthFilter(AuxBars.MAX_NAME))
             row.addView(name, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            val rev = CheckBox(this)
-            rev.isChecked = bars[i].invert
-            row.addView(rev)
+            val states = Button(this)
+            states.isAllCaps = false
+            states.text = tr("States...")
+            states.setOnClickListener { editBarStates(bars, i, name.text.toString()) }
+            row.addView(states)
             body.addView(row)
-            reverseBoxes.add(rev)
             boxes.add(on)
             chans.add(ch)
             nameFields.add(name)
         }
         val hint = TextView(this)
-        hint.text = tr("A bar fills with the channel value. Gray-blue = low, amber = middle, green = high. Names are written along the bar; a short name reads best.\n\nReverse: tick it for a switch that is reversed in the radio, so the bar shows the switch the way you flip it (up = full and green). Only the picture changes: sound and warning rules still use the real channel values.")
+        hint.text = tr("Every ticked switch is a tile on the stick card. States: what each position of the switch is called (for example ACRO, HORIZON, ANGLE, or OFF and ARMED). One switch can be the flight mode switch: the card then compares it with the flight mode the flight controller reports.")
         hint.textSize = 12f
         hint.setPadding(0, dp(10), 0, 0)
         body.addView(hint)
@@ -2761,10 +2754,10 @@ class MainActivity : Activity() {
         dlg.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
             val d = AuxBars.defaults()
             for (i in 0 until AuxBars.SLOTS) {
+                bars[i] = d[i]
                 boxes[i].isChecked = d[i].enabled
                 chans[i].setText(d[i].channel.toString())
                 nameFields[i].setText(d[i].name)
-                reverseBoxes[i].isChecked = false
             }
         }
         dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
@@ -2776,7 +2769,7 @@ class MainActivity : Activity() {
                     bad = tr("Bar {0}: the channel must be 1 to 16", (i + 1))
                     break
                 }
-                list.add(AuxBars.Bar(boxes[i].isChecked, ch, AuxBars.cleanName(nameFields[i].text.toString(), ch), reverseBoxes[i].isChecked))
+                list.add(AuxBars.Bar(boxes[i].isChecked, ch, AuxBars.cleanName(nameFields[i].text.toString(), ch), bars[i].invert, bars[i].rules, bars[i].mode))
             }
             if (bad != null) {
                 Toasts.make(this, bad, Toast.LENGTH_SHORT).show()
@@ -2785,6 +2778,140 @@ class MainActivity : Activity() {
                 applyOverlayPrefs()
                 dlg.dismiss()
             }
+        }
+    }
+
+    /** The positions of one switch: ranges of the channel value with a name and a colour, and whether it picks the flight mode. */
+    private fun editBarStates(bars: MutableList<AuxBars.Bar>, index: Int, shownName: String) {
+        val bar = bars[index]
+        class Row(val box: LinearLayout, val lo: EditText, val hi: EditText, val name: EditText, val color: Button, var colorCode: Int)
+        val rows = ArrayList<Row>()
+        val colorNames = arrayOf(tr("Gray"), tr("Amber"), tr("Green"), tr("Accent"), tr("Red"))
+        val colorValues = intArrayOf(0xFF8497A8.toInt(), CardStyle.WARN, CardStyle.OK, CardStyle.ACCENT, CardStyle.BAD)
+
+        val body = LinearLayout(this)
+        body.orientation = LinearLayout.VERTICAL
+        body.setPadding(dp(16), dp(8), dp(16), dp(8))
+        val modeBox = CheckBox(this)
+        modeBox.text = tr("This switch picks the flight mode")
+        modeBox.isChecked = bar.mode
+        body.addView(modeBox)
+        val head = TextView(this)
+        head.text = tr("From      To      Name      Color")
+        head.textSize = 11f
+        head.setPadding(0, dp(8), 0, 0)
+        body.addView(head)
+        val list = LinearLayout(this)
+        list.orientation = LinearLayout.VERTICAL
+        body.addView(list)
+
+        fun paint(r: Row) {
+            r.color.text = colorNames[r.colorCode]
+            r.color.setTextColor(colorValues[r.colorCode])
+        }
+        fun addRow(rule: ChannelRules.Rule) {
+            val line = LinearLayout(this)
+            line.orientation = LinearLayout.HORIZONTAL
+            line.gravity = Gravity.CENTER_VERTICAL
+            val lo = EditText(this)
+            lo.inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            lo.setSingleLine(true)
+            lo.setText(rule.lo.toString())
+            line.addView(lo, LinearLayout.LayoutParams(dp(64), ViewGroup.LayoutParams.WRAP_CONTENT))
+            val hi = EditText(this)
+            hi.inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            hi.setSingleLine(true)
+            hi.setText(rule.hi.toString())
+            line.addView(hi, LinearLayout.LayoutParams(dp(64), ViewGroup.LayoutParams.WRAP_CONTENT))
+            val name = EditText(this)
+            name.setSingleLine(true)
+            name.setText(rule.name)
+            name.filters = arrayOf(android.text.InputFilter.LengthFilter(ChannelRules.MAX_NAME))
+            line.addView(name, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            val color = Button(this)
+            color.isAllCaps = false
+            val row = Row(line, lo, hi, name, color, rule.color.coerceIn(0, colorNames.size - 1))
+            color.setOnClickListener {
+                row.colorCode = (row.colorCode + 1) % colorNames.size
+                paint(row)
+            }
+            paint(row)
+            line.addView(color)
+            val del = Button(this)
+            del.text = "X"
+            del.setOnClickListener {
+                list.removeView(line)
+                rows.remove(row)
+            }
+            line.addView(del)
+            list.addView(line)
+            rows.add(row)
+        }
+        fun fillWith(rules: List<ChannelRules.Rule>) {
+            list.removeAllViews()
+            rows.clear()
+            for (r in rules) addRow(r)
+        }
+        fillWith(bar.shown())
+
+        val add = Button(this)
+        add.isAllCaps = false
+        add.text = tr("Add a range")
+        add.setOnClickListener {
+            if (rows.size < ChannelRules.MAX_RULES) addRow(ChannelRules.Rule(1000, 2000, "", ChannelRules.GRAY))
+        }
+        body.addView(add)
+        val twoWay = Button(this)
+        twoWay.isAllCaps = false
+        twoWay.text = tr("Preset: two positions")
+        twoWay.setOnClickListener {
+            val on = ChannelRules.cleanName(shownName.uppercase(Lang.locale(I18n.language())))
+            fillWith(ChannelRules.twoWay(if (on.isEmpty()) I18n.t("ON") else on))
+        }
+        body.addView(twoWay)
+        val threeWay = Button(this)
+        threeWay.isAllCaps = false
+        threeWay.text = tr("Preset: acro, horizon, angle")
+        threeWay.setOnClickListener {
+            fillWith(ChannelRules.threeWay())
+            modeBox.isChecked = true
+        }
+        body.addView(threeWay)
+        val hint = TextView(this)
+        hint.text = tr("Ranges are channel values in microseconds, 1000 to 2000. A range takes its From value up to, but not including, its To value. Match them to the modes of your flight controller.")
+        hint.textSize = 12f
+        hint.setPadding(0, dp(10), 0, 0)
+        body.addView(hint)
+
+        val scroll = ScrollView(this)
+        scroll.addView(body)
+        val dlg = Sunlight.builder(this)
+            .setTitle(tr("States of {0}", shownName))
+            .setView(scroll)
+            .setPositiveButton(tr("Done"), null)
+            .setNegativeButton(tr("Cancel"), null)
+            .create()
+        Immersive.show(dlg)
+        dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val result = ArrayList<ChannelRules.Rule>()
+            for (r in rows) {
+                val lo = r.lo.text.toString().trim().toIntOrNull()
+                val hi = r.hi.text.toString().trim().toIntOrNull()
+                val name = ChannelRules.cleanName(r.name.text.toString())
+                if (lo == null || hi == null || lo < 0 || hi > 3000 || hi <= lo || name.isEmpty()) {
+                    Toasts.make(this, tr("Each range needs a From below its To (0 to 3000) and a name."), Toast.LENGTH_LONG).show()
+                    return@setOnClickListener
+                }
+                result.add(ChannelRules.Rule(lo, hi, name, r.colorCode))
+            }
+            if (result.isEmpty()) {
+                Toasts.make(this, tr("Each range needs a From below its To (0 to 3000) and a name."), Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
+            bar.rules = result
+            bar.mode = modeBox.isChecked
+            if (bar.mode) for (k in bars.indices) if (k != index) bars[k].mode = false      // only one switch picks the flight mode
+            dlg.dismiss()
         }
     }
 

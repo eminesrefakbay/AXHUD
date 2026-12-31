@@ -24,6 +24,10 @@ public final class AuxBars {
         public String name;
         /** The switch is reversed in the radio: the bar shows it the other way round. */
         public boolean invert;
+        /** What the positions of the switch mean (see ChannelRules); empty = a two position switch that reads OFF and ON. */
+        public List<ChannelRules.Rule> rules = new ArrayList<ChannelRules.Rule>();
+        /** This switch picks the flight mode: the card compares it with the mode the flight controller reports. */
+        public boolean mode;
 
         public Bar(boolean enabled, int channel, String name) {
             this(enabled, channel, name, false);
@@ -36,7 +40,16 @@ public final class AuxBars {
             this.invert = invert;
         }
 
-        public Bar copy() { return new Bar(enabled, channel, name, invert); }
+        public Bar(boolean enabled, int channel, String name, boolean invert, List<ChannelRules.Rule> rules, boolean mode) {
+            this(enabled, channel, name, invert);
+            if (rules != null) this.rules = ChannelRules.copy(rules);
+            this.mode = mode;
+        }
+
+        public Bar copy() { return new Bar(enabled, channel, name, invert, rules, mode); }
+
+        /** The rules in use: the bar's own, or those of a plain on / off switch. */
+        public List<ChannelRules.Rule> shown() { return ChannelRules.effective(rules); }
     }
 
     private static final String[] DEFAULT_NAMES = {"ARM", "MODE", "RTH", "PREARM", "AIRMODE", "HOLD", "OSD", "BEEP"};
@@ -46,8 +59,18 @@ public final class AuxBars {
     /** Channels 5 to 12, named for the AKB7's INAV modes. Rename them in the editor. */
     public static List<Bar> defaults() {
         List<Bar> out = new ArrayList<Bar>();
-        for (int i = 0; i < SLOTS; i++) out.add(new Bar(true, 5 + i, DEFAULT_NAMES[i]));
+        for (int i = 0; i < SLOTS; i++) out.add(new Bar(true, 5 + i, DEFAULT_NAMES[i], false, starter(i), i == 1));
         return out;
+    }
+
+    /**
+     * The rules a new setup starts with: ARM and the plain switches read OFF / name, MODE is a three position switch (acro, horizon,
+     * angle). The ranges are a starting point to match to the modes of the flight controller.
+     */
+    public static List<ChannelRules.Rule> starter(int slot) {
+        if (slot == 1) return ChannelRules.threeWay();
+        String[] on = {"ARMED", "", "RTH", "ON", "AIRMODE", "HOLD", "ON", "BEEP"};
+        return ChannelRules.twoWay(on[slot]);
     }
 
     /** A name that is safe to store and short enough to draw. Empty names fall back to CHn. */
@@ -63,7 +86,9 @@ public final class AuxBars {
         for (int i = 0; i < SLOTS; i++) {
             Bar b = i < bars.size() ? bars.get(i) : defaults().get(i);
             sb.append(b.enabled ? 1 : 0).append('|').append(b.channel).append('|').append(cleanName(b.name, b.channel))
-              .append('|').append(b.invert ? 1 : 0).append('\n');
+              .append('|').append(b.invert ? 1 : 0);
+            if (!b.rules.isEmpty() || b.mode) sb.append('|').append(ChannelRules.encode(b.rules)).append('|').append(b.mode ? 1 : 0);
+            sb.append('\n');
         }
         return sb.toString();
     }
@@ -74,7 +99,7 @@ public final class AuxBars {
         if (text == null) return out;
         String[] lines = text.split("\\r?\\n");
         for (int i = 0; i < SLOTS && i < lines.length; i++) {
-            String[] p = lines[i].split("\\|", 4);
+            String[] p = lines[i].split("\\|", 6);
             if (p.length < 2) continue;
             int ch;
             try {
@@ -85,8 +110,10 @@ public final class AuxBars {
             if (ch < 1 || ch > 16) continue;
             boolean on = !p[0].trim().equals("0");
             String name = p.length >= 3 ? p[2] : "";
-            boolean inv = p.length == 4 && p[3].trim().equals("1");
-            out.set(i, new Bar(on, ch, cleanName(name, ch), inv));
+            boolean inv = p.length >= 4 && p[3].trim().equals("1");
+            List<ChannelRules.Rule> rules = p.length >= 5 ? ChannelRules.parse(p[4]) : new ArrayList<ChannelRules.Rule>();
+            boolean mode = p.length >= 6 && p[5].trim().equals("1");
+            out.set(i, new Bar(on, ch, cleanName(name, ch), inv, rules, mode));
         }
         return out;
     }

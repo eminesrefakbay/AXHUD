@@ -60,6 +60,8 @@ Preview failed: {0}
 The camera cannot record while it shows the picture
 Camera session failed
 Session error: {0}
+OFF
+ON
 Last {0} s
 Connecting to the radio... {0} s
 Still waiting. Close the RadioMaster app and check that the radio is on.
@@ -450,13 +452,25 @@ Current limit line (amps)
 Height comes from the GPS altitude relative to where you armed, so expect a few meters of error. The bar turns red when the current is above the limit line.
 Flight statistics rows
 The current limit is 5 to 300 amps
-Left of the sticks
-Right of the sticks
-On      Channel      Name on the overlay                 Reverse
-A bar fills with the channel value. Gray-blue = low, amber = middle, green = high. Names are written along the bar; a short name reads best.\n\nReverse: tick it for a switch that is reversed in the radio, so the bar shows the switch the way you flip it (up = full and green). Only the picture changes: sound and warning rules still use the real channel values.
+On      Channel      Name on the stick card      States
+States...
+Every ticked switch is a tile on the stick card. States: what each position of the switch is called (for example ACRO, HORIZON, ANGLE, or OFF and ARMED). One switch can be the flight mode switch: the card then compares it with the flight mode the flight controller reports.
 Channel bars
 Defaults
 Bar {0}: the channel must be 1 to 16
+Gray
+Amber
+Green
+Accent
+Red
+This switch picks the flight mode
+From      To      Name      Color
+Add a range
+Preset: two positions
+Preset: acro, horizon, angle
+Ranges are channel values in microseconds, 1000 to 2000. A range takes its From value up to, but not including, its To value. Match them to the modes of your flight controller.
+States of {0}
+Each range needs a From below its To (0 to 3000) and a name.
 Mode 1: left = pitch + yaw, right = throttle + roll
 Mode 2: left = throttle + yaw, right = pitch + roll
 Mode 3: left = throttle + roll, right = pitch + yaw
@@ -794,8 +808,6 @@ Navy
 Forest
 Plum
 Sky blue
-Green
-Amber
 Violet
 Coral
 Size
@@ -1069,6 +1081,9 @@ Plain rectangles
 Video monitor
 HUD  ·  voice announcer
 Version {0}  ·  Build {1}
+Mode {0}
+Mode switch
+FC reports
 Flight summary
 Approval window at the end
 {0} min left

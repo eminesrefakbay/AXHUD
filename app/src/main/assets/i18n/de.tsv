@@ -303,10 +303,6 @@ Current limit line (amps)	Strom-Grenzlinie (Ampere)
 Height comes from the GPS altitude relative to where you armed, so expect a few meters of error. The bar turns red when the current is above the limit line.	Die Höhe kommt aus der GPS-Höhe relativ zum Startpunkt, rechne also mit einigen Metern Abweichung. Der Balken wird rot, wenn der Strom über der Grenzlinie liegt.
 Flight statistics rows	Zeilen der Flugstatistik
 The current limit is 5 to 300 amps	Das Stromlimit liegt zwischen 5 und 300 Ampere
-Left of the sticks	Links der Sticks
-Right of the sticks	Rechts der Sticks
-On      Channel      Name on the overlay                 Reverse	An      Kanal      Name in der Anzeige                 Umkehren
-A bar fills with the channel value. Gray-blue = low, amber = middle, green = high. Names are written along the bar; a short name reads best.\n\nReverse: tick it for a switch that is reversed in the radio, so the bar shows the switch the way you flip it (up = full and green). Only the picture changes: sound and warning rules still use the real channel values.	Ein Balken füllt sich mit dem Kanalwert. Graublau = niedrig, gelb = Mitte, grün = hoch. Die Namen stehen entlang des Balkens; ein kurzer Name ist am besten lesbar.\n\nUmkehren: für einen Schalter, der in der Fernsteuerung umgekehrt ist, damit der Balken den Schalter so zeigt, wie du ihn umlegst (oben = voll und grün). Nur das Bild ändert sich: Sprach- und Warnregeln nutzen weiter die echten Kanalwerte.
 Channel bars	Kanalbalken
 Defaults	Standard
 Bar {0}: the channel must be 1 to 16	Balken {0}: Der Kanal muss 1 bis 16 sein
@@ -1241,3 +1237,22 @@ Timer	Zeit
 Add or remove cards...	Karten hinzufügen oder entfernen...
 Cards of this video style	Karten dieses Videostils
 Each style keeps its own cards and their places. Add or remove cards here, or in the layout editor (touch one spot of the video and hold it for 5 seconds): both change the same settings.	Jeder Stil behält seine eigenen Karten und deren Plätze. Karten hier oder im Layout-Editor (eine Stelle des Videos berühren und 5 Sekunden halten) hinzufügen oder entfernen: beides ändert dieselben Einstellungen.
+OFF	Aus
+ON	An
+On      Channel      Name on the stick card      States	An      Kanal      Name auf der Stick-Karte      Zustände
+States...	Zustände...
+Every ticked switch is a tile on the stick card. States: what each position of the switch is called (for example ACRO, HORIZON, ANGLE, or OFF and ARMED). One switch can be the flight mode switch: the card then compares it with the flight mode the flight controller reports.	Jeder angehakte Schalter wird eine Kachel auf der Stick-Karte. Zustände: wie jede Position des Schalters heißt (zum Beispiel ACRO, HORIZON, ANGLE oder OFF und ARMED). Ein Schalter kann der Flugmodus-Schalter sein: die Karte vergleicht ihn dann mit dem Flugmodus, den der Flugcontroller meldet.
+Gray	Grau
+Accent	Akzent
+Red	Rot
+This switch picks the flight mode	Dieser Schalter wählt den Flugmodus
+From      To      Name      Color	Von      Bis      Name      Farbe
+Add a range	Bereich hinzufügen
+Preset: two positions	Vorgabe: zwei Positionen
+Preset: acro, horizon, angle	Vorgabe: Acro, Horizon, Angle
+Ranges are channel values in microseconds, 1000 to 2000. A range takes its From value up to, but not including, its To value. Match them to the modes of your flight controller.	Bereiche sind Kanalwerte in Mikrosekunden, 1000 bis 2000. Ein Bereich reicht vom Von-Wert bis zum Bis-Wert, ohne diesen einzuschließen. Passen Sie sie an die Modi Ihres Flugcontrollers an.
+States of {0}	Zustände von {0}
+Each range needs a From below its To (0 to 3000) and a name.	Jeder Bereich braucht ein Von unter seinem Bis (0 bis 3000) und einen Namen.
+Mode {0}	Modus {0}
+Mode switch	Modus-Schalter
+FC reports	FC meldet

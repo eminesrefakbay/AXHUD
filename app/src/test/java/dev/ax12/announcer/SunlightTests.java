@@ -101,7 +101,7 @@ public class SunlightTests {
         int dashFiles = 0;
         for (String f : new String[]{"HorizonView.kt", "CompassView.kt", "FlightStatsView.kt", "RadarView.kt", "ChartView.kt", "SticksView.kt", "ValueTileView.kt"}) {
             String s = read(f);
-            if (s.contains("fun applyLight(on: Boolean)") && s.contains("var light = false") && s.contains("Sunlight.cIf(on,")) dashFiles++;
+            if (s.contains("fun applyLight(on: Boolean)") && s.contains("var light = false") && (s.contains("Sunlight.cIf(on,") || s.contains("Sunlight.cIf(light,"))) dashFiles++;
         }
         check(dashFiles == 7, "all seven card views can be drawn in the light style (" + dashFiles + ")");
         String dash = read("DashboardPage.kt");

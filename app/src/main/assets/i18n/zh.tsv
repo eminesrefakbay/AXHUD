@@ -303,10 +303,6 @@ Current limit line (amps)	电流限值线 (安)
 Height comes from the GPS altitude relative to where you armed, so expect a few meters of error. The bar turns red when the current is above the limit line.	高度来自相对解锁位置的 GPS 海拔, 可能有几米误差。电流超过限值线时, 条会变红。
 Flight statistics rows	飞行统计项
 The current limit is 5 to 300 amps	电流限值为 5 到 300 安
-Left of the sticks	摇杆左侧
-Right of the sticks	摇杆右侧
-On      Channel      Name on the overlay                 Reverse	开启      通道      叠加显示名称                 反向
-A bar fills with the channel value. Gray-blue = low, amber = middle, green = high. Names are written along the bar; a short name reads best.\n\nReverse: tick it for a switch that is reversed in the radio, so the bar shows the switch the way you flip it (up = full and green). Only the picture changes: sound and warning rules still use the real channel values.	条会随通道数值填充。灰蓝 = 低, 琥珀 = 中, 绿色 = 高。名称沿条书写, 名称短一些更易读。\n\n反向: 如果遥控器中该开关是反向的, 请勾选, 这样条就会按你拨动开关的方向显示 (向上 = 满格且为绿色)。只改变显示: 语音和警告规则仍使用真实的通道数值。
 Channel bars	通道条
 Defaults	默认
 Bar {0}: the channel must be 1 to 16	第 {0} 个条: 通道必须是 1 到 16
@@ -1241,3 +1237,22 @@ Timer	计时
 Add or remove cards...	添加或移除卡片...
 Cards of this video style	此视频样式的卡片
 Each style keeps its own cards and their places. Add or remove cards here, or in the layout editor (touch one spot of the video and hold it for 5 seconds): both change the same settings.	每种样式保留自己的卡片和位置。可在此处或在布局编辑器中(触摸视频上的一点并长按5秒)添加或移除卡片:两者修改的是同一设置。
+OFF	关
+ON	开
+On      Channel      Name on the stick card      States	开      通道      摇杆卡片上的名称      状态
+States...	状态...
+Every ticked switch is a tile on the stick card. States: what each position of the switch is called (for example ACRO, HORIZON, ANGLE, or OFF and ARMED). One switch can be the flight mode switch: the card then compares it with the flight mode the flight controller reports.	每个勾选的开关在摇杆卡片上显示为一个方块。状态:开关每个位置的名称(例如 ACRO、HORIZON、ANGLE,或 OFF 和 ARMED)。其中一个开关可以作为飞行模式开关:卡片会将它与飞控报告的飞行模式进行比较。
+Gray	灰色
+Accent	强调色
+Red	红色
+This switch picks the flight mode	此开关用于选择飞行模式
+From      To      Name      Color	起始      结束      名称      颜色
+Add a range	添加区间
+Preset: two positions	预设:两个位置
+Preset: acro, horizon, angle	预设:Acro、Horizon、Angle
+Ranges are channel values in microseconds, 1000 to 2000. A range takes its From value up to, but not including, its To value. Match them to the modes of your flight controller.	区间是通道值,单位为微秒,从1000到2000。一个区间从“起始”值开始,到“结束”值之前,不含结束值。请按飞控的模式进行匹配。
+States of {0}	{0}的状态
+Each range needs a From below its To (0 to 3000) and a name.	每个区间需要一个小于“结束”的“起始”值(0到3000)和一个名称。
+Mode {0}	模式{0}
+Mode switch	模式开关
+FC reports	飞控报告

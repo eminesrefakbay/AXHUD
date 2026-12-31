@@ -173,7 +173,7 @@ class DashboardPage(private val activity: Activity, private val host: Host) {
             StickLayout.axisName(layout, mode, false, false, roll, pitch, throttle, yaw)
         )
         val boxDp = intArrayOf(64, 96, 132)[Prefs.int(activity, "sticksSize", 1).coerceIn(0, 2)]
-        v.configure(layout, Prefs.int(activity, "stickInvert", 0), names, boxDp)
+        v.configure(layout, Prefs.int(activity, "stickInvert", 0), names, boxDp, mode)
         v.setBars(AuxBars.decode(Prefs.barsConfig(activity)), Prefs.bool(activity, "barsOn", true))
     }
 
@@ -240,7 +240,7 @@ class DashboardPage(private val activity: Activity, private val host: Host) {
                     val home = fs.hasHome()
                     v.set(Attitude.heading(numbers), if (home) Attitude.bearingToHome(fs.eastM(), fs.northM()) else Double.NaN, if (home) fs.distanceNow() else Double.NaN)
                 }
-                is SticksView -> v.update(numbers)
+                is SticksView -> v.update(numbers, texts)
                 is ValueTileView -> {
                     val spec = specs[t.id] ?: ValueSpec()
                     v.set(spec, numbers[spec.variable] ?: Double.NaN, texts[spec.variable])

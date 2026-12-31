@@ -303,10 +303,6 @@ Current limit line (amps)	Akım sınır çizgisi (amper)
 Height comes from the GPS altitude relative to where you armed, so expect a few meters of error. The bar turns red when the current is above the limit line.	Yükseklik, arm ettiğiniz yere göre GPS irtifasından gelir; birkaç metre hata olabilir. Akım sınır çizgisinin üzerine çıkınca çubuk kırmızıya döner.
 Flight statistics rows	Uçuş istatistik satırları
 The current limit is 5 to 300 amps	Akım sınırı 5 ile 300 amper arasındadır
-Left of the sticks	Stick'lerin solu
-Right of the sticks	Stick'lerin sağı
-On      Channel      Name on the overlay                 Reverse	Açık      Kanal      Ekrandaki ad                 Ters
-A bar fills with the channel value. Gray-blue = low, amber = middle, green = high. Names are written along the bar; a short name reads best.\n\nReverse: tick it for a switch that is reversed in the radio, so the bar shows the switch the way you flip it (up = full and green). Only the picture changes: sound and warning rules still use the real channel values.	Bir çubuk, kanal değeriyle dolar. Gri-mavi = düşük, kehribar = orta, yeşil = yüksek. Adlar çubuk boyunca yazılır; kısa bir ad en iyi okunur.\n\nTers: kumandada ters çevrilmiş bir anahtar için işaretleyin; böylece çubuk anahtarı sizin çevirdiğiniz gibi gösterir (yukarı = dolu ve yeşil). Yalnızca görüntü değişir: ses ve uyarı kuralları yine gerçek kanal değerlerini kullanır.
 Channel bars	Kanal çubukları
 Defaults	Varsayılanlar
 Bar {0}: the channel must be 1 to 16	Çubuk {0}: kanal 1 ile 16 arasında olmalı
@@ -1241,3 +1237,22 @@ Timer	Süre
 Add or remove cards...	Kart ekle veya kaldır...
 Cards of this video style	Bu video stilinin kartları
 Each style keeps its own cards and their places. Add or remove cards here, or in the layout editor (touch one spot of the video and hold it for 5 seconds): both change the same settings.	Her stil kendi kartlarını ve yerlerini saklar. Kartları buradan ya da yerleşim düzenleyicisinden (videoda bir noktaya dokunup 5 saniye basılı tutun) ekleyin veya kaldırın: ikisi de aynı ayarları değiştirir.
+OFF	Kapalı
+ON	Açık
+On      Channel      Name on the stick card      States	Açık      Kanal      Stick kartındaki ad      Durumlar
+States...	Durumlar...
+Every ticked switch is a tile on the stick card. States: what each position of the switch is called (for example ACRO, HORIZON, ANGLE, or OFF and ARMED). One switch can be the flight mode switch: the card then compares it with the flight mode the flight controller reports.	İşaretli her anahtar, stick kartında bir kutucuk olur. Durumlar: anahtarın her konumunun adı (örneğin ACRO, HORIZON, ANGLE ya da OFF ve ARMED). Bir anahtar uçuş modu anahtarı olabilir: kart onu, uçuş kontrolcüsünün bildirdiği uçuş moduyla karşılaştırır.
+Gray	Gri
+Accent	Vurgu
+Red	Kırmızı
+This switch picks the flight mode	Bu anahtar uçuş modunu seçer
+From      To      Name      Color	Başlangıç      Bitiş      Ad      Renk
+Add a range	Aralık ekle
+Preset: two positions	Hazır: iki konum
+Preset: acro, horizon, angle	Hazır: acro, horizon, angle
+Ranges are channel values in microseconds, 1000 to 2000. A range takes its From value up to, but not including, its To value. Match them to the modes of your flight controller.	Aralıklar, mikrosaniye cinsinden kanal değerleridir (1000 ile 2000 arası). Bir aralık, Başlangıç değerinden Bitiş değerine kadar kapsar, Bitiş değeri dahil değildir. Bunları uçuş kontrolcünüzün modlarına uydurun.
+States of {0}	Durumlar: {0}
+Each range needs a From below its To (0 to 3000) and a name.	Her aralığın, Bitiş değerinden küçük bir Başlangıç değeri (0 ile 3000) ve bir adı olmalı.
+Mode {0}	Mod {0}
+Mode switch	Mod anahtarı
+FC reports	FC bildirir

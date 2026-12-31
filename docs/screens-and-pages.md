@@ -65,17 +65,25 @@ centre) and opacity.
 
 **Settings > Overlays on the video > OSD overlays** controls what is drawn over the video.
 
-* **Stick view:** two boxes with a dot show roll, pitch, yaw and throttle from the channel values the radio sends.
-  Size, position (five places) and opacity are settings. *Stick mode, channels and direction* sets the stick mode
-  (1 to 4), which channel is roll/pitch/throttle/yaw (default 1, 2, 3, 4) and lets you reverse any stick axis.
-* **Channel bars:** up to eight bars beside the sticks, four on each side (default channels 5 to 8 on the left,
-  9 to 12 on the right). Each bar has an on/off switch, a channel number and a **name written along the bar**
-  (defaults ARM, MODE, RTH, PREARM, AIRMODE, HOLD, OSD, BEEP, matching the AKB7's INAV modes; names up to 12
-  characters). A bar fills with the channel value and its colour shows a switch position: gray-blue = low,
-  amber = middle, green = high. A **reverse** box per bar is for a switch that is reversed in the radio: the bar then
-  shows the switch the way you flip it (a reversed bar flips its fill and its colour). Only the picture changes;
-  sound and warning rules still use the real channel values. Edit the bars in *Channel bars...* or **press and hold the
-  stick view** on the video. One switch shows or hides the whole group.
+* **Stick view:** a card in the same shape style as the other cards. Two pads show roll, pitch, yaw and throttle from the channel
+  values the radio sends (a dot, a short trail, and the numbers under each pad: ROL, PIT, THR, YAW), with the stick mode in a
+  small chip at the top. Size, position (five places) and opacity are settings. *Stick mode, channels and direction* sets the
+  stick mode (1 to 4), which channel is roll/pitch/throttle/yaw (default 1, 2, 3, 4) and lets you reverse any stick axis.
+* **Channel bars:** up to eight switch **tiles** under the pads (default channels 5 to 12). Each tile has an on/off switch, a
+  channel number and a name (defaults ARM, MODE, RTH, PREARM, AIRMODE, HOLD, OSD, BEEP; names up to 12 characters), and it says
+  **what the switch is doing**: its **States** are ranges of the channel value with a name and a colour, for example a three
+  position switch at 1000 / 1500 / 2000 reading ACRO / HORIZON / ANGLE, or OFF and ARMED. Press *States...* next to a bar to set
+  them (up to six ranges; *Preset: two positions* gives OFF and the name of the switch, *Preset: acro, horizon, angle* the usual
+  three). A range takes its From value up to, but not including, its To value, in microseconds (1000 to 2000). The ranges
+  describe the radio's real values; match them to the modes of your flight controller (AX-HUD reads the radio, not the controller).
+  A switch without ranges reads OFF and ON. A small row of dots on each tile shows the positions and lights the one the
+  switch is in; an off switch fades back.
+* **Flight mode line:** tick *This switch picks the flight mode* on one switch (the starting MODE bar has it) and the card
+  shows that switch's state next to **FC reports**, the flight mode the flight controller sends in its telemetry (for example
+  ACRO, ANGL, HRZN; the long and short names count as the same mode). A check mark means the two agree; an amber **!** means the
+  switch asks for one mode and the controller reports another, for example a mode that did not engage. Without the telemetry
+  mode the card shows only the switch. Edit the tiles in *Channel bars...* or **press and hold the stick view** on the video.
+  One switch shows or hides the whole group. Settings saved before keep their names and channels and read OFF / ON until you set States.
 * **Warning status bar:** one line at the top (or bottom) that lists every active warning, coloured by the worst:
   **critical = red and blinking, warning = amber, info = blue**. Warnings are **rules**, edited like the sound
   rules (Settings > Overlays on the video > OSD overlays > *Edit the warning rules*): pick variables from the list, thresholds, `and` / `or`,

@@ -74,7 +74,7 @@ public class ShapeTests {
             check(s.contains("CardStyle.drawFill(canvas, " + v[1] + ", bg, density)") && s.contains("CardStyle.drawEdge(canvas, " + v[1] + ", edge, density,") && !s.contains("canvas.drawRect(" + v[1] + ", bg)") && !s.contains("canvas.drawRect(" + v[1] + ", edge)"), v[0] + " draws its frame in the chosen style");
         }
         check(read("HorizonView.kt").contains("CardStyle.clipFrame(canvas, rect, density)") && read("ValueTileView.kt").contains("CardStyle.clipFrame(canvas, rect, density)"), "what fills the card is cut to its shape");
-        check(!read("SticksView.kt").contains("CardStyle.drawFill("), "the stick boxes stay plain rectangles");
+        { String st = read("SticksView.kt"); check(st.contains("CardStyle.drawFill(canvas, rect, fill, density)") && st.contains("CardStyle.drawEdge(canvas, rect, edge, density,") && !st.contains("canvas.drawRect(rect, fill)"), "the stick card draws its frame in the chosen style"); }
         check(wb.contains("FrameDrawable(") && wb.contains("true)") && !wb.contains("GradientDrawable"), "the warning bar is a solid frame");
         check(act.contains("Shapes.style = ShapeGeometry.clampStyle(Prefs.int(this, \"shape\", ShapeGeometry.DEFAULT))") && act.indexOf("Shapes.style = ShapeGeometry.clampStyle") < act.indexOf("mainMenu = MainMenu("), "the style is read before any screen is built");
         check(act.contains("override fun cycleShape()") && act.contains("override fun shapeLabel()") && act.contains("Prefs.setInt(this@MainActivity, \"shape\""), "the setting is kept");
