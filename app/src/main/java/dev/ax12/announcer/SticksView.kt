@@ -50,7 +50,8 @@ class SticksView(context: Context) : View(context) {
     /** The last positions of each pad (x then y, newest last), for the short trail. */
     private val trails = Array(2) { FloatArray(TRAIL * 2) { Float.NaN } }
 
-    private var bars: List<AuxBars.Bar> = emptyList()
+    private var bars: List<AuxBars.Bar> = emptyList()      // the left column first, then the right one
+    private var leftCount = 0
     private var stateIndex = IntArray(0)          // which range each switch is in now, -1 for none, -2 for no value
     private var shownIndex = IntArray(0)
     private var modeBar = -1                      // the bar that picks the flight mode, if there is one
@@ -102,7 +103,10 @@ class SticksView(context: Context) : View(context) {
 
     /** @param all the eight bars in order; @param show false hides all of them. The enabled ones become tiles. */
     fun setBars(all: List<AuxBars.Bar>, show: Boolean) {
-        bars = if (show) all.filter { it.enabled } else emptyList()
+        val left = if (show) AuxBars.side(all, true) else emptyList()
+        val right = if (show) AuxBars.side(all, false) else emptyList()
+        leftCount = left.size
+        bars = left + right
         stateIndex = IntArray(bars.size) { -2 }
         shownIndex = IntArray(bars.size) { -3 }
         modeBar = bars.indexOfFirst { it.mode }
@@ -137,11 +141,9 @@ class SticksView(context: Context) : View(context) {
         }
         val fm = (texts["fm"] ?: "").trim()
         if (fm != shownReported) {
-            val wasShown = shownReported.isNotEmpty()
             shownReported = fm
             reported = fm
             changed = true
-            if (modeBar >= 0 && wasShown != fm.isNotEmpty()) requestLayout()
         }
         if (changed) invalidate()
     }
@@ -163,26 +165,30 @@ class SticksView(context: Context) : View(context) {
     private val boxPx: Float get() = boxDp * density
     private val padPx: Float get() = px(12f)
     private val gapPx: Float get() = px(12f)
-    private val innerWidth: Float get() = 2 * boxPx + gapPx
-    private val columns: Int get() = if (innerWidth / density >= 190f) 4 else 2
-    private val tileGap: Float get() = px(6f)
-    private val tileWidth: Float get() = (innerWidth - (columns - 1) * tileGap) / columns
-    private val tileHeight: Float get() = px(40f)
+    private val centerWidth: Float get() = 2 * boxPx + gapPx
     private val headerHeight: Float get() = px(22f)
     private val readoutHeight: Float get() = px(22f)
-    private val modeRowHeight: Float get() = px(24f)
-    private fun modeRows(): Int = if (modeBar >= 0) (if (reported.isNotEmpty()) 2 else 1) else 0
-    private fun tileRows(): Int = if (bars.isEmpty()) 0 else (bars.size + columns - 1) / columns
+    private val tileGap: Float get() = px(4f)
+    private val tileWidth: Float get() = px(54f)
+    private val sideGap: Float get() = px(10f)
+    private fun leftTiles(): Int = leftCount
+    private fun rightTiles(): Int = bars.size - leftCount
+
+    /** Four tiles fill the height of the header, the pads and the numbers, so the columns end where the card ends. */
+    private val contentHeight: Float get() = headerHeight + boxPx + readoutHeight
+    private val tileHeight: Float get() = (contentHeight - tileGap) / 2f
+
+    private fun columnsFor(count: Int): Int = if (count > 2) 2 else if (count > 0) 1 else 0
+    private fun blockWidth(count: Int): Float {
+        val cols = columnsFor(count)
+        return if (cols == 0) 0f else cols * tileWidth + (cols - 1) * tileGap + sideGap
+    }
+    private fun leftColumnWidth(): Float = blockWidth(leftTiles())
+    private fun rightColumnWidth(): Float = blockWidth(rightTiles())
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        var h = padPx + headerHeight + boxPx + readoutHeight
-        val mr = modeRows()
-        if (mr > 0 || tileRows() > 0) h += px(8f)
-        h += mr * modeRowHeight
-        if (mr > 0 && tileRows() > 0) h += px(4f)
-        h += tileRows() * tileHeight + maxOf(0, tileRows() - 1) * tileGap
-        h += padPx
-        setMeasuredDimension((innerWidth + 2 * padPx).toInt(), h.toInt())
+        val w = 2 * padPx + leftColumnWidth() + centerWidth + rightColumnWidth()
+        setMeasuredDimension(w.toInt(), (2 * padPx + contentHeight).toInt())
     }
 
     // ------------------------------------------------------------------ drawing
@@ -195,50 +201,81 @@ class SticksView(context: Context) : View(context) {
         CardStyle.drawFill(canvas, rect, fill, density)
         CardStyle.drawEdge(canvas, rect, edge, density, accent)
 
-        var y = padPx
-        val left = padPx
-        drawHeader(canvas, left, y, accent)
-        y += headerHeight
-        drawPad(canvas, left, y, drawn[1], drawn[0], names[1], names[0], 0, accent)
-        drawPad(canvas, left + boxPx + gapPx, y, drawn[3], drawn[2], names[3], names[2], 1, accent)
-        y += boxPx + readoutHeight
-        if (modeRows() > 0 || tileRows() > 0) {
-            line.color = c(0x33FFFFFF)
-            y += px(4f)
-            canvas.drawLine(left, y, left + innerWidth, y, line)
-            y += px(4f)
+        val top = padPx
+        val centerLeft = padPx + leftColumnWidth()
+        for (i in 0 until leftTiles()) {
+            val cols = columnsFor(leftTiles())
+            drawTile(canvas, padPx + (i % cols) * (tileWidth + tileGap), top + (i / cols) * (tileHeight + tileGap), i)
         }
-        if (modeRows() > 0) {
-            y = drawModeRows(canvas, left, y)
-            if (tileRows() > 0) y += px(4f)
+        val rightLeft = centerLeft + centerWidth + sideGap
+        for (k in 0 until rightTiles()) {
+            val cols = columnsFor(rightTiles())
+            drawTile(canvas, rightLeft + (k % cols) * (tileWidth + tileGap), top + (k / cols) * (tileHeight + tileGap), leftTiles() + k)
         }
-        for (i in bars.indices) {
-            val col = i % columns
-            val row = i / columns
-            val x = left + col * (tileWidth + tileGap)
-            val ty = y + row * (tileHeight + tileGap)
-            drawTile(canvas, x, ty, i)
-        }
+
+        drawHeader(canvas, centerLeft, top)
+        val padTop = top + headerHeight
+        drawPad(canvas, centerLeft, padTop, drawn[1], drawn[0], names[1], names[0], 0, accent)
+        drawPad(canvas, centerLeft + boxPx + gapPx, padTop, drawn[3], drawn[2], names[3], names[2], 1, accent)
     }
 
-    private fun drawHeader(canvas: Canvas, x: Float, y: Float, accent: Int) {
-        label.textSize = px(10f)
+    /**
+     * The line above the pads: the title with the stick mode at the left; at the right the flight mode switch and, when the
+     * controller reports a mode, that mode with a check mark (the two agree) or an exclamation mark (they differ).
+     */
+    private fun drawHeader(canvas: Canvas, x: Float, y: Float) {
+        val right = x + centerWidth
+        var edgeX = right
+        if (modeBar in bars.indices) {
+            val sw = stateName(modeBar)
+            val swColor = if (stateIndex[modeBar] >= 0) colorOf(bars[modeBar].shown()[stateIndex[modeBar]].color) else colorOf(ChannelRules.GRAY)
+            if (reported.isNotEmpty()) {
+                val verdict = ChannelRules.sameMode(sw, reported)
+                val col = when (verdict) {
+                    1 -> colorOf(ChannelRules.GREEN)
+                    0 -> colorOf(ChannelRules.AMBER)
+                    else -> colorOf(ChannelRules.GRAY)
+                }
+                edgeX -= drawChip(canvas, edgeX, y, "FC " + reported.uppercase(), col, verdict) + px(4f)
+            }
+            edgeX -= drawChip(canvas, edgeX, y, sw, swColor, -1) + px(6f)
+        }
+        label.textSize = px(9.5f)
         label.color = c(CardStyle.LABEL)
         label.textAlign = Paint.Align.LEFT
-        canvas.drawText(CardStyle.upper(tr("Sticks")), x, y + headerHeight * 0.62f, label)
-        // the stick mode as a small chip on the right
-        val text = tr("Mode {0}", modeNumber)
-        label.textSize = px(9f)
-        val w = label.measureText(text) + px(14f)
-        val h = px(16f)
-        val top = y + (headerHeight - h) / 2f - px(1f)
-        rect.set(x + innerWidth - w, top, x + innerWidth, top + h)
-        fill.color = c(0x30FFFFFF)
+        var title = CardStyle.upper(tr("Sticks")) + "  " + CardStyle.upper(tr("Mode {0}", modeNumber))
+        if (label.measureText(title) > edgeX - x) title = CardStyle.upper(tr("Sticks"))
+        if (label.measureText(title) > edgeX - x) title = ""
+        canvas.drawText(title, x, y + headerHeight * 0.66f, label)
+    }
+
+    /** A chip that ends at the right edge; returns its width. verdict 1 adds a check mark, 0 an exclamation mark. */
+    private fun drawChip(canvas: Canvas, right: Float, top: Float, text: String, color: Int, verdict: Int): Float {
+        state.textSize = px(10.5f)
+        val mark = if (verdict >= 0) px(12f) else 0f
+        val w = state.measureText(text) + px(14f) + mark
+        val h = px(18f)
+        val t = top + (headerHeight - h) / 2f
+        rect.set(right - w, t, right, t + h)
+        fill.color = (color and 0x00FFFFFF) or 0x30000000
         CardStyle.drawFill(canvas, rect, fill, density, true)
-        label.color = c(CardStyle.VALUE)
-        label.textAlign = Paint.Align.CENTER
-        canvas.drawText(text, rect.centerX(), rect.centerY() + label.textSize * 0.34f, label)
-        label.textAlign = Paint.Align.LEFT
+        state.color = color
+        state.textAlign = Paint.Align.LEFT
+        canvas.drawText(text, rect.left + px(7f), rect.centerY() + state.textSize * 0.34f, state)
+        if (verdict == 1) {
+            val cx = rect.right - px(9f)
+            val cy = rect.centerY()
+            line.color = color
+            line.strokeWidth = 1.8f * density
+            canvas.drawLine(cx - px(3.5f), cy, cx - px(1f), cy + px(3f), line)
+            canvas.drawLine(cx - px(1f), cy + px(3f), cx + px(4f), cy - px(3.5f), line)
+            line.strokeWidth = 1f * density
+        } else if (verdict == 0) {
+            state.textAlign = Paint.Align.CENTER
+            canvas.drawText("!", rect.right - px(9f), rect.centerY() + state.textSize * 0.34f, state)
+            state.textAlign = Paint.Align.LEFT
+        }
+        return w
     }
 
     private fun axisCode(name: String): String = when (name) {
@@ -341,58 +378,6 @@ class SticksView(context: Context) : View(context) {
         return if (idx >= 0 && idx < rules.size) rules[idx].name else "-"
     }
 
-    private fun drawModeRows(canvas: Canvas, x: Float, top: Float): Float {
-        var y = top
-        val sw = if (modeBar in bars.indices) stateName(modeBar) else "-"
-        val swColor = if (modeBar in bars.indices && stateIndex[modeBar] >= 0) colorOf(bars[modeBar].shown()[stateIndex[modeBar]].color) else colorOf(ChannelRules.GRAY)
-        drawChipRow(canvas, x, y, tr("Mode switch"), sw, swColor, 0)
-        y += modeRowHeight
-        if (reported.isNotEmpty()) {
-            val verdict = ChannelRules.sameMode(sw, reported)
-            val col = when (verdict) {
-                1 -> colorOf(ChannelRules.GREEN)
-                0 -> colorOf(ChannelRules.AMBER)
-                else -> colorOf(ChannelRules.GRAY)
-            }
-            drawChipRow(canvas, x, y, tr("FC reports"), reported.uppercase(), col, verdict)
-            y += modeRowHeight
-        }
-        return y
-    }
-
-    /** A caption at the left and a chip with a name at the right; verdict 1 adds a check mark, 0 an exclamation mark. */
-    private fun drawChipRow(canvas: Canvas, x: Float, top: Float, caption: String, text: String, color: Int, verdict: Int) {
-        label.textSize = px(9f)
-        label.color = c(CardStyle.LABEL)
-        label.textAlign = Paint.Align.LEFT
-        canvas.drawText(CardStyle.upper(caption), x, top + modeRowHeight * 0.64f, label)
-        state.textSize = px(11f)
-        var mark = 0f
-        if (verdict >= 0) mark = px(14f)
-        val w = state.measureText(text) + px(16f) + mark
-        val h = px(19f)
-        val t = top + (modeRowHeight - h) / 2f
-        rect.set(x + innerWidth - w, t, x + innerWidth, t + h)
-        fill.color = (color and 0x00FFFFFF) or 0x30000000
-        CardStyle.drawFill(canvas, rect, fill, density, true)
-        state.color = color
-        state.textAlign = Paint.Align.LEFT
-        canvas.drawText(text, rect.left + px(8f), rect.centerY() + state.textSize * 0.34f, state)
-        if (verdict == 1) {
-            val cx = rect.right - px(10f)
-            val cy = rect.centerY()
-            line.color = color
-            line.strokeWidth = 1.8f * density
-            canvas.drawLine(cx - px(3.5f), cy, cx - px(1f), cy + px(3f), line)
-            canvas.drawLine(cx - px(1f), cy + px(3f), cx + px(4f), cy - px(3.5f), line)
-            line.strokeWidth = 1f * density
-        } else if (verdict == 0) {
-            state.textAlign = Paint.Align.CENTER
-            canvas.drawText("!", rect.right - px(10f), rect.centerY() + state.textSize * 0.34f, state)
-            state.textAlign = Paint.Align.LEFT
-        }
-    }
-
     private fun drawTile(canvas: Canvas, x: Float, y: Float, i: Int) {
         val bar = bars[i]
         val idx = stateIndex.getOrElse(i) { -2 }
@@ -405,34 +390,38 @@ class SticksView(context: Context) : View(context) {
         CardStyle.drawFill(canvas, rect, fill, density, true)
         val alpha = if (quiet) 0.62f else 1f
 
-        // the name of the switch, then its state; both shrink to fit the tile
+        // a dot for every position of the switch, the one it is in lit
         val pad = px(6f)
-        val avail = tileWidth - 2 * pad
+        val n = rules.size.coerceIn(2, ChannelRules.MAX_RULES)
+        val r = px(1.6f)
+        val dotGap = px(2.5f)
+        val dotsWidth = n * 2 * r + (n - 1) * dotGap
+
+        // the name of the switch (beside the dots), then its state; both shrink to fit the tile
+        val name = CardStyle.upper(bar.name)
         label.textSize = px(8.5f)
-        var w = label.measureText(CardStyle.upper(bar.name))
+        var avail = tileWidth - 2 * pad
+        var w = label.measureText(name)
         if (w > avail) label.textSize = label.textSize * avail / w
         label.color = withAlpha(c(CardStyle.LABEL), alpha)
         label.textAlign = Paint.Align.LEFT
-        canvas.drawText(CardStyle.upper(bar.name), x + pad, y + px(13f), label)
+        canvas.drawText(name, x + pad, y + tileHeight * 0.27f, label)
 
         val text = stateName(i)
         state.textSize = px(11.5f)
+        avail = tileWidth - 2 * pad
         w = state.measureText(text)
         if (w > avail) state.textSize = state.textSize * avail / w
         state.color = withAlpha(color, alpha)
         state.textAlign = Paint.Align.LEFT
-        canvas.drawText(text, x + pad, y + px(27f), state)
+        canvas.drawText(text, x + pad, y + tileHeight * 0.60f, state)
 
-        // a dot for every position of the switch, the one it is in lit
-        val n = rules.size.coerceIn(2, ChannelRules.MAX_RULES)
-        val r = px(1.6f)
-        val dotsWidth = n * 2 * r + (n - 1) * px(2.5f)
-        var dx = x + tileWidth - pad - dotsWidth + r
-        val dy = y + px(8f)
+        var dx = x + pad + r
+        val dy = y + tileHeight * 0.84f
         for (k in 0 until n) {
             dot.color = if (k == idx) color else c(0x40FFFFFF)
             canvas.drawCircle(dx, dy, r, dot)
-            dx += 2 * r + px(2.5f)
+            dx += 2 * r + dotGap
         }
     }
 

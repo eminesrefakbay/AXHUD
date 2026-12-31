@@ -69,7 +69,7 @@ centre) and opacity.
   values the radio sends (a dot, a short trail, and the numbers under each pad: ROL, PIT, THR, YAW), with the stick mode in a
   small chip at the top. Size, position (five places) and opacity are settings. *Stick mode, channels and direction* sets the
   stick mode (1 to 4), which channel is roll/pitch/throttle/yaw (default 1, 2, 3, 4) and lets you reverse any stick axis.
-* **Channel bars:** up to eight switch **tiles** under the pads (default channels 5 to 12). Each tile has an on/off switch, a
+* **Channel bars:** up to eight switch **tiles** beside the pads, two by two on each side (default channels 5 to 8 on the left, 9 to 12 on the right). Each tile has an on/off switch, a
   channel number and a name (defaults ARM, MODE, RTH, PREARM, AIRMODE, HOLD, OSD, BEEP; names up to 12 characters), and it says
   **what the switch is doing**: its **States** are ranges of the channel value with a name and a colour, for example a three
   position switch at 1000 / 1500 / 2000 reading ACRO / HORIZON / ANGLE, or OFF and ARMED. Press *States...* next to a bar to set
@@ -79,8 +79,8 @@ centre) and opacity.
   A switch without ranges reads OFF and ON. A small row of dots on each tile shows the positions and lights the one the
   switch is in; an off switch fades back.
 * **Flight mode line:** tick *This switch picks the flight mode* on one switch (the starting MODE bar has it) and the card
-  shows that switch's state next to **FC reports**, the flight mode the flight controller sends in its telemetry (for example
-  ACRO, ANGL, HRZN; the long and short names count as the same mode). A check mark means the two agree; an amber **!** means the
+  shows that switch's state in the line above the pads, next to **FC** and the flight mode the flight controller sends in its
+  telemetry (for example ACRO, ANGL, HRZN; the long and short names count as the same mode). A check mark means the two agree; an amber **!** means the
   switch asks for one mode and the controller reports another, for example a mode that did not engage. Without the telemetry
   mode the card shows only the switch. Edit the tiles in *Channel bars...* or **press and hold the stick view** on the video.
   One switch shows or hides the whole group. Settings saved before keep their names and channels and read OFF / ON until you set States.

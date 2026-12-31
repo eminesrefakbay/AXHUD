@@ -1254,5 +1254,3 @@ Ranges are channel values in microseconds, 1000 to 2000. A range takes its From 
 States of {0}	Zustände von {0}
 Each range needs a From below its To (0 to 3000) and a name.	Jeder Bereich braucht ein Von unter seinem Bis (0 bis 3000) und einen Namen.
 Mode {0}	Modus {0}
-Mode switch	Modus-Schalter
-FC reports	FC meldet

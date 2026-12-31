@@ -1082,8 +1082,6 @@ Video monitor
 HUD  ·  voice announcer
 Version {0}  ·  Build {1}
 Mode {0}
-Mode switch
-FC reports
 Flight summary
 Approval window at the end
 {0} min left

@@ -1254,5 +1254,3 @@ Ranges are channel values in microseconds, 1000 to 2000. A range takes its From 
 States of {0}	{0}的状态
 Each range needs a From below its To (0 to 3000) and a name.	每个区间需要一个小于“结束”的“起始”值(0到3000)和一个名称。
 Mode {0}	模式{0}
-Mode switch	模式开关
-FC reports	飞控报告

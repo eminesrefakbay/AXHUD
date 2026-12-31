@@ -1254,5 +1254,3 @@ Ranges are channel values in microseconds, 1000 to 2000. A range takes its From 
 States of {0}	Durumlar: {0}
 Each range needs a From below its To (0 to 3000) and a name.	Her aralığın, Bitiş değerinden küçük bir Başlangıç değeri (0 ile 3000) ve bir adı olmalı.
 Mode {0}	Mod {0}
-Mode switch	Mod anahtarı
-FC reports	FC bildirir
