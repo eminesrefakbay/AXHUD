@@ -2182,8 +2182,12 @@ class MainActivity : Activity() {
     private fun setVideoStyle(style: Int) {
         val next = VideoStyle.clamp(style)
         if (next == videoStyle) return
+        Prefs.seedVideoStyle(this, next)          // a style that is chosen for the first time starts with the cards of Classic
         videoStyle = next
         Prefs.setInt(this, "videoStyle", next)
+        applyTiles()                              // every style has its own cards and places: build the page again with them
+        applyOverlayPrefs()
+        lastTileUpdate = 0
         showVideoHud(latestNumbers, latestTexts, SystemClock.elapsedRealtime(), flightStats, false)
         if (next != VideoStyle.CLASSIC) Toasts.make(this, tr("AX-HUD now draws speed, altitude, battery and the link. Switch those off in the flight controller's OSD, so they are not shown twice."), Toast.LENGTH_LONG).show()
         else Toasts.make(this, tr("Video page style: {0}", tr(VideoStyle.name(next))), Toast.LENGTH_SHORT).show()
@@ -3161,7 +3165,32 @@ class MainActivity : Activity() {
         }
     }
 
+    /** The five cards that can be on the video page, in the order of the settings: the preference that switches each one on and its starting value. */
+    private fun tileDefaultOn(name: String): Boolean = name != "chart" && name != "sticks"
+
+    private fun tileIsOn(name: String): Boolean = Prefs.bool(this, name + "On", tileDefaultOn(name))
+
+    /** Adds or removes cards of this style of the video page. It changes the same switches as the settings, so both always agree. */
+    private fun chooseCards() {
+        val names = tileNames.reversedArray()                      // the top card first
+        val on = BooleanArray(names.size) { tileIsOn(names[it]) }
+        val dlg = Sunlight.builder(this)
+            .setTitle(tr("Cards of this video style"))
+            .setMultiChoiceItems(Array(names.size) { tileLabel(names[it]) }, on) { _, which, checked -> on[which] = checked }
+            .setPositiveButton(tr("Done")) { _, _ ->
+                for (i in names.indices) if (on[i] != tileIsOn(names[i])) Prefs.setBool(this, names[i] + "On", on[i])
+                applyTiles()
+                applyOverlayPrefs()
+                lastTileUpdate = 0
+                updateTiles(latestNumbers, latestTexts, SystemClock.elapsedRealtime())
+            }
+            .setNegativeButton(tr("Cancel"), null)
+            .create()
+        Immersive.show(dlg)
+    }
+
     private fun startLayoutEdit() {
+        layoutEditor.setActions(listOf(LayoutEditor.Action("plus", tr("Add or remove cards...")) { chooseCards() }))
         editingLayout = true
         lastTileUpdate = 0
         layoutEditor.show()

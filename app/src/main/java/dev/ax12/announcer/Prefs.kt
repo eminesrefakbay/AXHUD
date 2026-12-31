@@ -37,12 +37,30 @@ object Prefs {
     fun barsConfig(c: Context): String = p(c).getString("barsConfig", null) ?: AuxBars.encode(AuxBars.defaults())
     fun setBarsConfig(c: Context, text: String) { p(c).edit().putString("barsConfig", text).apply() }
 
-    fun bool(c: Context, key: String, def: Boolean): Boolean = p(c).getBoolean(key, def)
-    fun setBool(c: Context, key: String, v: Boolean) { p(c).edit().putBoolean(key, v).apply() }
+    /** The key a setting is stored under: the cards of the video page belong to its look (style), see VideoCards. */
+    private fun k(c: Context, key: String): String =
+        if (VideoCards.isStyleKey(key)) VideoCards.key(p(c).getInt("videoStyle", 0), key) else key
+
+    /** A style chosen for the first time starts with a copy of the cards of Classic. */
+    fun seedVideoStyle(c: Context, style: Int) {
+        val add = VideoCards.seed(p(c).all, style)
+        if (add.isEmpty()) return
+        val e = p(c).edit()
+        for ((key, v) in add) {
+            when (v) {
+                is Int -> e.putInt(key, v)
+                is Boolean -> e.putBoolean(key, v)
+            }
+        }
+        e.apply()
+    }
+
+    fun bool(c: Context, key: String, def: Boolean): Boolean = p(c).getBoolean(k(c, key), def)
+    fun setBool(c: Context, key: String, v: Boolean) { p(c).edit().putBoolean(k(c, key), v).apply() }
     fun string(c: Context, key: String, def: String): String = p(c).getString(key, def) ?: def
     fun setString(c: Context, key: String, v: String) { p(c).edit().putString(key, v).apply() }
-    fun int(c: Context, key: String, def: Int): Int = p(c).getInt(key, def)
-    fun setInt(c: Context, key: String, v: Int) { p(c).edit().putInt(key, v).apply() }
+    fun int(c: Context, key: String, def: Int): Int = p(c).getInt(k(c, key), def)
+    fun setInt(c: Context, key: String, v: Int) { p(c).edit().putInt(k(c, key), v).apply() }
 
     // ---- dashboard
     /** The cards of the dashboard page, one per line; empty means the first dashboard. */

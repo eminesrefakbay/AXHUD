@@ -114,6 +114,7 @@ public class SettingsFileTests {
         for (String tile : new String[]{"stats", "radar", "check", "chart"}) for (String suffix : new String[]{"On", "Size", "Pos", "Opacity"}) used.add(tile + suffix);
         for (String tile : new String[]{"sticks", "stats", "radar", "check", "chart"}) for (String suffix : new String[]{"X", "Y", "Scale"}) used.add(tile + suffix);
         used.add("dashLayouts");
+        used.addAll(VideoCards.variants());          // the cards of each look of the video page: built from the plain keys at run time
         Set<String> notExported = new HashSet<String>();
         notExported.add("rulesBackup"); notExported.add("settingsBackup");
         notExported.add("backupLast"); notExported.add("backupRemind");   // when this device was last backed up: device state

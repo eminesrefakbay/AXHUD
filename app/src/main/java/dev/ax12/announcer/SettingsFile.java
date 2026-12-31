@@ -83,6 +83,18 @@ public final class SettingsFile {
         d("chartOn", false); d("chartSize", 1); d("chartPos", 1); d("chartOpacity", 1); d("chartWindow", 1); d("chartSeries", ChartConfig.DEFAULT);
     }
 
+    static {
+        // each look of the video page keeps its own cards (see VideoCards): the same type, range and default as the plain setting
+        for (String v : VideoCards.variants()) {
+            String base = VideoCards.baseOf(v);
+            TYPE.put(v, TYPE.get(base));
+            int[] r = RANGE.get(base);
+            if (r != null) RANGE.put(v, r.clone());
+            Object d = DEFAULTS.get(base);
+            if (d != null) DEFAULTS.put(v, d);
+        }
+    }
+
     private SettingsFile() {}
 
     /** The value a setting has until it is changed; null for settings that are texts with their own defaults, and the camera. */

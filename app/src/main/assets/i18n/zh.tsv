@@ -1238,3 +1238,6 @@ Sats	卫星
 Cell	电芯
 Heading	航向
 Timer	计时
+Add or remove cards...	添加或移除卡片...
+Cards of this video style	此视频样式的卡片
+Each style keeps its own cards and their places. Add or remove cards here, or in the layout editor (touch one spot of the video and hold it for 5 seconds): both change the same settings.	每种样式保留自己的卡片和位置。可在此处或在布局编辑器中(触摸视频上的一点并长按5秒)添加或移除卡片:两者修改的是同一设置。

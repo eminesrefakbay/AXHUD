@@ -54,6 +54,7 @@ public final class AircraftStore {
         for (String tile : new String[]{"sticks", "stats", "radar", "check", "chart"}) {
             for (String suffix : new String[]{"X", "Y", "Scale", "Size", "Pos"}) l.add(tile + suffix);
         }
+        l.addAll(VideoCards.variants());          // the cards of the other looks of the video page go with the aircraft too
         return l.toArray(new String[0]);
     }
 

@@ -797,6 +797,7 @@ class SettingsPanel(private val activity: Activity, private val host: SettingsHo
             refresh()
         }
         note(tr("Classic keeps the page as it was. Minimal and Dashboard bars make AX-HUD draw speed, altitude, battery and the link from the telemetry. Press and hold a page tile in the MENU (Dashboard, Map + video or Video) to choose it there."))
+        note(tr("Each style keeps its own cards and their places. Add or remove cards here, or in the layout editor (touch one spot of the video and hold it for 5 seconds): both change the same settings."))
 
         section(tr("Speech"))
         toggle(tr("Speech on"), host.speechOn()) { host.setSpeechOn(it) }

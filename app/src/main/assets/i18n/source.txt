@@ -498,6 +498,8 @@ Statistics
 Radar
 Checklist
 Charts
+Cards of this video style
+Add or remove cards...
 Milliseconds since the app started. "graph" is when the first stick value reached the screen. The newest launch is last.
 No timings yet. Start the app, wait until the sticks move, and look again.
 Start-up timings
@@ -872,6 +874,7 @@ Rotate video
 Scale
 Fill (stretch)
 Classic keeps the page as it was. Minimal and Dashboard bars make AX-HUD draw speed, altitude, battery and the link from the telemetry. Press and hold a page tile in the MENU (Dashboard, Map + video or Video) to choose it there.
+Each style keeps its own cards and their places. Add or remove cards here, or in the layout editor (touch one spot of the video and hold it for 5 seconds): both change the same settings.
 Speech on
 Say a welcome when the app starts
 Speak a test sentence

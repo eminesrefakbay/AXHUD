@@ -1238,3 +1238,6 @@ Sats	Uydu
 Cell	Hücre
 Heading	Yön
 Timer	Süre
+Add or remove cards...	Kart ekle veya kaldır...
+Cards of this video style	Bu video stilinin kartları
+Each style keeps its own cards and their places. Add or remove cards here, or in the layout editor (touch one spot of the video and hold it for 5 seconds): both change the same settings.	Her stil kendi kartlarını ve yerlerini saklar. Kartları buradan ya da yerleşim düzenleyicisinden (videoda bir noktaya dokunup 5 saniye basılı tutun) ekleyin veya kaldırın: ikisi de aynı ayarları değiştirir.

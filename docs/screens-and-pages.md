@@ -137,6 +137,8 @@ Press and hold the **Dashboard**, **Map + video** or **Video** tile in the MENU 
 
 Minimal and Dashboard bars draw the numbers in AX-HUD from the telemetry, so switch the same items off in the flight controller's OSD. The accent follows the theme and the corners follow the card shape. They show on the video page only, not on the Dashboard or the map page.
 
+**Each style has its own cards.** The cards (charts, radar, statistics, checklist, sticks), the warning bar and the return reserve card are set for each style on its own: whether they are on, their size, opacity, corner or free place. A style that you choose for the first time starts as a copy of what Classic has, then it is yours. What a card shows (the chart values, the statistics rows) is shared. To add or remove cards of the style in use, either switch them on or off in Settings, or open the layout editor (touch one spot of the video and hold it for 5 seconds) and press the **+** button (*Add or remove cards...*): both change the same settings, so they always agree. The cards of every style go with the aircraft, like the rest of the layout.
+
 ## Dashboard: a second page with cards only
 
 The **Dashboard** tile in the MENU switches to a second page with no video (and the camera rests); the same tile, now named **Video**,
