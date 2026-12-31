@@ -65,6 +65,8 @@ interface SettingsHost {
     fun sunlightOn(): Boolean
     fun shapeLabel(): String
     fun cycleShape()
+    fun videoStyleLabel(): String
+    fun cycleVideoStyle()
     fun setThemePreset(i: Int)
     fun pickThemeColor()
     fun setSurfacePreset(i: Int)
@@ -790,6 +792,11 @@ class SettingsPanel(private val activity: Activity, private val host: SettingsHo
             host.toggleFill()
             refresh()
         }
+        valueRow(tr("Video page style"), host.videoStyleLabel()) {
+            host.cycleVideoStyle()
+            refresh()
+        }
+        note(tr("Classic keeps the page as it was. Minimal and Dashboard bars make AX-HUD draw speed, altitude, battery and the link from the telemetry. Press and hold a page tile in the MENU (Dashboard, Map + video or Video) to choose it there."))
 
         section(tr("Speech"))
         toggle(tr("Speech on"), host.speechOn()) { host.setSpeechOn(it) }

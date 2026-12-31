@@ -142,6 +142,8 @@ class MainActivity : Activity() {
     private val replayNumbers = HashMap<String, Double>()
     private val replayTexts = HashMap<String, String>()
     private val fader = CardFader()             // cards fade in and out
+    private lateinit var videoHud: VideoHudView     // the Minimal and Dashboard looks of the video page: the numbers drawn from the telemetry
+    private var videoStyle = VideoStyle.CLASSIC
     private val chartModel = ChartModel()
     private var chartOn = false
     private val flightStats = FlightStats()
@@ -274,6 +276,12 @@ class MainActivity : Activity() {
         }
         val frame = findViewById<FrameLayout>(R.id.rootFrame)
         val full = FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+
+        // the numbers of the Minimal and Dashboard looks: under every card, above the video
+        videoHud = VideoHudView(this)
+        videoHud.visibility = View.GONE
+        frame.addView(videoHud, FrameLayout.LayoutParams(full))
+        videoStyle = VideoStyle.clamp(Prefs.int(this, "videoStyle", 0))
 
         // overlays on the video: the sticks and the warning bar (panels are added after them, so they sit on top)
         sticksView = SticksView(this)
@@ -459,6 +467,7 @@ class MainActivity : Activity() {
             { Sunlight.on },
             { toggleSunlight() },
             { extras.findCraft.panel.show() },
+            { chooseVideoStyle() },
             { exitApp() }
         )
         frame.addView(mainMenu.root, FrameLayout.LayoutParams(full))
@@ -1519,6 +1528,8 @@ class MainActivity : Activity() {
             warningBar.restyle()
             if (settingsPanel.isShowing) settingsPanel.skin()
         }
+        override fun videoStyleLabel(): String = tr(VideoStyle.name(videoStyle))
+        override fun cycleVideoStyle() = setVideoStyle(VideoStyle.next(videoStyle))
         override fun setSunlightOn(on: Boolean) = this@MainActivity.setSunlight(on)
         override fun setThemePreset(i: Int) {
             Prefs.setInt(this@MainActivity, "themePreset", Theme.clampPreset(i))
@@ -2147,6 +2158,37 @@ class MainActivity : Activity() {
         showMenuButton(4000)
     }
 
+    /** The Minimal and Dashboard looks of the video page: shown on the video page only, never on the dashboard, the map page or a replay without cards. */
+    private fun showVideoHud(numbers: Map<String, Double>, texts: Map<String, String>, now: Long, fs: FlightStats, cardsOff: Boolean) {
+        val show = videoStyle != VideoStyle.CLASSIC && !cardsOff && !dashboardOn
+        fader.set(videoHud, show)
+        if (show) videoHud.update(videoStyle, numbers, texts, aircraftName, if (fs.hasFlight() || fs.armed()) fs.armedMs(now) else 0L)
+    }
+
+    /** The long press on a page tile of the menu: the look of the video page. */
+    private fun chooseVideoStyle() {
+        val names = Array(VideoStyle.COUNT) { tr(VideoStyle.name(it)) + "\n" + tr(VideoStyle.about(it)) }
+        val dlg = Sunlight.builder(this)
+            .setTitle(tr("Video page style"))
+            .setSingleChoiceItems(names, videoStyle) { d, which ->
+                d.dismiss()
+                setVideoStyle(which)
+            }
+            .setNegativeButton(tr("Cancel"), null)
+            .create()
+        Immersive.show(dlg)
+    }
+
+    private fun setVideoStyle(style: Int) {
+        val next = VideoStyle.clamp(style)
+        if (next == videoStyle) return
+        videoStyle = next
+        Prefs.setInt(this, "videoStyle", next)
+        showVideoHud(latestNumbers, latestTexts, SystemClock.elapsedRealtime(), flightStats, false)
+        if (next != VideoStyle.CLASSIC) Toasts.make(this, tr("AX-HUD now draws speed, altitude, battery and the link. Switch those off in the flight controller's OSD, so they are not shown twice."), Toast.LENGTH_LONG).show()
+        else Toasts.make(this, tr("Video page style: {0}", tr(VideoStyle.name(next))), Toast.LENGTH_SHORT).show()
+    }
+
     private fun setDashboard(on: Boolean) {
         if (on && mapPageOn) setMapPage(false)
         dashboardOn = on
@@ -2166,6 +2208,7 @@ class MainActivity : Activity() {
                             fs: FlightStats = flightStats, chart: ChartModel = chartModel, sampleChart: Boolean = true) {
         if (sampleChart) chart.sample(numbers, now)
         val cardsOff = (replay != null && !replayCardsOn) || mapClean()            // the Cards button of the replay
+        showVideoHud(numbers, texts, now, fs, cardsOff)
         val showChart = chartOn && chart.names.isNotEmpty() && !cardsOff
         fader.set(chartView, showChart)
         if (showChart) chartView.refresh(now)

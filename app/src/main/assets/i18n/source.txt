@@ -382,6 +382,9 @@ MIN CELL
 FLIGHT  
 LAST FLIGHT  
 The map page stopped: {0}
+Video page style
+AX-HUD now draws speed, altitude, battery and the link. Switch those off in the flight controller's OSD, so they are not shown twice.
+Video page style: {0}
 READY
 NOT READY: 1 check failed
 NOT READY: {0} checks failed
@@ -868,6 +871,7 @@ Camera (HDMI input)
 Rotate video
 Scale
 Fill (stretch)
+Classic keeps the page as it was. Minimal and Dashboard bars make AX-HUD draw speed, altitude, battery and the link from the telemetry. Press and hold a page tile in the MENU (Dashboard, Map + video or Video) to choose it there.
 Speech on
 Say a welcome when the app starts
 Speak a test sentence
@@ -1217,7 +1221,20 @@ Channel {0}
 Now: {0}
 No value now
 Pick a channel or value
+Link
+Sats
+Cell
+Altitude
+Home
+Heading
+Timer
 Recording is not possible: {0}
 Recording stopped: storage almost full
+Minimal
+Dashboard bars
+Classic
+No boxes: large numbers float over the video, with a compass strip at the top
+A status bar along the top and a value bar along the bottom
+The page as it was: the numbers come from the flight controller's OSD
 NO DATA FROM THE RADIO
 LOG STOPPED

@@ -1221,3 +1221,20 @@ What kind of aircraft?	是什么类型的飞行器？
 Not while the aircraft is armed.	飞行器解锁时不能切换。
 Show the aircraft name on the video screen	在视频画面上显示飞行器名称
 Each aircraft keeps its own rules, warning rules, checks, battery profiles and packs, channel bars, stick mapping and arm switch, and its kind (quad, plane or VTOL), 3D model, FPV tilt, horizon and reticle, and which cards are on. The look of the app, the language and updates are shared.	每架飞行器各自保存自己的规则、警告规则、检查项、电池配置和电池组、通道条、摇杆映射和解锁开关，还有它的类型（四轴、飞机或 VTOL）、3D 模型、FPV 倾角、地平仪和准星，以及开启了哪些卡片。应用的外观、语言和更新则是共用的。
+Video page style	视频页面样式
+AX-HUD now draws speed, altitude, battery and the link. Switch those off in the flight controller's OSD, so they are not shown twice.	AX-HUD 现在自己绘制速度、高度、电池和链路。请在飞控的 OSD 中关闭这些项目,以防重复显示。
+Video page style: {0}	视频页面样式:{0}
+Classic keeps the page as it was. Minimal and Dashboard bars make AX-HUD draw speed, altitude, battery and the link from the telemetry. Press and hold a page tile in the MENU (Dashboard, Map + video or Video) to choose it there.	原样保持页面不变。简约和仪表条样式由 AX-HUD 按遥测绘制速度、高度、电池和链路。也可以在菜单中长按页面图块(仪表盘、地图加视频或视频)来选择。
+Link	链路
+Altitude	高度
+Home	返航点
+Minimal	简约
+Dashboard bars	仪表条
+Classic	原样
+No boxes: large numbers float over the video, with a compass strip at the top	没有方框:大号数字显示在视频上,顶部有罗盘条
+A status bar along the top and a value bar along the bottom	顶部状态条,底部数值条
+The page as it was: the numbers come from the flight controller's OSD	页面保持原样:数字来自飞控的 OSD
+Sats	卫星
+Cell	电芯
+Heading	航向
+Timer	计时

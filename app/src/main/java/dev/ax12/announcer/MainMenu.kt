@@ -42,6 +42,7 @@ class MainMenu(
     private val sunlightOn: () -> Boolean,
     private val onSunlight: () -> Unit,
     private val onFindCraft: () -> Unit,
+    private val onVideoStyle: () -> Unit,
     private val onExit: () -> Unit
 ) {
     val root = FrameLayout(activity)
@@ -125,6 +126,17 @@ class MainMenu(
         listOf(findTile, speechTile, sunlightTile, exitTile)
     )
     private val tiles = grid.flatten()
+
+    init {
+        // press and hold a page tile (Dashboard, Map + video, or Video on the other pages): the look of the video page
+        for (t in listOf(dashboardTile, mapTile)) {
+            t.view.setOnLongClickListener {
+                hide()
+                onVideoStyle()
+                true
+            }
+        }
+    }
 
     /** The colours of the backdrop and the tiles, set again whenever the menu is drawn, because the theme may have changed. */
     private fun skin() {

@@ -1221,3 +1221,20 @@ What kind of aircraft?	Ne tür bir hava aracı?
 Not while the aircraft is armed.	Hava aracı armlıyken değil.
 Show the aircraft name on the video screen	Hava aracının adını video ekranında göster
 Each aircraft keeps its own rules, warning rules, checks, battery profiles and packs, channel bars, stick mapping and arm switch, and its kind (quad, plane or VTOL), 3D model, FPV tilt, horizon and reticle, and which cards are on. The look of the app, the language and updates are shared.	Her hava aracı kendi kurallarını, uyarı kurallarını, kontrollerini, pil profillerini ve paketlerini, kanal çubuklarını, kumanda eşlemesini ve arm anahtarını; ayrıca türünü (quad, uçak veya VTOL), 3D modelini, FPV eğimini, yapay ufku, nişan işaretini ve hangi kartların açık olduğunu saklar. Uygulamanın görünümü, dil ve güncellemeler ortaktır.
+Video page style	Video sayfası stili
+AX-HUD now draws speed, altitude, battery and the link. Switch those off in the flight controller's OSD, so they are not shown twice.	AX-HUD artık hızı, irtifayı, bataryayı ve bağlantıyı kendisi çiziyor. Aynı bilgiler iki kez görünmesin diye bunları uçuş kontrolcüsünün OSD'sinde kapatın.
+Video page style: {0}	Video sayfası stili: {0}
+Classic keeps the page as it was. Minimal and Dashboard bars make AX-HUD draw speed, altitude, battery and the link from the telemetry. Press and hold a page tile in the MENU (Dashboard, Map + video or Video) to choose it there.	Klasik, sayfayı eskisi gibi bırakır. Minimal ve Gösterge çubukları seçeneklerinde AX-HUD hızı, irtifayı, bataryayı ve bağlantıyı telemetriden çizer. MENÜ'de bir sayfa karosuna (Pano, Harita + video veya Video) basılı tutarak da seçebilirsin.
+Link	Bağlantı
+Altitude	İrtifa
+Home	Ev
+Minimal	Minimal
+Dashboard bars	Gösterge çubukları
+Classic	Klasik
+No boxes: large numbers float over the video, with a compass strip at the top	Kutu yok: büyük sayılar videonun üzerinde durur, üstte bir pusula şeridi olur
+A status bar along the top and a value bar along the bottom	Üstte bir durum çubuğu, altta bir değer çubuğu
+The page as it was: the numbers come from the flight controller's OSD	Sayfa eskisi gibi: sayılar uçuş kontrolcüsünün OSD'sinden gelir
+Sats	Uydu
+Cell	Hücre
+Heading	Yön
+Timer	Süre

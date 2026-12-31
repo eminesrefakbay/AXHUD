@@ -1221,3 +1221,20 @@ What kind of aircraft?	Welche Art von Fluggerät?
 Not while the aircraft is armed.	Nicht, solange das Fluggerät scharf ist.
 Show the aircraft name on the video screen	Namen des Fluggeräts auf dem Videobild anzeigen
 Each aircraft keeps its own rules, warning rules, checks, battery profiles and packs, channel bars, stick mapping and arm switch, and its kind (quad, plane or VTOL), 3D model, FPV tilt, horizon and reticle, and which cards are on. The look of the app, the language and updates are shared.	Jedes Fluggerät behält seine eigenen Regeln, Warnregeln, Prüfungen, Akkuprofile und Packs, Kanalbalken, Steuerknüppel-Zuordnung und seinen Scharfschalter, dazu seine Art (Quad, Flugzeug oder VTOL), das 3D-Modell, die FPV-Neigung, den Horizont und das Fadenkreuz sowie welche Karten an sind. Das Aussehen der App, die Sprache und die Updates gelten für alle.
+Video page style	Stil der Videoseite
+AX-HUD now draws speed, altitude, battery and the link. Switch those off in the flight controller's OSD, so they are not shown twice.	AX-HUD zeichnet jetzt Geschwindigkeit, Höhe, Akku und Verbindung selbst. Schalte diese Werte im OSD des Flugcontrollers aus, damit sie nicht doppelt erscheinen.
+Video page style: {0}	Stil der Videoseite: {0}
+Classic keeps the page as it was. Minimal and Dashboard bars make AX-HUD draw speed, altitude, battery and the link from the telemetry. Press and hold a page tile in the MENU (Dashboard, Map + video or Video) to choose it there.	Klassisch lässt die Seite wie bisher. Bei Minimal und Dashboard-Leisten zeichnet AX-HUD Geschwindigkeit, Höhe, Akku und Verbindung aus der Telemetrie. Halte im MENÜ eine Seitenkachel (Dashboard, Karte + Video oder Video) gedrückt, um den Stil dort zu wählen.
+Link	Verbindung
+Altitude	Höhe
+Home	Home
+Minimal	Minimal
+Dashboard bars	Dashboard-Leisten
+Classic	Klassisch
+No boxes: large numbers float over the video, with a compass strip at the top	Keine Kästen: große Zahlen schweben über dem Video, oben ein Kompassstreifen
+A status bar along the top and a value bar along the bottom	Oben eine Statusleiste, unten eine Wertleiste
+The page as it was: the numbers come from the flight controller's OSD	Die Seite wie bisher: die Zahlen kommen aus dem OSD des Flugcontrollers
+Sats	Sat.
+Cell	Zelle
+Heading	Kurs
+Timer	Zeit

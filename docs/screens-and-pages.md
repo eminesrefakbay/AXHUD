@@ -127,6 +127,16 @@ Settings) and fill as soon as the app runs.
 Two new values come with them, usable in charts **and in rules**: **`height`** (meters above where you armed) and **`dist`** (meters from
 home). They exist only while armed, so a rule like `height > 120 -> !above your approved height` (a ceiling warning) is silent on the ground.
 
+## Video page styles
+
+Press and hold the **Dashboard**, **Map + video** or **Video** tile in the MENU (or use Settings > Video > *Video page style*) to choose the look of the video page:
+
+* **Classic**: the page as it was; the numbers in the picture come from the flight controller's OSD.
+* **Minimal**: no bars; big speed, altitude and home numbers, the battery and the link float over the video, with a compass strip at the top.
+* **Dashboard bars**: a top bar (mode, aircraft, link, satellites, signal; cell and pack volts, percent and current) and a bottom bar (speed, altitude, home, heading, timer).
+
+Minimal and Dashboard bars draw the numbers in AX-HUD from the telemetry, so switch the same items off in the flight controller's OSD. The accent follows the theme and the corners follow the card shape. They show on the video page only, not on the Dashboard or the map page.
+
 ## Dashboard: a second page with cards only
 
 The **Dashboard** tile in the MENU switches to a second page with no video (and the camera rests); the same tile, now named **Video**,
